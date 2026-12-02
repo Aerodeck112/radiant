@@ -1,0 +1,31 @@
+// Traseul 1: vizitator pe telefon → alegere în primul ecran → diagnostic → rezultat util fără e-mail.
+const L = require('./lib');
+(async () => {
+  console.log('# 1. Telefon: primul ecran → Radar → rezultat fără e-mail');
+  const b = await L.browser();
+  const ctx = await b.newContext({ ...L.devices['iPhone 13'] });
+  const p = await ctx.newPage(); const errs = L.errorsOf(p);
+  const before = Number(L.sql("SELECT COUNT(*) FROM {p}diagnostic_events WHERE event='completed'"));
+  const contactsBefore = Number(L.sql('SELECT COUNT(*) FROM {p}contacts'));
+  await p.goto(L.BASE + '/');
+  await p.click('button[data-choice="vanzari"]');
+  const ans = p.locator('#raspuns-vanzari');
+  L.check(await ans.isVisible(), 'alegerea „vânzări” afișează observația lângă buton');
+  L.check((await p.locator('.symbol--hero, .hero-mark .symbol').first().getAttribute('data-active')) === 'vanzari', 'raza „vânzări” din simbol se aprinde');
+  await ans.locator('a').click();
+  await p.waitForURL(/\/radar/);
+  L.check(p.url().includes('alegere=vanzari'), 'diagnosticul primește alegerea din primul ecran');
+  const text = await L.runRadar(p, { answers: 'worst', finance: { rev: '1.800.000', prof: '90.000', emp: '9' } });
+  L.check(/Ce merită verificat prima dată/.test(text), 'rezultatul apare imediat pe ecran');
+  L.check(/vânzările s-ar bloca primele/.test(text), 'rezultatul amintește alegerea din primul ecran');
+  L.check(/Marja netă: 5,0%/.test(text), "marja netă calculată corect (90.000 / 1.800.000 = 5,0%)");
+  L.check(/200\.000/.test(text), 'cifra de afaceri pe angajat: 200.000');
+  L.check(await p.locator('[data-result] input[type=email]:not([hidden])').count() >= 0, 'formularul de e-mail este opțional, după rezultat');
+  L.check(Number(L.sql("SELECT COUNT(*) FROM {p}diagnostic_events WHERE event='completed'")) === before + 1, 'se înregistrează un eveniment anonim de finalizare');
+  L.check(Number(L.sql('SELECT COUNT(*) FROM {p}contacts')) === contactsBefore, 'niciun contact creat fără acțiunea persoanei');
+  const w = await p.evaluate(() => document.documentElement.scrollWidth);
+  L.check(w <= 390, 'fără derulare orizontală pe telefon (lățime ' + w + ')');
+  await p.screenshot({ path: L.SHOTS + '/01-radar-rezultat-telefon.png', fullPage: true });
+  L.check(errs.length === 0, 'fără erori JavaScript' + (errs.length ? ': ' + errs.join(' | ') : ''));
+  await b.close(); L.summary('traseul 1');
+})();

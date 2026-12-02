@@ -1,0 +1,93 @@
+# Radiant Advanced Consulting — site și administrare
+
+Site de prezentare pentru Radiant Advanced Consulting SRL (Angelo Daniel Mitache): business coaching, organizare, sisteme de lucru și vânzări. Include diagnosticul interactiv **Radarul Radiant** și un panou de administrare propriu, cu:
+- CRM;
+- editor de conținut;
+- versiuni ale diagnosticului;
+- e-mail marketing cu dublă confirmare;
+- roluri;
+- actualizări semnate.
+
+PHP 8.2+ fără framework și fără dependențe Composer, MariaDB / MySQL, Apache cu `mod_rewrite`. Este gândit pentru hosting partajat cu cPanel.
+
+## Ce se livrează
+
+| Fișier | Pentru ce |
+|---|---|
+| `releases/radiant-consulting-install-v1.0.0.zip` | Prima instalare: se încarcă prin **cPanel → File Manager** și se rulează `/install/` |
+| `releases/radiant-consulting-update-v1.0.1.zip` | Actualizare semnată de test: se încarcă **din administrare → Actualizări** |
+
+Arhivele nu sunt în git; se construiesc cu instrumentele de mai jos.
+
+## Documentație
+
+- [Instalare pe cPanel](docs/INSTALL-cPanel.md)
+- [Manual de administrare](docs/ADMIN-MANUAL.md)
+- [Regulile Radarului](docs/REGULI-DIAGNOSTIC.md)
+- [Actualizări — ghid pentru dezvoltator](docs/UPDATES-DEVELOPER.md)
+- [Raport de testare](docs/TEST-REPORT.md)
+- [Lista de verificare pentru lansare](docs/LAUNCH-CHECKLIST.md)
+- [Istoricul versiunilor](CHANGELOG.md)
+
+## Structura
+
+```
+site/                 rădăcina publică (conținutul arhivei de instalare)
+  index.php           punctul de intrare
+  .htaccess           rescriere adrese, antete de securitate, blocarea fișierelor interne
+  install/            instalatorul (se blochează după instalare)
+  recover/            recuperare după o actualizare eșuată (cod din configurația privată)
+  assets/             CSS, JS, fonturi (Instrument Serif / Sans, OFL), imagini
+  app/
+    src/              cod (namespace Radiant\)
+    views/            șabloane PHP (public, admin, e-mail)
+    migrations/       migrații versionate
+    seed/             conținutul inițial și definiția v1 a Radarului
+    cli/cron.php      sarcinile programate
+tools/                build.php, build-update.php, sign-update.php, keygen.php, images/
+tests/run.php         teste unitare
+docs/                 documentație și capturi de ecran
+```
+
+Datele private (configurare, jurnale, copii de siguranță, sesiuni) stau **în afara** rădăcinii publice când hostingul permite (`../radiant_data_<domeniu>`). Altfel stau în `app/storage`, protejat de `.htaccess`.
+
+## Comenzi pentru dezvoltator
+
+```bash
+php tests/run.php
+```
+
+```bash
+php tools/build.php
+```
+
+```bash
+php tools/keygen.php
+```
+
+```bash
+php tools/build-update.php --from=<versiunea-veche> --to=site --version=1.0.1
+```
+
+```bash
+node tools/images/generate.js
+```
+
+- `php tests/run.php` rulează testele unitare.
+- `php tools/build.php` construiește arhiva de instalare.
+- `php tools/keygen.php` generează cheia de semnare, o singură dată. Cheia privată rămâne în `keys/`, care nu intră în git.
+- `php tools/build-update.php` construiește și semnează o actualizare. Detalii în [ghidul de actualizări](docs/UPDATES-DEVELOPER.md).
+- `node tools/images/generate.js` regenerează favicon-ul, iconițele și imaginea de partajare.
+
+## Principii
+
+- Nicio informație inventată: fără testimoniale, cifre, clienți sau fotografii nereale. Secțiunile fără conținut real rămân ascunse.
+- Fără cookie-uri pe site-ul public și fără instrumente de analiză care primesc date financiare.
+- Totul funcționează fără JavaScript. Animațiile respectă „reducerea mișcării” din sistemul de operare.
+- Securitate:
+  - CSP strict, fără scripturi sau stiluri inline;
+  - CSRF pe toate formularele;
+  - verificare în doi pași obligatorie pentru administratori;
+  - permisiuni verificate pe server;
+  - export CSV protejat împotriva formulelor;
+  - actualizări semnate Ed25519.
