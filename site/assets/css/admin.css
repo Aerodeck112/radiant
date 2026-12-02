@@ -64,6 +64,10 @@ p { margin: 0 0 .8em; }
 .adm-side ul { list-style: none; margin: 0; padding: 0; display: flex; gap: .15rem; }
 .adm-side-group { display: none; }
 .adm-side a { display: block; padding: .5rem .7rem; border-radius: var(--r); color: var(--silver); text-decoration: none; white-space: nowrap; font-size: .94rem; position: relative; }
+.adm-side::before, .adm-side::after { content: ""; position: sticky; flex: 0 0 1.6rem; pointer-events: none; z-index: 1; opacity: 0; transition: opacity .2s; }
+.adm-side::before { left: -.6rem; margin-right: -1.6rem; background: linear-gradient(90deg, var(--graphite) 20%, transparent); order: -1; }
+.adm-side::after { right: -.6rem; margin-left: -1.6rem; background: linear-gradient(270deg, var(--graphite) 20%, transparent); }
+.adm-side.fade-l::before, .adm-side.fade-r::after { opacity: 1; }
 .adm-side a:hover { color: var(--ivory); background: rgba(255,255,255,.05); }
 .adm-side a[aria-current="page"] { color: var(--ivory); background: rgba(201,164,92,.14); }
 .adm-side a[aria-current="page"]::before { content: ""; position: absolute; left: 0; top: 22%; bottom: 22%; width: 2px; background: var(--gold); border-radius: 2px; }
@@ -74,6 +78,7 @@ p { margin: 0 0 .8em; }
   .adm-shell { grid-template-columns: 240px minmax(0, 1fr); }
   .adm-side { flex-direction: column; overflow: visible; padding: 1rem .7rem 2rem; position: sticky; top: 56px; align-self: start; height: calc(100vh - 56px); overflow-y: auto; }
   .adm-side ul { flex-direction: column; margin-bottom: .6rem; }
+  .adm-side::before, .adm-side::after { display: none; }
   .adm-side-group { display: block; margin: .9rem .7rem .3rem; font-size: .75rem; color: var(--silver-3); font-weight: 600; }
   .adm-main { padding: 2rem 2.2rem 5rem; }
 }
@@ -129,6 +134,13 @@ p { margin: 0 0 .8em; }
   .adm-table--stack tr { display: block; padding: .6rem .2rem; border-bottom: 1px solid var(--line); }
   .adm-table--stack td { display: flex; gap: .6rem; border: 0; padding: .2rem .6rem; }
   .adm-table--stack td::before { content: attr(data-label); flex: 0 0 7.5rem; color: var(--ink-3); font-size: .84rem; }
+}
+/* Tabele scurte fără antet (panou): pe telefon, celulele curg una sub alta */
+.adm-table a.rowlink, .adm-table td { overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+  .adm-table--flow tr { display: block; padding: .55rem 0; border-bottom: 1px solid var(--line); }
+  .adm-table--flow tr:last-child { border-bottom: 0; }
+  .adm-table--flow td { display: block; border: 0; padding: .15rem .9rem; text-align: left; }
 }
 .empty { text-align: center; padding: 2.2rem 1rem; color: var(--ink-3); }
 .empty strong { display: block; color: var(--ink); font-weight: 600; margin-bottom: .3rem; }

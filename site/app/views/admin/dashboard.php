@@ -68,7 +68,7 @@ $greet = $hour < 11 ? 'Bună dimineața' : ($hour < 18 ? 'Bună ziua' : 'Bună s
   <section class="adm-card adm-card--flush">
     <div class="adm-card-head"><h2>De făcut</h2><span class="muted small">următoarele 7 zile</span></div>
     <?php if (!$tasks): ?><div class="empty"><strong>Nimic programat.</strong>Setează „următorul pas” pe fișa unui contact.</div>
-    <?php else: ?><table class="adm-table"><tbody>
+    <?php else: ?><table class="adm-table adm-table--flow"><tbody>
       <?php foreach ($tasks as $t): $late = $t['next_action_due'] < $today; ?>
         <tr><td><a class="rowlink" href="<?= e(url('/admin/contacte/' . $t['id'])) ?>"><?= e($t['name'] ?: ($t['email'] ?: 'Fără nume')) ?></a><br><span class="small muted"><?= e($t['next_action']) ?></span></td>
         <td class="num"><span class="chip <?= $late ? 'chip--err' : ($t['next_action_due'] === $today ? 'chip--warn' : '') ?>"><?= $late ? 'întârziat · ' : '' ?><?= e(fmt_date($t['next_action_due'])) ?></span></td></tr>
@@ -77,7 +77,7 @@ $greet = $hour < 11 ? 'Bună dimineața' : ($hour < 18 ? 'Bună ziua' : 'Bună s
   <section class="adm-card adm-card--flush">
     <div class="adm-card-head"><h2>Ultimele solicitări</h2><a class="small" href="<?= e(url('/admin/solicitari')) ?>">Toate<?= !empty($unhandled) ? ' · ' . (int) $unhandled . ' neprelucrate' : '' ?></a></div>
     <?php if (!$recent): ?><div class="empty"><strong>Încă nu ai solicitări.</strong>Formularele de pe site le aduc aici automat.</div>
-    <?php else: ?><table class="adm-table"><tbody>
+    <?php else: ?><table class="adm-table adm-table--flow"><tbody>
       <?php foreach ($recent as $r): ?>
         <tr><td><a class="rowlink" href="<?= e(url('/admin/contacte/' . $r['cid'])) ?>"><?= e($r['name'] ?: ($r['email'] ?: 'Fără nume')) ?></a><?= $r['company'] ? '<br><span class="small muted">' . e($r['company']) . '</span>' : '' ?></td>
         <td><?= e($types[$r['type']] ?? $r['type']) ?><br><span class="small muted"><?= e(fmt_dt($r['created_at'])) ?></span></td>

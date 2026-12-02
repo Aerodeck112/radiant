@@ -53,6 +53,8 @@ async function login(page, u) {
 async function runRadar(page, { answers = 1, finance = null } = {}) {
   for (let i = 0; i < 12; i++) {
     const step = page.locator('.dx-step:not([hidden])');
+    // Pasul intră cu o animație de alunecare: așteptăm să se oprească, altfel clicul nimerește alături
+    await step.evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(a => a.finished.catch(() => {}))));
     const qs = step.locator('.q-block');
     for (let k = 0; k < await qs.count(); k++) {
       const radios = qs.nth(k).locator('input[type=radio]');

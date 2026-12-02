@@ -1,0 +1,181 @@
+# Manual de administrare
+
+Ghid pentru lucrul zilnic în panoul de administrare: `https://domeniul-tau.ro/admin`.
+
+## 1. Conturi și roluri
+
+| Rol | Ce poate face |
+|---|---|
+| **Administrator** | Tot: setări, utilizatori, actualizări, etapele CRM, jurnalul de audit, plus tot ce pot celelalte roluri. Verificarea în doi pași este obligatorie. |
+| **Consultant comercial** | Solicitări, contacte (CRM), cifrele financiare din rezultatele Radarului, export CSV, e-mail marketing, jurnalul de e-mailuri. |
+| **Editor** | Prima pagină, pagini și articole, meniuri, imagini, redirecționări, întrebările Radarului. **Nu** vede contacte, solicitări sau date financiare. |
+
+Permisiunile se verifică pe server. Un link deschis direct, fără drept, răspunde „Nu ai acces la această secțiune” și încercarea apare în jurnalul de audit.
+
+**Utilizatori noi** (*Sistem → Utilizatori*, doar administratorul):
+
+1. Completează numele, e-mailul și rolul.
+2. Alege cum primește persoana accesul:
+   - **invitație pe e-mail**, cu un link de setare a parolei valabil 72 de ore;
+   - **parolă temporară**, afișată o singură dată, pe care persoana trebuie să o schimbe la prima autentificare.
+3. Din aceeași pagină poți retrimite invitația, debloca un cont, reseta verificarea în doi pași sau dezactiva un cont. Un cont dezactivat nu se șterge: istoricul și notițele rămân.
+4. Ultimul administrator activ nu poate fi retrogradat sau dezactivat, iar nimeni nu își poate schimba propriul rol.
+
+**Verificarea în doi pași** (*Profilul meu*):
+
+- La prima autentificare, administratorul scanează codul QR cu o aplicație de autentificare și primește **10 coduri de recuperare**.
+- Fiecare cod de recuperare funcționează o singură dată. Din profil se pot genera coduri noi; cele vechi devin invalide.
+- Dacă un administrator pierde telefonul și codurile, alt administrator îi poate reseta verificarea din *Utilizatori*.
+
+**Parola uitată**: pe ecranul de autentificare, *Am uitat parola*. Linkul primit pe e-mail este valabil 60 de minute și se poate folosi o singură dată.
+
+**Blocare**: după 5 parole greșite, contul se blochează 15 minute.
+
+## 2. Panoul principal
+
+- Activitatea pe 7, 30, 90 sau 365 de zile: solicitări pe tipuri, contacte noi, abonați.
+- **Radarul**: câte persoane au pornit, câte au terminat, câte au cerut raportul sau o discuție. Fiecare procent își arată numitorul, de exemplu „12 din 40 care au terminat”.
+- **De făcut**: următorii pași din CRM cu termen în următoarele 7 zile. Apar întâi cei atribuiți ție, apoi cei nealocați. Termenele depășite sunt marcate.
+- Ultimele solicitări, starea e-mailurilor și avertismentele de sistem (cron oprit, SMTP neconfigurat).
+
+## 3. Solicitări și contacte (CRM)
+
+**Solicitări** (*Activitate → Solicitări*) conține toate cererile venite de pe site:
+
+- contact;
+- cerere de ofertă;
+- program de vânzări;
+- raportul Radarului;
+- discuție despre rezultat;
+- abonare.
+
+Fiecare solicitare are o stare: *Nouă*, *În lucru*, *Rezolvată* sau *Spam*. Starea se schimbă din listă sau din fișa contactului.
+
+**Contacte** reunește toate solicitările aceleiași persoane, după adresa de e-mail, într-o singură fișă.
+
+- **Etapă, responsabil, următorul pas și termen**: în partea de sus a fișei. Schimbarea etapei sau a responsabilului se notează automat în cronologie.
+- **Notițe**: notă, apel, întâlnire sau e-mail. Rămân în cronologie, cu autorul și data.
+- **Rezultatele Radarului**: răspunsurile și observația principală. Cifrele financiare sunt vizibile doar administratorului și consultantului comercial.
+- **Marketing**:
+  - statutul (*abonat*, *în așteptarea confirmării*, *dezabonat*) și istoricul acordurilor (data, sursa, textul acceptat);
+  - **Retrage acordul** oprește imediat orice mesaj de marketing;
+  - **Abonează** se folosește doar dacă persoana a cerut explicit. Bifa de confirmare este obligatorie și trimite un e-mail de confirmare, deci nu abonează direct.
+- **Drepturile persoanei (GDPR)**:
+  - **Exportă datele** descarcă tot ce există despre persoană;
+  - **Șterge definitiv** cere tastarea cuvântului `ȘTERGE`. Adresa rămâne doar în lista de suprimare, ca să nu mai primească mesaje.
+
+**Etapele** procesului de vânzare se configurează din *Contacte → Etape*: denumire, ordine, tip (*În lucru*, *Câștigat*, *Închis / pierdut*). Doar administratorul poate adăuga, redenumi sau reordona etape; consultantul comercial mută contactele între ele.
+
+**Filtre**: căutare după nume, firmă sau e-mail; etapă; responsabil; tipul solicitării; sursă; statut de marketing; următorul pas (întârziat, în următoarele 7 zile, fără pas stabilit). Lista se poate ordona după activitate, dată, nume sau termen.
+
+**Export CSV** (*Contacte → Export*):
+
+- se aleg coloanele;
+- cifrele financiare apar doar pentru rolurile cu permisiune;
+- fișierul este protejat împotriva formulelor (o celulă care începe cu `=`, `+`, `-` sau `@` nu se execută în Excel);
+- fiecare export apare în jurnalul de audit.
+
+## 4. Conținut
+
+**Prima pagină** (*Conținut → Prima pagină*):
+
+- Fiecare secțiune se editează separat și se poate ascunde.
+- **Salvează ciorna** păstrează modificările fără să le publice; **Previzualizează** le arată exact ca pe site.
+- **Publică prima pagină** le face vizibile.
+- Ultimele 10 versiuni publicate rămân în istoric și se pot încărca înapoi în ciornă.
+- Secțiunea de citate rămâne ascunsă până există cel puțin un citat real, cu acordul scris al persoanei.
+
+**Pagini și articole**: pagini simple, servicii, programe, articole și resurse, pagini juridice.
+
+- Conținutul se compune din blocuri: secțiune de text, pași numerotați, îndemn la acțiune, trimitere către Radar și fișa de urmărire a ofertelor.
+- Textul acceptă doar formatare sigură. Scripturile și stilurile sunt eliminate automat.
+- Fiecare publicare păstrează o revizie, care se poate restaura.
+- Schimbarea adresei unei pagini publicate creează automat o redirecționare 301 de la adresa veche.
+- Câmpurile SEO (titlu, descriere, imagine de partajare) sunt opționale. Dacă lipsesc, se folosesc titlul și primul paragraf.
+
+**Meniuri**: meniul principal și cel din subsol; ordinea se stabilește prin numărul din coloana „Ordine”.
+
+**Imagini și logo**:
+
+- formate JPEG, PNG, WebP sau SVG; fișierele SVG sunt curățate de scripturi;
+- textul alternativ este obligatoriu;
+- logoul încărcat aici înlocuiește simbolul provizoriu din antet și din e-mailuri.
+
+**Redirecționări**: adresă veche → adresă nouă (301), cu numărul de accesări.
+
+## 5. Radarul (întrebări)
+
+Regulile de calcul sunt descrise în [REGULI-DIAGNOSTIC.md](REGULI-DIAGNOSTIC.md).
+
+- Întrebările se modifică doar prin **versiuni**:
+  1. *Creează ciornă din versiunea publicată*;
+  2. modifici;
+  3. *Salvează ciorna*: sistemul semnalează pe loc problemele (întrebări fără variante, niveluri lipsă, texte goale);
+  4. *Publică versiunea*, după ce lista de probleme este goală.
+- Rezultatele vechi rămân legate de versiunea cu care au fost obținute.
+- Pentru fiecare versiune se vede câte rezultate au fost obținute cu ea.
+
+## 6. E-mail marketing
+
+**Principiu**: mesajele de marketing pleacă doar către persoanele care și-au confirmat abonarea prin e-mail (dublă confirmare). Cererea raportului sau a unei oferte **nu** abonează pe nimeni.
+
+- **Liste**: grupuri alcătuite manual sau prin import CSV.
+  - Importul **nu** abonează pe nimeni. Persoanele noi primesc un e-mail de confirmare numai dacă bifezi că au cerut explicit materialele și indici sursa acordului.
+- **Segmente**: reguli după interes (serviciu), mărimea firmei, domeniu, sursa contactului, etapa CRM, tipul solicitării, listă.
+- **Șabloane**: antet și subsol comune; corpul mesajului se scrie în HTML simplu.
+- **Campanii**:
+  1. Alege publicul: liste, segmente sau „toți abonații”. Numărul de destinatari eligibili se calculează pe loc.
+  2. Scrie subiectul, textul de previzualizare și corpul.
+  3. **Previzualizează** și **Trimite un test** la propria adresă.
+  4. **Trimite acum** sau **Programează** (ora României).
+- **La trimitere**: cron trimite în tranșe. Fiecare destinatar este verificat din nou chiar înainte de trimitere; cine s-a dezabonat între timp este sărit.
+- **Pauză / reluare** se pot folosi oricând în timpul trimiterii.
+- **Dezabonare**: fiecare mesaj de marketing are linkul de dezabonare și antetul `List-Unsubscribe` (dezabonare într-un clic din Gmail, Outlook etc.). Dezabonarea este imediată.
+- **Statistici**: trimise, eșuate, dezabonări. Deschiderile nu se măsoară: nu folosim pixeli de urmărire.
+
+**Jurnal e-mailuri**: fiecare mesaj trimis de site, cu starea lui (în coadă, trimis, eșuat cu motivul, sărit). Un mesaj eșuat se poate retrimite.
+
+## 7. Setări (administrator)
+
+- **Firma**: denumire, reprezentant, CUI, nr. Registrul Comerțului, sediu, e-mail și telefon de contact.
+- **E-mail (SMTP)**: server, port, criptare, utilizator, parolă (păstrată criptat), expeditor. **Trimite e-mail de test** arată eroarea exactă dacă nu merge.
+- **Notificări**: cine primește e-mail la o solicitare nouă.
+- **Confidențialitate**:
+  - textul de consimțământ pentru marketing; fiecare modificare creează o versiune nouă, iar acordurile vechi păstrează textul acceptat atunci;
+  - perioadele de păstrare a datelor (de exemplu rezultatele Radarului 24 de luni, jurnalul de e-mailuri 12 luni). Curățarea rulează zilnic prin cron.
+- **Stare sistem**:
+  - PHP, baza de date, spațiu liber, ultima rulare cron (cu comanda de copiat);
+  - verificarea fișierelor protejate;
+  - **Lista de verificare pentru lansare**;
+  - butonul *Rulează cron acum*.
+- **Jurnal de audit**: autentificări, schimbări de setări, exporturi, ștergeri, publicări, accese refuzate.
+
+## 8. Actualizări (administrator)
+
+1. Primești de la dezvoltator un fișier `radiant-consulting-update-vX.Y.Z.zip`.
+2. *Sistem → Actualizări* → alege fișierul → **Încarcă și verifică**.
+3. Sistemul verifică semnătura digitală, integritatea fiecărui fișier și compatibilitatea versiunii. Un pachet modificat sau nesemnat este respins înainte de orice schimbare.
+4. Citește noutățile, bifează că ai înțeles că se face o copie de siguranță, apoi **Aplică actualizarea**.
+5. Site-ul intră câteva secunde în mentenanță. Se face copia de siguranță (fișiere și bază de date), se copiază fișierele, rulează migrațiile și se verifică funcționarea.
+6. Dacă un pas eșuează, sistemul revine **automat** la versiunea anterioară și îți arată motivul.
+
+**Restaurare manuală**:
+
+- Din lista copiilor de siguranță se poate reveni la starea dinaintea unei actualizări.
+- **Atenție**: restaurarea bazei de date pierde ce s-a adăugat după copie (contacte, solicitări). Folosește-o doar dacă actualizarea a stricat ceva.
+
+**Dacă administrarea nu se mai deschide** după o actualizare întreruptă:
+
+1. Deschide `https://domeniul-tau.ro/recover/`.
+2. Codul de recuperare este în fișierul `recovery-code.php` din folderul privat `radiant_data_...`, citit din cPanel → File Manager.
+3. Alege copia de siguranță cea mai recentă → **Restaurează**.
+
+## 9. Cron
+
+Comanda din *Stare sistem* trebuie să ruleze la 5 minute. La fiecare rulare, cron:
+
+- trimite e-mailurile din coadă (notificări, rapoarte, confirmări, campanii programate);
+- reîncearcă mesajele eșuate temporar;
+- o dată pe zi, șterge datele expirate conform perioadelor de păstrare.
+
+Dacă cron nu a rulat de peste 30 de minute, panoul principal afișează un avertisment.

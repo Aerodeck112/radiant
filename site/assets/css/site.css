@@ -484,7 +484,7 @@ fieldset.plain > legend { font-weight: 600; padding: 0; margin-bottom: .4rem; fo
 .prose th, .prose td { border-bottom: 1px solid var(--ivory-3); padding: .55rem .6rem; text-align: left; vertical-align: top; }
 .prose img { border-radius: var(--radius); margin: 1.4rem 0; }
 .prose a { color: var(--gold-ink); }
-.block-section { display: grid; gap: .8rem 3rem; padding: 2.4rem 0; border-top: var(--line-ivory); }
+.block-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem 3rem; padding: 2.4rem 0; border-top: var(--line-ivory); }
 .block-section:first-child { border-top: 0; padding-top: 0; }
 @media (min-width: 900px) { .block-section { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); } }
 .block-section > h2 { font-size: clamp(1.5rem, 2.6vw, 2.1rem); margin: 0; }

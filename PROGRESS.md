@@ -1,36 +1,38 @@
 # Radiant Advanced Consulting — progres implementare
 
-Legendă: [x] făcut și verificat · [~] făcut, de verificat · [ ] de făcut
+Legendă: [x] făcut și verificat (test executat) · [~] făcut, verificat parțial · [ ] de făcut
+
+Rezultatele detaliate sunt în [docs/TEST-REPORT.md](docs/TEST-REPORT.md).
 
 ## Fundație
 - [x] Mediu de test: PHP 8.3.6, MariaDB, Apache (container Ubuntu 24.04)
-- [x] Fonturi Instrument Serif + Instrument Sans (OFL; înlocuiesc Gloock + Barlow la cererea clientului), subset românesc woff2, găzduite local
-- [ ] Nucleu PHP (router, request/response, DB, view, setări, securitate)
-- [ ] Schema DB + migrații versionate + conținut inițial
-- [ ] Instalator /install cu dovadă de acces la hosting
+- [x] Fonturi Instrument Serif + Instrument Sans (OFL), subset românesc woff2, găzduite local
+- [x] Nucleu PHP: router, request/response, DB, view, setări, securitate (teste unitare: rute, sanitizare, TOTP, parole)
+- [x] Schema DB, migrații versionate, conținut inițial
+- [x] Instalator `/install/` cu dovada accesului la hosting (traseul E2E 7)
 
 ## Site public
-- [ ] Layout, identitate vizuală, simbol R vectorial, CSS, JS
-- [ ] Primul ecran conversațional (4 opțiuni, raze, fără JS funcțional)
-- [ ] Radarul Radiant (diagnostic + motor determinist + rezultat + acțiuni)
-- [ ] Pagini: servicii (5), cum lucrăm, programe, despre, resurse, contact, ofertă, legale
-- [ ] Fișa de urmărire a ofertelor (exemplu demonstrativ)
-- [ ] SEO: sitemap, robots, canonical, OG, JSON-LD, 404, redirecționări
+- [x] Layout, identitate vizuală, simbolul R vectorial, CSS, JS, animații cu „reducerea mișcării”
+- [x] Primul ecran conversațional: 4 alegeri, raze, funcționează fără JS (traseul 1)
+- [x] Radarul Radiant: diagnostic, motor determinist, rezultat fără e-mail, acțiuni (traseele 1–3)
+- [x] Pagini: servicii (5), cum lucrăm, programe, despre, resurse, contact, ofertă, pagini legale
+- [x] Fișa de urmărire a ofertelor (exemplu demonstrativ)
+- [x] SEO: sitemap, robots, canonical, Open Graph, JSON-LD, 404, redirecționări; Lighthouse 100
 
 ## Administrare
-- [ ] Autentificare, 2FA TOTP, coduri recuperare, resetare parolă, blocare încercări
-- [ ] Dashboard, mini-CRM, solicitări, notițe, etape
-- [ ] Conținut: pagini, homepage, meniuri, media, logo, previzualizare/ciornă/publicare
-- [ ] Editor diagnostic cu versiuni
-- [ ] Utilizatori și roluri (admin, consultant comercial, editor)
-- [ ] Setări SMTP, test, stare sistem, cron
-- [ ] Export CSV protejat
-- [ ] Marketing: liste, segmente, șabloane, campanii, double opt-in, dezabonare, coadă cron
-- [ ] Confidențialitate: retenție, export, ștergere, audit
+- [x] Autentificare, 2FA TOTP, coduri de recuperare, resetarea parolei, blocare după încercări greșite
+- [x] Panou, CRM, solicitări, notițe, etape (traseul 5)
+- [x] Conținut: pagini, prima pagină, meniuri, imagini, logo, previzualizare / ciornă / publicare (traseele 6–7)
+- [x] Editor pentru întrebările Radarului, cu versiuni
+- [x] Utilizatori și roluri: administrator, consultant comercial, editor (traseul 6)
+- [x] Setări SMTP, test, stare sistem, cron
+- [x] Export CSV protejat
+- [x] Marketing: liste, segmente, șabloane, campanii, dublă confirmare, dezabonare, coadă cron (traseul 4)
+- [x] Confidențialitate: retenție, export, ștergere, audit
 
 ## Actualizări și livrare
-- [ ] Updater semnat Ed25519, staging, backup, mentenanță, migrații, rollback, recuperare
-- [ ] Instrumente dezvoltator: keygen, build, semnare
-- [ ] ZIP v1.0.0 instalare + ZIP v1.0.1 update
-- [ ] Teste unitare + E2E (9 trasee) + capturi 360/390/768/1440 + Lighthouse
-- [ ] Documentație: instalare cPanel, manual admin, ghid actualizări, raport teste, listă lansare
+- [x] Actualizări semnate Ed25519: staging, backup, mentenanță, migrații, revenire automată, `/recover/` (traseele 7–8)
+- [x] Instrumente pentru dezvoltator: keygen, build, semnare, pachete de test
+- [x] ZIP de instalare v1.0.0 și ZIP de actualizare v1.0.1
+- [x] Teste unitare și E2E (9 trasee), capturi la 360/390/768/1440, Lighthouse
+- [x] Documentație: instalare cPanel, manual de administrare, ghid de actualizări, raport de teste, listă de lansare

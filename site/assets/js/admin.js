@@ -110,3 +110,21 @@
   }
   document.addEventListener('change', toggles); toggles();
 })();
+
+// Meniul lateral devine bandă orizontală pe ecrane înguste: secțiunea curentă rămâne vizibilă, iar marginile se estompează când mai e conținut.
+(function () {
+  var side = document.querySelector('.adm-side');
+  if (!side) return;
+  var cur = side.querySelector('[aria-current="page"]');
+  if (cur && side.scrollWidth > side.clientWidth) {
+    side.scrollLeft = Math.max(0, cur.offsetLeft - (side.clientWidth - cur.offsetWidth) / 2);
+  }
+  function edges() {
+    var more = side.scrollWidth - side.clientWidth;
+    side.classList.toggle('fade-r', more > 2 && side.scrollLeft < more - 2);
+    side.classList.toggle('fade-l', more > 2 && side.scrollLeft > 2);
+  }
+  side.addEventListener('scroll', edges, { passive: true });
+  window.addEventListener('resize', edges);
+  edges();
+})();
