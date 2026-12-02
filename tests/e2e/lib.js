@@ -21,6 +21,10 @@ function summary(name) { console.log(`\n${failed ? 'EȘUAT' : 'OK'} ${name}: ${p
 function sql(q) {
   return execFileSync('mysql', ['--default-character-set=utf8mb4', '-N', '-B', DB, '-e', q.replaceAll('{p}', PREFIX)], { encoding: 'utf8' }).trim();
 }
+// Limitele pe IP (Radar: 30 de rezultate pe oră; autentificare) sunt atinse repede când testele rulează în serie de pe 127.0.0.1.
+// Fiecare test pornește cu contoarele golite, doar în baza de date de test.
+function resetRateLimits() { try { execFileSync('mysql', [DB, '-e', 'DELETE FROM ' + PREFIX + 'rate_limits'], { stdio: 'ignore' }); } catch { /* baza nu există încă (înainte de instalare) */ } }
+if (!process.env.E2E_KEEP_LIMITS) resetRateLimits();
 function cron() { return execFileSync('php', [path.join(SITE_ROOT, 'app/cli/cron.php')], { encoding: 'utf8' }); }
 
 function b32(s) { const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'; let bits = '', out = []; for (const c of s.replace(/[\s=]/g, '')) bits += A.indexOf(c).toString(2).padStart(5, '0'); for (let i = 0; i + 8 <= bits.length; i += 8) out.push(parseInt(bits.slice(i, i + 8), 2)); return Buffer.from(out); }
@@ -116,4 +120,4 @@ const human = (page) => page.waitForTimeout(3300);
 async function browser() { return chromium.launch(); }
 function errorsOf(page) { const errs = []; page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error' && !/status of 4\d\d/.test(m.text())) errs.push(m.text()); }); return errs; }
 
-module.exports = { php, startMail, stopMail, mails, human, BASE, DB, SITE_ROOT, SHOTS, devices, check, summary, sql, cron, totp, ensureUser, login, runRadar, browser, errorsOf, results };
+module.exports = { resetRateLimits, php, startMail, stopMail, mails, human, BASE, DB, SITE_ROOT, SHOTS, devices, check, summary, sql, cron, totp, ensureUser, login, runRadar, browser, errorsOf, results };

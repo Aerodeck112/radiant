@@ -40,6 +40,9 @@ const L = require('./lib');
   const csrf = await p.locator('input[name=_csrf]').first().getAttribute('value').catch(() => null);
   const post = await p.request.post(L.BASE + `/admin/contacte/${contactId}`, { form: { _csrf: csrf || '', action: 'note', kind: 'note', body: 'x' } });
   L.check(post.status() === 403, `POST direct pe fișa unui contact → ${post.status()}`);
+  // Un formular la care editorul are drept, trimis fără token CSRF, este respins
+  const noCsrf = await p.request.post(L.BASE + '/admin/continut/nou/page', { form: { title: 'Fără token', slug: `fara-token-${t}` } });
+  L.check(noCsrf.status() === 400 && L.sql(`SELECT COUNT(*) FROM {p}pages WHERE slug = 'fara-token-${t}'`) === '0', `POST fără token CSRF → ${noCsrf.status()}, nimic creat`);
   // 4. Acțiunea a fost înregistrată în jurnalul de audit
   L.check(Number(L.sql(`SELECT COUNT(*) FROM {p}audit_log WHERE action LIKE 'page.publish%' AND entity_id = (SELECT id FROM {p}pages WHERE slug = '${slug}')`)) >= 1, 'publicarea apare în jurnalul de audit');
   L.check(errs.length === 0, 'fără erori JavaScript');

@@ -234,6 +234,15 @@ eq($rt->match('GET', '/dezabonare/12/' . str_repeat('f', 32))[1] ?? null, ['cid'
 eq($rt->match('GET', '/blog/un-articol')[1]['slug'] ?? null, 'un-articol', 'parametru fără tipar');
 eq($rt->match('POST', '/blog/un-articol'), false, 'metodă greșită → 405, nu 404');
 
+group('Export CSV');
+use Radiant\Crm\CsvExport;
+foreach (['=HYPERLINK("http://x")', '+40722', '-1', '@SUM(A1)'] as $f) {
+    ok(str_starts_with(CsvExport::cell($f), "'") || str_starts_with(CsvExport::cell($f), "\"'"), 'formula neutralizată: ' . $f);
+}
+eq(CsvExport::cell('Firma "Test"; SRL'), '"Firma ""Test""; SRL"', 'ghilimele și ; încadrate');
+eq(CsvExport::cell('Text obișnuit'), 'Text obișnuit', 'text obișnuit neschimbat');
+eq(CsvExport::cell(null), '', 'valoare lipsă → gol');
+
 group('Utilitare');
 eq(e('<a href="x">"\'</a>'), '&lt;a href=&quot;x&quot;&gt;&quot;&apos;&lt;/a&gt;', 'e() scapă HTML și ghilimele');
 eq(ro_norm('ş ţ Ş Ţ'), 'ș ț Ș Ț', 'ro_norm transformă sedila în virgulă');

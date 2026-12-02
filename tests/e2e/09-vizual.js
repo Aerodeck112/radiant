@@ -27,6 +27,7 @@ const PUBLIC = ['/', '/servicii', '/servicii/business-coaching', '/programe', '/
     for (const el of document.querySelectorAll('h1,h2,h3,p,li,td,th,label,button,a,input,select,textarea,dd,dt,.chip')) {
       const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
       if (!r.width || cs.visibility === 'hidden' || el.closest('[aria-hidden="true"],.sr-only,.skip,dialog:not([open])')) continue;
+      if (el.closest('details:not([open])') && !el.closest('summary')) continue;   // conținutul unui <details> închis nu se vede
       // Elementele dintr-o bandă cu derulare orizontală (meniu, tabel lat) sunt în regulă dacă banda însăși încape în ecran
       let sc = el.parentElement;
       while (sc && sc !== document.body && !/(auto|scroll)/.test(getComputedStyle(sc).overflowX)) sc = sc.parentElement;

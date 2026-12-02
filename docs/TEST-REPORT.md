@@ -1,0 +1,134 @@
+# Raport de testare — v1.0.0 și actualizarea v1.0.1
+
+Data rulării: 2 decembrie 2026. Toate rezultatele de mai jos provin din teste **executate efectiv**. Ce nu a fost testat apare explicit la final.
+
+## Mediu
+
+- Ubuntu 24.04, PHP 8.3.6, MariaDB, Apache 2.4 cu `mod_rewrite`. Chromium (Playwright) pentru testele în browser.
+- **Site de test** pe `http://127.0.0.1:8080`, folosit de traseele 1–6 și 9.
+- **Găzduire care imită un cont cPanel** pe `http://127.0.0.1:8081`, folosită de traseele 7–8:
+  - `public_html` gol;
+  - stocarea privată alături (`radiant_data_…`);
+  - bază de date și utilizator separate;
+  - Apache rulează ca `www-data`.
+- **E-mail**: un server SMTP local de test (`tests/e2e/fakesmtp.py`) salvează fiecare mesaj. Testele citesc mesajele și urmează linkurile din ele.
+- **Limite**: nu s-a testat pe un cPanel real, cu un furnizor de e-mail real, nici pe Safari sau Firefox. Vezi secțiunea „Ce nu a fost testat”.
+
+## Cum se rulează
+
+```bash
+php tests/run.php
+```
+
+```bash
+sh tests/e2e/pregatire-pachete.sh
+```
+
+```bash
+sh tests/e2e/run-all.sh
+```
+
+- `php tests/run.php` rulează testele unitare.
+- `sh tests/e2e/pregatire-pachete.sh` construiește arhivele și pachetele de test. Are nevoie de cheia privată.
+- `sh tests/e2e/run-all.sh` rulează cele 9 trasee E2E.
+
+## Teste unitare — 106 / 106
+
+| Grup | Ce verifică |
+|---|---|
+| Finance | sume în format românesc, intervale, „omis”, marja fără precizie inventată, cifra de afaceri pe angajat, valori invalide respinse |
+| Engine | determinism, regula de egalitate, „Nu știu”, variante de text (solo / departament), moneda lipsă |
+| Sanitizer, SvgSanitizer | HTML din editor (scripturi, `on*`, `javascript:` eliminate), SVG încărcat |
+| TOTP | vectorii RFC 6238, fereastra de timp, codul refolosit respins, coduri de recuperare |
+| Parole | lungime, varietate, identică cu e-mailul |
+| Rute | parametri cu cuantificatori (`{20,80}`), metoda greșită → 405 |
+| Export CSV | celulele care încep cu `=`, `+`, `-`, `@` devin text; ghilimele și `;` sunt încadrate corect |
+| Utilitare | escapare HTML, diacritice cu virgulă |
+
+## Traseele E2E cerute
+
+REZULTATE_E2E
+
+### Ce s-a verificat pe fiecare traseu
+
+1. **Telefon → primul ecran → Radar → rezultat fără e-mail** (iPhone 13 emulat):
+   - alegerea „vânzări” aprinde raza din simbol și afișează observația;
+   - diagnosticul primește alegerea și o amintește în rezultat;
+   - marja (5,0%) și cifra de afaceri pe angajat (200.000) sunt corecte;
+   - rezultatul apare fără nicio adresă de e-mail;
+   - se înregistrează un singur eveniment anonim, iar în CRM nu apare niciun contact.
+2. **Pierdere, zero angajați, cifre omise**:
+   - pierderea dă marjă negativă, fără erori;
+   - la zero angajați, cifra pe angajat „nu se aplică”, fără împărțire la zero;
+   - cifrele omise apar ca omise, fără calcule;
+   - profitul mai mare decât cifra de afaceri este semnalat, fără procent absurd;
+   - o cifră de afaceri zero este explicată, fără împărțire;
+   - cu toate răspunsurile „Nu știu”, rezultatul explică lipsa informațiilor și nu inventează valori;
+   - în niciun caz nu apar `NaN`, `Infinity` sau procente absurde. Intervalele prea largi sunt acoperite de testele unitare.
+3. **Raport fără marketing**:
+   - raportul pleacă pe e-mail, iar contactul apare în CRM;
+   - statutul de marketing rămâne „none”, fără acord înregistrat;
+   - persoana nu intră în publicul niciunei campanii.
+4. **Abonare → campanie programată → dezabonare înainte de cron**:
+   - două persoane se abonează și confirmă din linkul primit pe e-mail;
+   - campania se programează din administrare;
+   - una se dezabonează din linkul semnat, apoi rulează cron;
+   - persoana dezabonată **nu** primește mesajul; cealaltă îl primește, cu `List-Unsubscribe` și linkul de dezabonare.
+5. **Cerere de ofertă → notificare → fișă CRM → responsabil, termen, etapă**:
+   - formularul se trimite de pe telefon;
+   - echipa primește notificarea, cu linkul spre fișă;
+   - consultantul comercial setează responsabilul, pasul următor și termenul;
+   - administratorul schimbă etapa (notată în istoric), iar solicitarea trece „în lucru”;
+   - pasul apare pe panoul responsabilului.
+6. **Editorul publică o pagină, fără acces la date financiare**:
+   - pagina publicată răspunde 200, iar scriptul introdus în editor este eliminat;
+   - CRM, fișa, exportul, diagnosticul, solicitările, marketingul, utilizatorii, setările și actualizările răspund toate 403, inclusiv la un POST direct;
+   - publicarea apare în jurnalul de audit.
+7. **Instalare curată → editări → actualizare → date păstrate**:
+   - pe o găzduire goală, arhiva se extrage și instalatorul rulează: verifică serverul și `.htaccess`, refuză un cod greșit, afișează comanda pentru cron, apoi se blochează cu 403;
+   - prima autentificare cere 2FA și afișează codurile de recuperare;
+   - se editează prima pagină, se creează un contact și se încarcă o imagine;
+   - actualizarea 1.0.1 se aplică din *Actualizări*;
+   - după actualizare rămân neschimbate textul publicat, contactul, imaginea, utilizatorii, paginile și configurația; migrația 0002 a rulat, iar sesiunea a rămas activă.
+8. **Actualizare invalidă sau întreruptă**:
+   - **9 pachete invalide sunt respinse** fără să pornească mentenanța: fișier modificat, manifest modificat, altă cheie, versiune mai veche, cale nepermisă, traversare `../`, legătură simbolică, arhivă trunchiată, fișier care nu e ZIP;
+   - **un pachet 1.0.2 semnat, cu migrație defectă**, este anulat automat: tabelul creat este șters, fișierele șterse revin, fișierul nou dispare, iar prima pagină și contactul rămân;
+   - **o actualizare întreruptă** lasă PHP invalid (site 500) și mentenanța activă. `/recover/` refuză un cod greșit; cu codul corect, restaurează ultima copie de siguranță. Site-ul și administrarea funcționează din nou, iar datele există.
+9. **Vizual la 360 / 390 / 768 / 1440 px**:
+   - pagini: 14 publice, inclusiv 404, rezultatul complet al Radarului și 21 de ecrane de administrare (tabelele CRM, fișa contactului, diagnosticul, campaniile);
+   - pentru fiecare: statusul, lipsa derulării orizontale, **niciun text ieșit din ecran** (cu excepția benzilor care se derulează intenționat) și lipsa erorilor JavaScript;
+   - planșele cu cele 4 lățimi sunt în `docs/screenshots/vizual-*.png`.
+
+### Defecte găsite de teste și corectate
+
+| Defect | Cum s-a manifestat | Corectură |
+|---|---|---|
+| Router: parametrii cu `{20,80}` nu se potriveau | Linkurile de confirmare a abonării, dezabonare, resetarea parolei, cron prin URL și webhook răspundeau 404 | Tiparul acceptă cuantificatori; test unitar nou |
+| Butonul „Continuă” vizibil pe ultimul pas al Radarului | `display` din `.btn` anula `[hidden]` | `[hidden]{display:none!important}` global |
+| Fișa de urmărire a ofertelor tăiată pe telefon | Coloana grilei se lățea după tabelul de 760 px, iar `overflow-x: clip` o ascundea | `grid-template-columns: minmax(0, 1fr)` |
+| Tabelele din panoul principal tăiate la 360 px | Adrese lungi, trei coloane fără variantă mobilă | Celulele curg una sub alta sub 480 px; cuvintele lungi se rup |
+| Sarcinile proprii puteau lipsi de pe panou | Cele nealocate ocupau cele 8 locuri | Sarcinile proprii apar primele |
+| Meniul de administrare pe telefon | Secțiunea curentă (de ex. Audit) era în afara ecranului | Banda se derulează la secțiunea curentă; marginile se estompează |
+| Contrastul textului pe fundal grafit | Sub pragul WCAG AA (Lighthouse) | Culori dedicate pentru `.theme-graphite` |
+
+## Lighthouse (mobil, configurația implicită)
+
+LIGHTHOUSE
+
+## Securitate verificată prin teste
+
+- **CSRF**: un POST fără token, chiar de la un utilizator cu drept, este respins cu 400. Permisiunile se verifică pe server, inclusiv la un POST direct (traseul 6).
+- **Verificarea în doi pași** este obligatorie pentru administrator. Un cod refolosit este respins, iar codurile de recuperare se folosesc o singură dată.
+- **Conținut din editor**: scripturile sunt eliminate. SVG-urile încărcate sunt curățate.
+- **Export CSV** protejat împotriva formulelor (teste unitare pe `CsvExport::cell`).
+- **Actualizări**: semnătură Ed25519, sume de control, căi, legături simbolice și versiune minimă, toate verificate (traseul 8).
+- **Fișiere private**: `/install/` răspunde 403 după instalare; configurația stă în afara `public_html` (traseul 7).
+
+## Ce nu a fost testat
+
+- **Un cPanel real.** Găzduirea de test îl imită: director gol, bază și utilizator separate, Apache ca `www-data`, stocare alături de `public_html`. Pe hostingul real, verifică rândurile din [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md).
+- **Livrarea reală a e-mailurilor** (SPF, DKIM, dosarul Spam). Testele folosesc un server SMTP local.
+- **Alte browsere**: doar Chromium. Safari pe iPhone și Firefox nu au fost rulate.
+- **Cititoare de ecran**: verificate doar automat (Lighthouse și structura semantică), nu manual cu VoiceOver sau NVDA.
+- **Încărcarea și volumul**: nu s-au făcut teste de performanță cu mii de contacte sau campanii mari.
+- **Webhook-ul de livrare** de la un furnizor de e-mail: ruta răspunde, dar nu s-a testat cu un furnizor real.
