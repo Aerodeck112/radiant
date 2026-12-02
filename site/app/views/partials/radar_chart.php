@@ -20,7 +20,7 @@ $pt = static function (float $r, int $deg) use ($cx, $cy): array {
 };
 ?>
 <figure class="radar-chart" data-reveal>
-  <svg viewBox="0 0 300 300" role="img" aria-label="<?= $levels === null ? 'Axele Radarului: vânzări, livrare, decizii, măsurare' : e('Profilul răspunsurilor: ' . implode(', ', array_map(static fn($l, $v) => $l . ' ' . ($v === null ? 'fără răspuns' : fmt_num($v, 1) . ' din 3'), $labels, $levels))) ?>">
+  <svg viewBox="-50 0 400 300" role="img" aria-label="<?= $levels === null ? 'Axele Radarului: vânzări, livrare, decizii, măsurare' : e('Profilul răspunsurilor: ' . implode(', ', array_map(static fn($l, $v) => $l . ' ' . ($v === null ? 'fără răspuns' : fmt_num($v, 1) . ' din 3'), $labels, $levels))) ?>">
     <?php for ($ring = 1; $ring <= 3; $ring++): $pts = []; foreach ($angles as $a) { $pts[] = implode(',', $pt($R * $ring / 3, $a)); } ?>
       <polygon class="grid" points="<?= implode(' ', $pts) ?>"/>
     <?php endfor; ?>

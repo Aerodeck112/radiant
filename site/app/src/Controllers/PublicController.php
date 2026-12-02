@@ -127,12 +127,12 @@ final class PublicController extends Controller
         return $this->page('public/page', ['p' => $p, 'nav' => ''], $this->metaFor($p, '/instrumente/fisa-urmarire-oferte'));
     }
 
-    public function page(): ?Response
+    public function customPage(): ?Response
     {
         $slug = $this->req->param('slug');
         $p = Pages::find('legal', $slug, $this->isPreview()) ?? Pages::find('page', $slug, $this->isPreview());
-        if (!$p) {
-            return null;
+        if (!$p || !empty($p['system_key'])) {
+            return null; // paginile de sistem au adrese proprii; evităm conținutul duplicat
         }
         return $this->page('public/page', ['p' => $p, 'nav' => '', 'legal' => $p['type'] === 'legal'], $this->metaFor($p, '/' . $slug));
     }

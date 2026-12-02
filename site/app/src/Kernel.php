@@ -109,7 +109,7 @@ final class Kernel
         $r->any('/admin/actualizari', [Admin\UpdatesController::class, 'index']);
 
         // Pagini generice (confidențialitate, cookie-uri, date societate, alte pagini)
-        $r->get('/{slug:[a-z0-9-]+}', [PublicController::class, 'page']);
+        $r->get('/{slug:[a-z0-9-]+}', [PublicController::class, 'customPage']);
         return $r;
     }
 
