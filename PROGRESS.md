@@ -4,7 +4,7 @@ Legendă: [x] făcut și verificat · [~] făcut, de verificat · [ ] de făcut
 
 ## Fundație
 - [x] Mediu de test: PHP 8.3.6, MariaDB, Apache (container Ubuntu 24.04)
-- [x] Fonturi Gloock + Barlow Semi Condensed (OFL), subset românesc woff2, găzduite local
+- [x] Fonturi Instrument Serif + Instrument Sans (OFL; înlocuiesc Gloock + Barlow la cererea clientului), subset românesc woff2, găzduite local
 - [ ] Nucleu PHP (router, request/response, DB, view, setări, securitate)
 - [ ] Schema DB + migrații versionate + conținut inițial
 - [ ] Instalator /install cu dovadă de acces la hosting

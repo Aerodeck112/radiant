@@ -278,7 +278,7 @@ return [
             ['label' => 'Servicii', 'url' => '/servicii'],
             ['label' => 'Cum lucrăm', 'url' => '/cum-lucram'],
             ['label' => 'Programe', 'url' => '/programe'],
-            ['label' => 'Radarul', 'url' => '/radar'],
+            ['label' => 'Radarul', 'url' => '/radar', 'note' => '2 min'],
             ['label' => 'Resurse', 'url' => '/resurse'],
             ['label' => 'Despre', 'url' => '/despre'],
             ['label' => 'Contact', 'url' => '/contact'],

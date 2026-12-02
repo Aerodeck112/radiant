@@ -33,6 +33,25 @@
     $$('a', navM).forEach(function (a) { a.addEventListener('click', function () { navM.open = false; }); });
   }
 
+  /* ---------- Antet: compact după derulare; acul riglei (rezervă pentru browserele fără scroll-timeline) ---------- */
+  var header = $('[data-header]');
+  if (header) {
+    var native = window.CSS && CSS.supports && CSS.supports('animation-timeline: scroll()');
+    var ticking = false;
+    var update = function () {
+      ticking = false;
+      var y = window.pageYOffset || doc.scrollTop;
+      header.classList.toggle('is-compact', y > 24);
+      if (!native) {
+        var max = Math.max(1, doc.scrollHeight - window.innerHeight);
+        header.style.setProperty('--sp', Math.min(1, Math.max(0, y / max)).toFixed(4));
+      }
+    };
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; window.requestAnimationFrame(update); } }, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  }
+
   /* ---------- Primul ecran: alegere → rază luminată + observație lângă alegere ---------- */
   var hero = $('[data-hero]');
   if (hero) {

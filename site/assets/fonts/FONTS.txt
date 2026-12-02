@@ -1,0 +1,5 @@
+Fonturi folosite (SIL Open Font License 1.1, licențele complete în fișierele OFL-*.txt):
+- Instrument Serif Regular (titluri). Modificare locală: liniuța „-” a fost îngustată pentru a se potrivi formelor
+  românești (s-ar, într-o, de-a lungul). Subset: latin, latin-1, ă â î ș ț, ghilimele românești, €.
+- Instrument Sans, variabil, grosimi 400–650, lățime 100 (text și interfață). Același subset.
+Sursa: github.com/google/fonts (ofl/instrumentserif, ofl/instrumentsans).

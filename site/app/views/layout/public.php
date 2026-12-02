@@ -38,8 +38,8 @@ $cta = Site::firstName();
 <link rel="icon" href="<?= e(url('/assets/img/favicon.svg')) ?>" type="image/svg+xml">
 <link rel="apple-touch-icon" href="<?= e(url('/assets/img/apple-touch-icon.png')) ?>">
 <link rel="manifest" href="<?= e(url('/assets/img/site.webmanifest')) ?>">
-<link rel="preload" href="<?= e(url('/assets/fonts/gloock-400.woff2')) ?>" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="<?= e(url('/assets/fonts/barlow-semi-condensed-400.woff2')) ?>" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="<?= e(url('/assets/fonts/instrument-serif-400.woff2')) ?>" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="<?= e(url('/assets/fonts/instrument-sans-var.woff2')) ?>" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="<?= e(asset('css/site.css')) ?>">
 <script src="<?= e(asset('js/site.js')) ?>" defer></script>
 <?php foreach (($meta['jsonld'] ?? []) as $ld): ?>
@@ -48,41 +48,43 @@ $cta = Site::firstName();
 </head>
 <body>
 <a class="skip" href="#continut">Sari la conținut</a>
-<header class="site-header">
+<header class="site-header" data-header>
   <div class="wrap header-in">
     <a class="brand" href="<?= e(url('/')) ?>" aria-label="<?= e(Site::brand()) ?>, pagina principală">
       <?php if ($logo): ?>
         <img src="<?= e(Media::url($logo, 480)) ?>" alt="<?= e(Site::brand()) ?>" width="<?= (int) ($logo['width'] ?: 160) ?>" height="<?= (int) ($logo['height'] ?: 40) ?>">
       <?php else: ?>
-        <?= \Radiant\View::partial('partials/symbol', ['variant' => 'dark']) ?>
+        <?= \Radiant\View::partial('partials/symbol', ['variant' => 'dark', 'class' => 'brand-symbol']) ?>
         <span class="brand-name"><b>Radiant</b><small>Advanced Consulting</small></span>
       <?php endif; ?>
     </a>
     <nav class="nav-main" aria-label="Navigare principală">
       <ul>
         <?php foreach ($menu as $item): ?>
-          <li><a href="<?= e(url($item['url'])) ?>"<?= $nav !== '' && $nav === $item['url'] ? ' aria-current="page"' : '' ?>><?= e($item['label']) ?></a></li>
+          <li><a href="<?= e(url($item['url'])) ?>"<?= $nav !== '' && $nav === $item['url'] ? ' aria-current="page"' : '' ?>><?= e($item['label']) ?><?php if (!empty($item['note'])): ?><span class="nav-note"><?= e($item['note']) ?></span><?php endif; ?></a></li>
         <?php endforeach; ?>
       </ul>
     </nav>
-    <a class="btn btn--gold btn--small header-cta" href="<?= e(url('/solicita-oferta')) ?>">Solicită ofertă</a>
+    <a class="header-cta" href="<?= e(url('/solicita-oferta')) ?>">Solicită o ofertă</a>
     <details class="nav-mobile">
-      <summary><span class="bars" aria-hidden="true"></span><span>Meniu</span></summary>
+      <summary><span class="nav-mobile-label">Meniu</span><span class="nav-mobile-close">Închide</span><span class="bars" aria-hidden="true"></span></summary>
       <div class="nav-mobile-panel">
+        <?= \Radiant\View::partial('partials/symbol', ['variant' => 'dark', 'class' => 'panel-mark symbol--anim']) ?>
         <nav aria-label="Navigare principală (mobil)">
           <ul>
             <?php foreach ($menu as $item): ?>
-              <li><a href="<?= e(url($item['url'])) ?>"<?= $nav !== '' && $nav === $item['url'] ? ' aria-current="page"' : '' ?>><?= e($item['label']) ?></a></li>
+              <li><a href="<?= e(url($item['url'])) ?>"<?= $nav !== '' && $nav === $item['url'] ? ' aria-current="page"' : '' ?>><span><?= e($item['label']) ?></span><?php if (!empty($item['note'])): ?><span class="nav-note"><?= e($item['note']) ?></span><?php endif; ?></a></li>
             <?php endforeach; ?>
           </ul>
         </nav>
-        <div class="btn-row">
-          <a class="btn btn--gold" href="<?= e(url('/solicita-oferta')) ?>">Solicită ofertă</a>
+        <div class="nav-mobile-actions">
+          <a class="btn btn--gold" href="<?= e(url('/solicita-oferta')) ?>">Solicită o ofertă</a>
           <a class="btn btn--ghost" href="<?= e(url('/contact')) ?>">Discută cu <?= e($cta) ?></a>
         </div>
       </div>
     </details>
   </div>
+  <div class="scale" aria-hidden="true"><span class="scale-fill"></span><span class="needle"></span></div>
 </header>
 <main id="continut" tabindex="-1">
 <?= $content ?>

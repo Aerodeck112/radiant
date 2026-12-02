@@ -9,10 +9,7 @@ $choices = $h['choices'] ?? [];
 $validZona = array_column($choices, 'key');
 $zona = in_array($zona, $validZona, true) ? $zona : '';
 $talk = $h['talk_label'] ?? ('Discută cu ' . Site::firstName());
-$lines = static function (string $t): string {
-    $parts = array_map('trim', explode('|', $t));
-    return implode(' ', array_map(static fn($p) => '<span class="line">' . e($p) . '</span>', $parts));
-};
+$lines = static fn(string $t): string => title_lines($t);
 $sec = static fn(string $k): array => ($home[$k] ?? []) + ['enabled' => false];
 ?>
 <section class="hero theme-dark" aria-labelledby="hero-title">

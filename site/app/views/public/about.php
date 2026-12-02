@@ -7,7 +7,7 @@ $c = $p['c'];
 $bioOn = !empty($about['bio_enabled']) && trim((string) ($about['bio'] ?? '')) !== '';
 $photo = !empty($about['photo_enabled']) && !empty($about['photo_media_id']) ? Media::find((int) $about['photo_media_id']) : null;
 $lines = static fn(string $t, string $fallback): string => $t !== ''
-    ? implode(' ', array_map(static fn($x) => '<span class="line">' . e(trim($x)) . '</span>', explode('|', $t)))
+    ? title_lines($t)
     : e($fallback);
 ?>
 <section class="page-hero theme-dark">

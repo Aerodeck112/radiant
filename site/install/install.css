@@ -1,13 +1,12 @@
-@font-face{font-family:"Gloock";src:url(../assets/fonts/gloock-400.woff2) format("woff2");font-display:swap}
-@font-face{font-family:"Barlow SC";src:url(../assets/fonts/barlow-semi-condensed-400.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"Barlow SC";src:url(../assets/fonts/barlow-semi-condensed-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Instrument Serif";src:url(../assets/fonts/instrument-serif-400.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Instrument Sans";src:url(../assets/fonts/instrument-sans-var.woff2) format("woff2");font-weight:400 650;font-display:swap}
 *{box-sizing:border-box}
-body{margin:0;background:#f6f2e9;color:#1b1c1f;font:17px/1.55 "Barlow SC",system-ui,sans-serif}
+body{margin:0;background:#f6f2e9;color:#1b1c1f;font:17px/1.55 "Instrument Sans",system-ui,sans-serif}
 .top{display:flex;gap:.7rem;align-items:center;padding:1rem 1.25rem;background:#0d0e10;color:#e9e6df;font-weight:600;letter-spacing:.02em}
 .mark{width:14px;height:14px;border:1.5px solid #c9a45c;border-radius:50%}
 .wrap{max-width:860px;margin:0 auto;padding:2rem 1.25rem 4rem}
-h1{font:400 clamp(2rem,5vw,2.8rem)/1.1 "Gloock",Georgia,serif;margin:.5rem 0 1rem}
-h2{font:400 1.45rem/1.2 "Gloock",Georgia,serif;margin:0 0 .8rem}
+h1{font:400 clamp(2rem,5vw,2.8rem)/1.1 "Instrument Serif",Georgia,serif;margin:.5rem 0 1rem}
+h2{font:400 1.45rem/1.2 "Instrument Serif",Georgia,serif;margin:0 0 .8rem}
 section{border-top:1px solid #d9d2c2;padding:1.6rem 0}
 .lead{font-size:1.15rem}.muted{color:#55585f;font-size:.95rem}
 code{background:#ebe4d4;padding:.05em .35em;border-radius:3px;font-size:.92em}
@@ -23,7 +22,7 @@ input[aria-invalid=true]{border-color:#a32617}
 .err{color:#a32617;font-weight:600;margin:.3rem 0 0;font-size:.93rem}
 .alert{border-left:4px solid #a32617;background:#fbecea;padding:1rem 1.2rem;margin:1rem 0}.alert.warn{border-color:#9a6b12;background:#fbf2dc}
 .alert a{color:#7d1d12}
-.btn{font:600 1.05rem "Barlow SC",sans-serif;background:#0d0e10;color:#f6f2e9;border:0;border-radius:4px;padding:.9rem 1.8rem;cursor:pointer;min-height:48px}
+.btn{font:600 1.05rem "Instrument Sans",sans-serif;background:#0d0e10;color:#f6f2e9;border:0;border-radius:4px;padding:.9rem 1.8rem;cursor:pointer;min-height:48px}
 .btn:hover{background:#2a2c31}.btn:focus-visible{outline:3px solid #7a5a1c;outline-offset:3px}
 .actions{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;padding-top:1rem}
 .next li{margin-bottom:1.2rem}pre.copy{background:#0d0e10;color:#e9e6df;padding:.8rem 1rem;border-radius:4px;overflow-x:auto;white-space:pre-wrap;word-break:break-all;font-size:.88rem}

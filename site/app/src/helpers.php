@@ -181,6 +181,16 @@ function is_https(): bool
 }
 
 /** Încarcă un fișier PHP care returnează un tablou, fără a polua scope-ul. */
+/**
+ * Titlu pe rânduri: „|” marchează ruperea de rând pe ecrane late. Cuvintele românești cu cratimă
+ * (s-ar, într-o, de-a) nu se despart niciodată la capăt de rând.
+ */
+function title_lines(string $t): string
+{
+    $keep = static fn(string $x): string => preg_replace('~(\S+-\S+)~u', '<span class="nowrap">$1</span>', e(trim($x))) ?? e(trim($x));
+    return implode(' ', array_map(static fn($x) => '<span class="line">' . $keep($x) . '</span>', explode('|', $t)));
+}
+
 function load_php_array(string $file): array
 {
     $v = is_file($file) ? (static fn() => require $file)() : [];

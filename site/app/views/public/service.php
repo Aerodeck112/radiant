@@ -5,7 +5,7 @@ use Radiant\Content\Site;
 use Radiant\View;
 $c = $p['c'];
 $lines = static fn(string $t, string $fallback): string => $t !== ''
-    ? implode(' ', array_map(static fn($x) => '<span class="line">' . e(trim($x)) . '</span>', explode('|', $t)))
+    ? title_lines($t)
     : e($fallback);
 ?>
 <section class="page-hero theme-dark">
