@@ -184,10 +184,15 @@ final class Kernel
     {
         $csp = "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'; "
             . "frame-ancestors 'none'; form-action 'self'; base-uri 'self'; object-src 'none'";
-        $r->header('Content-Security-Policy', $csp)
-            ->header('X-Content-Type-Options', 'nosniff')
+        // Un răspuns poate avea politica lui, mai strictă la scripturi (ex. previzualizarea e-mailurilor într-un iframe).
+        if (!isset($r->headers['Content-Security-Policy'])) {
+            $r->header('Content-Security-Policy', $csp);
+        }
+        if (!isset($r->headers['X-Frame-Options'])) {
+            $r->header('X-Frame-Options', 'DENY');
+        }
+        $r->header('X-Content-Type-Options', 'nosniff')
             ->header('Referrer-Policy', 'strict-origin-when-cross-origin')
-            ->header('X-Frame-Options', 'DENY')
             ->header('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), interest-cohort=()')
             ->header('Cross-Origin-Opener-Policy', 'same-origin');
         if (is_https() && (bool) $this->app->settings()->group('security', 'hsts', false)) {

@@ -484,6 +484,7 @@ a.chip { text-decoration: none; }
 .role-help li { margin-bottom: .2rem; }
 .audit-details span { display: inline-block; margin-right: .5rem; overflow-wrap: anywhere; }
 .secret { overflow-wrap: anywhere; }
+.adm-card .dl + h2, .adm-card .btn-row + h2 { margin-top: 1.4rem; }
 
 /* ===== MODUL: ACTUALIZARI ===== */
 .upd-version { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
