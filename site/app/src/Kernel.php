@@ -61,6 +61,7 @@ final class Kernel
         $r->any('/admin/resetare-parola/{token:[A-Za-z0-9_-]{20,80}}', [Admin\AuthController::class, 'reset']);
         $r->post('/admin/iesire', [Admin\AuthController::class, 'logout']);
         $r->any('/admin/profil', [Admin\AuthController::class, 'profile']);
+        $r->get('/admin/profil/coduri', [Admin\AuthController::class, 'profile']);
         $r->get('/admin', [Admin\DashboardController::class, 'index']);
 
         $r->get('/admin/contacte', [Admin\CrmController::class, 'index']);

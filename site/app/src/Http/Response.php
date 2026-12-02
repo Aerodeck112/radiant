@@ -40,6 +40,12 @@ final class Response
         return new self('', $status, ['Location' => $to]);
     }
 
+    public function withStatus(int $status): self
+    {
+        $this->status = $status;
+        return $this;
+    }
+
     public function header(string $k, string $v): self
     {
         $this->headers[$k] = $v;
