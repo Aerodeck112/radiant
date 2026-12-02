@@ -22,6 +22,9 @@ final class Contacts
         'import' => 'Import CSV',
     ];
 
+    /** Stările unei solicitări; „handled” = rezolvată. */
+    public const REQUEST_STATUSES = ['new' => 'Nouă', 'in_progress' => 'În lucru', 'handled' => 'Rezolvată', 'spam' => 'Spam'];
+
     public const SIZES = ['0' => 'Fără angajați', '1-9' => '1–9', '10-49' => '10–49', '50-249' => '50–249', '250+' => '250+'];
 
     public const INTERESTS = ['coaching' => 'Business coaching', 'sisteme' => 'Sisteme și procese', 'echipa' => 'Managementul echipei',

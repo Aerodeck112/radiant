@@ -60,6 +60,24 @@ final class Consent
     /** Persoana a bifat explicit opțiunea de marketing: trimitem e-mailul de confirmare. */
     public static function request(array $contact, string $source): void
     {
+        self::sendRequest($contact, $source, true, true);
+    }
+
+    /**
+     * Confirmare cerută de administrator la import (persoanele au cerut materialele în afara site-ului).
+     * Mesajul se pune doar în coadă (trimis de cron); adresele suprimate sunt ignorate.
+     */
+    public static function requestFromImport(array $contact, string $source): bool
+    {
+        if (empty($contact['email']) || in_array($contact['marketing_status'], ['subscribed', 'pending'], true) || self::isSuppressed((string) $contact['email'])) {
+            return false;
+        }
+        self::sendRequest($contact, $source, false, false);
+        return true;
+    }
+
+    private static function sendRequest(array $contact, string $source, bool $withClient, bool $tryNow): void
+    {
         if (empty($contact['email']) || $contact['marketing_status'] === 'subscribed') {
             return;
         }
@@ -72,7 +90,7 @@ final class Consent
         ]);
         $db->update('contacts', ['marketing_status' => 'pending', 'updated_at' => now_utc()], 'id = :id AND marketing_status <> :s',
             ['id' => $contact['id'], 's' => 'subscribed']);
-        self::record((int) $contact['id'], 'requested', (int) $text['id'], $source);
+        self::record((int) $contact['id'], 'requested', (int) $text['id'], $source, $withClient);
         $link = url('/abonare/confirmare/' . $token, true);
         $html = View::render('email/layout', [
             'title' => 'Confirmă abonarea',
@@ -80,9 +98,10 @@ final class Consent
             'content' => View::partial('email/optin', ['link' => $link, 'text' => $text['body'], 'days' => self::TOKEN_DAYS]),
             'footer' => Mailer::footerText(false),
         ]);
-        Mailer::queueAndTry(['kind' => 'transactional', 'category' => 'optin', 'contact_id' => $contact['id'],
+        $msg = ['kind' => 'transactional', 'category' => 'optin', 'contact_id' => $contact['id'],
             'to_email' => $contact['email'], 'to_name' => $contact['name'], 'subject' => 'Confirmă abonarea la materialele Radiant',
-            'template' => 'raw', 'body_html' => $html]);
+            'template' => 'raw', 'body_html' => $html];
+        $tryNow ? Mailer::queueAndTry($msg) : Mailer::queue($msg);
     }
 
     /** @return array|null contactul confirmat */

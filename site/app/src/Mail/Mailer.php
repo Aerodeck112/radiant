@@ -250,4 +250,42 @@ final class Mailer
             (string) ($smtp['user'] ?? ''), (string) (Crypto::decrypt($smtp['pass_enc'] ?? null) ?? ''), 15, (bool) ($smtp['verify_peer'] ?? true));
         return $client->send($from, $fromName, $to, $toName, $subject, $html, $text, $headers);
     }
+
+    /**
+     * Trimite direct (fără coadă) un e-mail de test cu setările curente și întoarce dialogul SMTP.
+     * @return array{ok: bool, message: string, transcript: string[]}
+     */
+    public static function testSend(string $to): array
+    {
+        $s = App::instance()->settings();
+        $smtp = $s->get('smtp', []);
+        $from = (string) $s->group('mail', 'from_email', '');
+        $fromName = (string) $s->group('mail', 'from_name', 'Radiant Advanced Consulting');
+        $html = View::render('email/layout', ['title' => 'E-mail de test', 'preheader' => '',
+            'content' => '<p>Acesta este un mesaj de test trimis din administrarea site-ului. Dacă îl citești, setările de e-mail funcționează.</p>',
+            'footer' => self::footerText(false)]);
+        $text = Sanitizer::toText($html);
+        if ($from === '' || !filter_var($from, FILTER_VALIDATE_EMAIL)) {
+            return ['ok' => false, 'message' => 'Adresa expeditorului nu este configurată.', 'transcript' => []];
+        }
+        if (($smtp['transport'] ?? 'smtp') === 'mail') {
+            try {
+                $r = self::transport($to, '', 'E-mail de test', $html, $text, []);
+                return ['ok' => true, 'message' => $r['response'], 'transcript' => []];
+            } catch (\Throwable $e) {
+                return ['ok' => false, 'message' => $e->getMessage(), 'transcript' => []];
+            }
+        }
+        if (empty($smtp['host'])) {
+            return ['ok' => false, 'message' => 'Serverul SMTP nu este completat.', 'transcript' => []];
+        }
+        $client = new Smtp((string) $smtp['host'], (int) ($smtp['port'] ?? 587), (string) ($smtp['encryption'] ?? 'tls'),
+            (string) ($smtp['user'] ?? ''), (string) (Crypto::decrypt($smtp['pass_enc'] ?? null) ?? ''), 15, (bool) ($smtp['verify_peer'] ?? true));
+        try {
+            $r = $client->send($from, $fromName, $to, '', 'E-mail de test', $html, $text, []);
+            return ['ok' => true, 'message' => $r['response'], 'transcript' => $client->transcript()];
+        } catch (\Throwable $e) {
+            return ['ok' => false, 'message' => $e->getMessage(), 'transcript' => $client->transcript()];
+        }
+    }
 }

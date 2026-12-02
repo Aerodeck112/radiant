@@ -234,6 +234,7 @@ return static function (Radiant\Db $db): void {
             id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
             name VARCHAR(120) NOT NULL,
             subject VARCHAR(190) NOT NULL,
+            preheader VARCHAR(190) NOT NULL DEFAULT '',
             body_html MEDIUMTEXT NOT NULL,
             created_at DATETIME NOT NULL,
             updated_at DATETIME NOT NULL

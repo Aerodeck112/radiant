@@ -71,6 +71,7 @@ final class Kernel
         $r->get('/admin/contacte/{id:\d+}/export', [Admin\CrmController::class, 'exportPerson']);
         $r->post('/admin/contacte/{id:\d+}/sterge', [Admin\CrmController::class, 'erase']);
         $r->get('/admin/solicitari', [Admin\CrmController::class, 'requests']);
+        $r->post('/admin/solicitari/{id:\d+}/stare', [Admin\CrmController::class, 'requestStatus']);
         $r->get('/admin/diagnostice/{id:\d+}', [Admin\CrmController::class, 'diagnostic']);
         $r->get('/admin/export', [Admin\CrmController::class, 'exportForm']);
         $r->post('/admin/export', [Admin\CrmController::class, 'exportCsv']);
@@ -99,6 +100,7 @@ final class Kernel
         $r->get('/admin/marketing/campanii/{id:\d+}/previzualizare', [Admin\MarketingController::class, 'campaignPreview']);
         $r->any('/admin/marketing/import', [Admin\MarketingController::class, 'import']);
         $r->get('/admin/email-uri', [Admin\MarketingController::class, 'emailLog']);
+        $r->post('/admin/email-uri', [Admin\MarketingController::class, 'emailLog']);
 
         $r->any('/admin/utilizatori', [Admin\UsersController::class, 'index']);
         $r->any('/admin/utilizatori/{id:\d+}', [Admin\UsersController::class, 'edit']);
@@ -106,8 +108,11 @@ final class Kernel
         $r->any('/admin/setari/email', [Admin\SettingsController::class, 'email']);
         $r->any('/admin/setari/confidentialitate', [Admin\SettingsController::class, 'privacy']);
         $r->get('/admin/stare-sistem', [Admin\SettingsController::class, 'status']);
-        $r->get('/admin/audit', [Admin\SettingsController::class, 'audit']);
+        $r->get('/admin/audit', [Admin\SettingsController::class, 'auditLog']);
         $r->any('/admin/actualizari', [Admin\UpdatesController::class, 'index']);
+        $r->post('/admin/actualizari/aplica', [Admin\UpdatesController::class, 'apply']);
+        $r->post('/admin/actualizari/renunta', [Admin\UpdatesController::class, 'discard']);
+        $r->post('/admin/actualizari/restaurare', [Admin\UpdatesController::class, 'restore']);
 
         // Pagini generice (confidențialitate, cookie-uri, date societate, alte pagini)
         $r->get('/{slug:[a-z0-9-]+}', [PublicController::class, 'customPage']);
