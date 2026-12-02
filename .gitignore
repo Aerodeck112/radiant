@@ -1,0 +1,13 @@
+/releases/*.zip
+/build/
+/dev/
+/keys/
+*.key
+*.secret
+/site/app/storage-path.php
+/site/storage/
+/site/uploads/*
+!/site/uploads/.htaccess
+/tools/node_modules/
+/test-results/
+/tools/tests/out/

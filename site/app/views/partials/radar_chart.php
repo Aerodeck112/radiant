@@ -1,0 +1,39 @@
+<?php
+defined('RADIANT') || exit;
+// Grafic radar cu 4 axe (nivel 0–3). Fără date ($areas = null) desenează doar axele, fără valori inventate.
+$labels = ['Vânzări', 'Livrare', 'Decizii', 'Măsurare'];
+$levels = null;
+if (is_array($areas ?? null)) {
+    $labels = [];
+    $levels = [];
+    foreach ($areas as $a) {
+        $labels[] = ['vanzari' => 'Vânzări', 'livrare' => 'Livrare', 'decizii' => 'Decizii', 'masurare' => 'Măsurare'][$a['key']] ?? $a['label'];
+        $levels[] = $a['level'];
+    }
+}
+$cx = 150;
+$cy = 150;
+$R = 100;
+$angles = [-90, 0, 90, 180];
+$pt = static function (float $r, int $deg) use ($cx, $cy): array {
+    return [round($cx + cos(deg2rad($deg)) * $r, 1), round($cy + sin(deg2rad($deg)) * $r, 1)];
+};
+?>
+<figure class="radar-chart" data-reveal>
+  <svg viewBox="0 0 300 300" role="img" aria-label="<?= $levels === null ? 'Axele Radarului: vânzări, livrare, decizii, măsurare' : e('Profilul răspunsurilor: ' . implode(', ', array_map(static fn($l, $v) => $l . ' ' . ($v === null ? 'fără răspuns' : fmt_num($v, 1) . ' din 3'), $labels, $levels))) ?>">
+    <?php for ($ring = 1; $ring <= 3; $ring++): $pts = []; foreach ($angles as $a) { $pts[] = implode(',', $pt($R * $ring / 3, $a)); } ?>
+      <polygon class="grid" points="<?= implode(' ', $pts) ?>"/>
+    <?php endfor; ?>
+    <?php foreach ($angles as $i => $a): [$x, $y] = $pt($R, $a); [$lx, $ly] = $pt($R + 22, $a); ?>
+      <line class="axis" x1="<?= $cx ?>" y1="<?= $cy ?>" x2="<?= $x ?>" y2="<?= $y ?>"/>
+      <text x="<?= $lx ?>" y="<?= $ly + 4 ?>" text-anchor="<?= $a === 0 ? 'start' : ($a === 180 ? 'end' : 'middle') ?>"><?= e($labels[$i]) ?></text>
+    <?php endforeach; ?>
+    <?php if ($levels !== null): $pts = []; foreach ($angles as $i => $a) { $pts[] = implode(',', $pt($R * max(0.12, (float) ($levels[$i] ?? 0)) / 3, $a)); } ?>
+      <polygon class="shape" points="<?= implode(' ', $pts) ?>"/>
+      <?php foreach ($pts as $p): [$x, $y] = explode(',', $p); ?><circle class="pt" cx="<?= $x ?>" cy="<?= $y ?>" r="3"/><?php endforeach; ?>
+    <?php else: ?>
+      <polygon class="grid" points="150,95 205,150 150,205 95,150" stroke-dasharray="3 4"/>
+    <?php endif; ?>
+  </svg>
+  <?php if ($levels === null): ?><figcaption class="muted small">Profilul tău apare aici după cele opt întrebări.</figcaption><?php endif; ?>
+</figure>

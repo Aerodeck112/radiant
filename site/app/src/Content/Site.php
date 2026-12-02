@@ -1,0 +1,123 @@
+<?php
+declare(strict_types=1);
+
+namespace Radiant\Content;
+
+use Radiant\App;
+
+/**
+ * Date de site folosite de șabloane: societate, contact, meniuri, logo, SEO implicit.
+ * Nicio valoare de contact nu este scrisă în cod: totul vine din setări.
+ */
+final class Site
+{
+    public static function s(string $group, string $key, mixed $default = ''): mixed
+    {
+        return App::instance()->settings()->group($group, $key, $default);
+    }
+
+    public static function brand(): string
+    {
+        return (string) self::s('site', 'brand_name', 'Radiant Advanced Consulting');
+    }
+
+    public static function companyName(): string
+    {
+        return (string) self::s('company', 'name', 'Radiant Advanced Consulting SRL');
+    }
+
+    public static function representative(): string
+    {
+        return (string) self::s('company', 'representative', 'Angelo Daniel Mitache');
+    }
+
+    /** Prenumele folosit în CTA-uri („Discută cu Angelo”). */
+    public static function firstName(): string
+    {
+        return (string) self::s('company', 'cta_name', 'Angelo');
+    }
+
+    public static function contactEmail(): string
+    {
+        return (string) self::s('contact', 'email', '');
+    }
+
+    public static function contactPhone(): string
+    {
+        return (string) self::s('contact', 'phone', '');
+    }
+
+    public static function menu(string $name): array
+    {
+        $m = App::instance()->settings()->get('menu_' . $name, []);
+        return is_array($m) ? $m : [];
+    }
+
+    /** Logo personalizat încărcat din administrare (sau null → simbol vectorial implicit). */
+    public static function logo(string $variant = 'dark'): ?array
+    {
+        $id = (int) self::s('site', $variant === 'dark' ? 'logo_dark' : 'logo_light', 0);
+        if ($id <= 0) {
+            return null;
+        }
+        return Media::find($id);
+    }
+
+    public static function ogImageUrl(?int $mediaId = null): string
+    {
+        $id = $mediaId ?: (int) self::s('site', 'og_image', 0);
+        if ($id > 0 && ($m = Media::find($id))) {
+            return Media::url($m, 1200, true);
+        }
+        return App::instance()->baseUrl() . '/assets/img/og-default.png';
+    }
+
+    public static function titleSuffix(): string
+    {
+        return (string) self::s('seo', 'title_suffix', ' | Radiant Advanced Consulting');
+    }
+
+    public static function companyLines(): array
+    {
+        $c = App::instance()->settings()->get('company', []);
+        $lines = [];
+        $lines[] = $c['name'] ?? 'Radiant Advanced Consulting SRL';
+        if (!empty($c['cui'])) {
+            $lines[] = 'CUI ' . $c['cui'];
+        }
+        if (!empty($c['reg_com'])) {
+            $lines[] = 'Nr. Reg. Com. ' . $c['reg_com'];
+        }
+        if (!empty($c['address'])) {
+            $lines[] = $c['address'];
+        }
+        return $lines;
+    }
+
+    /** Date structurate Organization doar cu informații publicate. */
+    public static function organizationJsonLd(): array
+    {
+        $app = App::instance();
+        $d = [
+            '@context' => 'https://schema.org',
+            '@type' => 'Organization',
+            'name' => self::companyName(),
+            'url' => $app->baseUrl() . '/',
+            'logo' => $app->baseUrl() . '/assets/img/logo-512.png',
+        ];
+        if (self::contactEmail() !== '') {
+            $d['email'] = self::contactEmail();
+        }
+        if (self::contactPhone() !== '') {
+            $d['telephone'] = self::contactPhone();
+        }
+        $addr = (string) self::s('company', 'address', '');
+        if ($addr !== '') {
+            $d['address'] = ['@type' => 'PostalAddress', 'streetAddress' => $addr, 'addressCountry' => 'RO'];
+        }
+        if (self::s('company', 'cui', '') !== '') {
+            $d['taxID'] = (string) self::s('company', 'cui', '');
+        }
+        return $d;
+    }
+}

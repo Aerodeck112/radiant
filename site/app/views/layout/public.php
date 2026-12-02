@@ -1,0 +1,131 @@
+<?php
+defined('RADIANT') || exit;
+use Radiant\Content\Site;
+use Radiant\Content\Media;
+
+$app = app();
+$meta = $meta ?? [];
+$nav = $nav ?? '';
+$canonical = $app->baseUrl() . ($meta['canonical'] ?? '/');
+$ogImage = $meta['og_image'] ?? null ?: Site::ogImageUrl();
+$logo = Site::logo('dark');
+$menu = Site::menu('main');
+$footer = Site::menu('footer');
+$cta = Site::firstName();
+?><!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><?= e($meta['title'] ?? Site::brand()) ?></title>
+<?php if (!empty($meta['description'])): ?><meta name="description" content="<?= e($meta['description']) ?>">
+<?php endif; ?>
+<meta name="robots" content="<?= e($meta['robots'] ?? 'index, follow') ?>">
+<link rel="canonical" href="<?= e($canonical) ?>">
+<meta property="og:locale" content="ro_RO">
+<meta property="og:type" content="<?= e($meta['og_type'] ?? 'website') ?>">
+<meta property="og:site_name" content="<?= e(Site::brand()) ?>">
+<meta property="og:title" content="<?= e(preg_replace('~\s\|.*$~u', '', (string) ($meta['title'] ?? Site::brand()))) ?>">
+<?php if (!empty($meta['description'])): ?><meta property="og:description" content="<?= e($meta['description']) ?>">
+<?php endif; ?>
+<meta property="og:url" content="<?= e($canonical) ?>">
+<meta property="og:image" content="<?= e($ogImage) ?>">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d0e10">
+<link rel="icon" href="<?= e(url('/favicon.ico')) ?>" sizes="32x32">
+<link rel="icon" href="<?= e(url('/assets/img/favicon.svg')) ?>" type="image/svg+xml">
+<link rel="apple-touch-icon" href="<?= e(url('/assets/img/apple-touch-icon.png')) ?>">
+<link rel="manifest" href="<?= e(url('/assets/img/site.webmanifest')) ?>">
+<link rel="preload" href="<?= e(url('/assets/fonts/gloock-400.woff2')) ?>" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="<?= e(url('/assets/fonts/barlow-semi-condensed-400.woff2')) ?>" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="<?= e(asset('css/site.css')) ?>">
+<script src="<?= e(asset('js/site.js')) ?>" defer></script>
+<?php foreach (($meta['jsonld'] ?? []) as $ld): ?>
+<script type="application/ld+json"><?= json_script(array_filter($ld, static fn($v) => $v !== null)) ?></script>
+<?php endforeach; ?>
+</head>
+<body>
+<a class="skip" href="#continut">Sari la conținut</a>
+<header class="site-header">
+  <div class="wrap header-in">
+    <a class="brand" href="<?= e(url('/')) ?>" aria-label="<?= e(Site::brand()) ?>, pagina principală">
+      <?php if ($logo): ?>
+        <img src="<?= e(Media::url($logo, 480)) ?>" alt="<?= e(Site::brand()) ?>" width="<?= (int) ($logo['width'] ?: 160) ?>" height="<?= (int) ($logo['height'] ?: 40) ?>">
+      <?php else: ?>
+        <?= \Radiant\View::partial('partials/symbol', ['variant' => 'dark']) ?>
+        <span class="brand-name"><b>Radiant</b><small>Advanced Consulting</small></span>
+      <?php endif; ?>
+    </a>
+    <nav class="nav-main" aria-label="Navigare principală">
+      <ul>
+        <?php foreach ($menu as $item): ?>
+          <li><a href="<?= e(url($item['url'])) ?>"<?= $nav !== '' && $nav === $item['url'] ? ' aria-current="page"' : '' ?>><?= e($item['label']) ?></a></li>
+        <?php endforeach; ?>
+      </ul>
+    </nav>
+    <a class="btn btn--gold btn--small header-cta" href="<?= e(url('/solicita-oferta')) ?>">Solicită ofertă</a>
+    <details class="nav-mobile">
+      <summary><span class="bars" aria-hidden="true"></span><span>Meniu</span></summary>
+      <div class="nav-mobile-panel">
+        <nav aria-label="Navigare principală (mobil)">
+          <ul>
+            <?php foreach ($menu as $item): ?>
+              <li><a href="<?= e(url($item['url'])) ?>"<?= $nav !== '' && $nav === $item['url'] ? ' aria-current="page"' : '' ?>><?= e($item['label']) ?></a></li>
+            <?php endforeach; ?>
+          </ul>
+        </nav>
+        <div class="btn-row">
+          <a class="btn btn--gold" href="<?= e(url('/solicita-oferta')) ?>">Solicită ofertă</a>
+          <a class="btn btn--ghost" href="<?= e(url('/contact')) ?>">Discută cu <?= e($cta) ?></a>
+        </div>
+      </div>
+    </details>
+  </div>
+</header>
+<main id="continut" tabindex="-1">
+<?= $content ?>
+</main>
+<footer class="site-footer theme-dark">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="<?= e(url('/')) ?>">
+          <?= \Radiant\View::partial('partials/symbol', ['variant' => 'dark']) ?>
+          <span class="brand-name"><b>Radiant</b><small>Advanced Consulting</small></span>
+        </a>
+        <p class="company-data">
+          <?php foreach (Site::companyLines() as $line): ?><?= e($line) ?><br><?php endforeach; ?>
+        </p>
+      </div>
+      <div>
+        <h2>Site</h2>
+        <ul>
+          <?php foreach ($menu as $item): ?><li><a href="<?= e(url($item['url'])) ?>"><?= e($item['label']) ?></a></li><?php endforeach; ?>
+        </ul>
+      </div>
+      <div>
+        <h2>Informații</h2>
+        <ul>
+          <?php foreach ($footer as $item): ?><li><a href="<?= e(url($item['url'])) ?>"><?= e($item['label']) ?></a></li><?php endforeach; ?>
+        </ul>
+      </div>
+      <div>
+        <h2>Contact</h2>
+        <ul>
+          <?php if (Site::contactEmail() !== ''): ?><li><a href="mailto:<?= e(Site::contactEmail()) ?>"><?= e(Site::contactEmail()) ?></a></li><?php endif; ?>
+          <?php if (Site::contactPhone() !== ''): ?><li><a href="tel:<?= e(preg_replace('~[^0-9+]~', '', Site::contactPhone())) ?>"><?= e(Site::contactPhone()) ?></a></li><?php endif; ?>
+          <li><a href="<?= e(url('/contact')) ?>">Discută cu <?= e($cta) ?></a></li>
+          <li><a href="<?= e(url('/abonare')) ?>">Materiale prin e-mail</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-base">
+      <span>© <?= gmdate('Y') ?> <?= e(Site::companyName()) ?></span>
+      <span>Site fără cookie-uri de urmărire.</span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

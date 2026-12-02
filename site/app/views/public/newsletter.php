@@ -1,0 +1,41 @@
+<?php
+defined('RADIANT') || exit;
+use Radiant\Crm\Contacts;
+use Radiant\Form;
+use Radiant\Security\FormGuard;
+$c = $p['c'] ?? ['title' => 'Materiale prin e-mail', 'lead' => ''];
+$interests = array_intersect_key(Contacts::INTERESTS, array_flip(['curs_vanzari', 'coaching', 'sisteme', 'echipa', 'vanzari_org']));
+$sel = (array) ($values['interests'] ?? []);
+?>
+<section class="page-hero theme-dark">
+  <div class="wrap">
+    <h1><?= e($c['title']) ?></h1>
+    <?php if ($c['lead'] !== ''): ?><p class="lead"><?= e($c['lead']) ?></p><?php endif; ?>
+  </div>
+</section>
+<section class="section theme-ivory">
+  <div class="wrap wrap--narrow">
+    <div class="form-panel">
+      <?php if ($done): ?>
+        <div class="alert alert--ok" role="status" tabindex="-1" data-focus><strong>Mai ai un singur pas.</strong> Ți-am trimis un e-mail de confirmare. Abonarea devine activă doar după ce apeși butonul din mesaj.</div>
+      <?php else: ?>
+      <?php if ($global !== ''): ?><div class="alert alert--err" role="alert"><?= e($global) ?></div><?php endif; ?>
+      <?= Form::errorSummary($errors) ?>
+      <form class="form" method="post" action="<?= e(url('/abonare')) ?>" novalidate data-validate>
+        <?= FormGuard::fields('newsletter') ?>
+        <?= Form::input('name', 'Prenumele tău', $values, $errors, ['autocomplete' => 'given-name', 'maxlength' => 160]) ?>
+        <?= Form::input('email', 'E-mail', $values, $errors, ['required' => true, 'type' => 'email', 'autocomplete' => 'email', 'maxlength' => 190]) ?>
+        <fieldset class="plain field">
+          <legend>Ce te interesează? <span class="muted">(opțional)</span></legend>
+          <?php foreach ($interests as $k => $l): ?>
+            <label class="check" for="i-<?= e($k) ?>"><input type="checkbox" id="i-<?= e($k) ?>" name="interests[]" value="<?= e($k) ?>"<?= in_array($k, $sel, true) ? ' checked' : '' ?>><span><?= e($l) ?></span></label>
+          <?php endforeach; ?>
+        </fieldset>
+        <?= Form::check('consent', $consentText, false, $errors) ?>
+        <p class="form-note">Îți trimitem un e-mail de confirmare. Păstrăm dovada acordului (data, textul acceptat). Detalii în <a href="<?= e(url('/confidentialitate')) ?>">politica de confidențialitate</a>.</p>
+        <div><button class="btn btn--gold" type="submit">Abonează-mă</button></div>
+      </form>
+      <?php endif; ?>
+    </div>
+  </div>
+</section>
