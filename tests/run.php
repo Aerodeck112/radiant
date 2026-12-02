@@ -222,6 +222,18 @@ ok(Auth::passwordProblem('aaaaaaaaaaaaaaa') !== null, 'prea puține caractere di
 ok(Auth::passwordProblem('ana@firma.ro', 'ana@firma.ro') !== null, 'identică cu e-mailul → respinsă');
 eq(Auth::passwordProblem('Cafea cu lapte la 7 dimineața'), null, 'frază lungă → acceptată');
 
+group('Rute');
+$rt = new Radiant\Http\Router();
+$rt->get('/abonare/confirmare/{token:[A-Za-z0-9_-]{20,80}}', ['C', 'confirm']);
+$rt->get('/dezabonare/{cid:\d+}/{sig:[a-f0-9]{32}}', ['C', 'unsub']);
+$rt->get('/blog/{slug}', ['C', 'post']);
+$hit = $rt->match('GET', '/abonare/confirmare/' . str_repeat('a', 32));
+eq($hit[1]['token'] ?? null, str_repeat('a', 32), 'cuantificator {20,80} în tiparul unui parametru');
+eq($rt->match('GET', '/abonare/confirmare/scurt'), null, 'token prea scurt → nu se potrivește');
+eq($rt->match('GET', '/dezabonare/12/' . str_repeat('f', 32))[1] ?? null, ['cid' => '12', 'sig' => str_repeat('f', 32)], 'doi parametri cu tipare');
+eq($rt->match('GET', '/blog/un-articol')[1]['slug'] ?? null, 'un-articol', 'parametru fără tipar');
+eq($rt->match('POST', '/blog/un-articol'), false, 'metodă greșită → 405, nu 404');
+
 group('Utilitare');
 eq(e('<a href="x">"\'</a>'), '&lt;a href=&quot;x&quot;&gt;&quot;&apos;&lt;/a&gt;', 'e() scapă HTML și ghilimele');
 eq(ro_norm('ş ţ Ş Ţ'), 'ș ț Ș Ț', 'ro_norm transformă sedila în virgulă');

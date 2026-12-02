@@ -74,7 +74,44 @@ async function runRadar(page, { answers = 1, finance = null } = {}) {
   return (await page.locator('[data-result]').innerText());
 }
 
+// Rulează cod PHP în contextul aplicației instalate.
+function php(code) {
+  return execFileSync('php', ['-r', `define('RADIANT', true); require '${SITE_ROOT}/app/bootstrap.php'; $app = Radiant\\App::boot(); ${code}`], { encoding: 'utf8' });
+}
+// Server SMTP de test (mesajele ajung în tests/e2e/.mails) + setările de e-mail ale site-ului îndreptate spre el.
+let smtpProc = null;
+const MAILDIR = path.join(__dirname, '.mails');
+function startMail() {
+  const { spawn } = require('child_process');
+  fs.mkdirSync(MAILDIR, { recursive: true });
+  if (!smtpProc) { smtpProc = spawn('python3', [path.join(__dirname, 'fakesmtp.py'), '2526', MAILDIR], { stdio: 'ignore' }); }
+  php(`$s = $app->settings();
+    $s->merge('smtp', ['transport' => 'smtp', 'host' => '127.0.0.1', 'port' => 2526, 'encryption' => 'none', 'user' => '', 'pass_enc' => '', 'verify_peer' => false]);
+    $s->merge('mail', ['from_email' => 'site@example.test', 'from_name' => 'Radiant (test)']);
+    $s->merge('notify', ['emails' => ['echipa@example.test']]);
+    Radiant\\Security\\RateLimiter::clear('login_ip', '127.0.0.1');`);
+  execFileSync('sleep', ['0.5']);
+}
+function stopMail() { if (smtpProc) { smtpProc.kill(); smtpProc = null; } }
+// Decodează antetul Subject (=?UTF-8?B?...?=) și părțile base64 / quoted-printable, ca testele să caute în text clar.
+function decodeMail(raw) {
+  let out = raw.replace(/=\?UTF-8\?B\?([A-Za-z0-9+/=]+)\?=/gi, (_, b) => Buffer.from(b, 'base64').toString('utf8'));
+  const parts = raw.split(/\r?\n--[^\r\n]+\r?\n/);
+  for (const part of parts) {
+    const m = part.match(/^([\s\S]*?)\r?\n\r?\n([\s\S]*)$/); if (!m) continue;
+    if (/Content-Transfer-Encoding:\s*base64/i.test(m[1])) out += '\n' + Buffer.from(m[2].replace(/--[^\s]*--\s*$/, '').replace(/\s+/g, ''), 'base64').toString('utf8');
+    else if (/quoted-printable/i.test(m[1])) out += '\n' + m[2].replace(/=\r?\n/g, '').replace(/=([0-9A-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
+  }
+  return out;
+}
+function mails(to) {
+  if (!fs.existsSync(MAILDIR)) return [];
+  return fs.readdirSync(MAILDIR).map(f => decodeMail(fs.readFileSync(path.join(MAILDIR, f), 'utf8'))).filter(m => !to || m.toLowerCase().includes(to.toLowerCase()));
+}
+// Formularele publice au un timp minim de completare (protecție anti-spam).
+const human = (page) => page.waitForTimeout(3300);
+
 async function browser() { return chromium.launch(); }
 function errorsOf(page) { const errs = []; page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error' && !/status of 4\d\d/.test(m.text())) errs.push(m.text()); }); return errs; }
 
-module.exports = { BASE, DB, SITE_ROOT, SHOTS, devices, check, summary, sql, cron, totp, ensureUser, login, runRadar, browser, errorsOf, results };
+module.exports = { php, startMail, stopMail, mails, human, BASE, DB, SITE_ROOT, SHOTS, devices, check, summary, sql, cron, totp, ensureUser, login, runRadar, browser, errorsOf, results };

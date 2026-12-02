@@ -12,7 +12,7 @@ final class Router
 
     public function add(string $methods, string $pattern, callable|array $handler): void
     {
-        $regex = '~^' . preg_replace_callback('~\{([a-z_]+)(?::([^}]+))?\}~',
+        $regex = '~^' . preg_replace_callback('~\{([a-z_]+)(?::((?:[^{}]|\{\d+(?:,\d*)?\})+))?\}~',
             static fn($m) => '(?P<' . $m[1] . '>' . ($m[2] ?? '[^/]+') . ')', $pattern) . '$~';
         foreach (explode('|', $methods) as $m) {
             $this->routes[] = [$m, $regex, $handler];
