@@ -33,6 +33,9 @@ $pt = static function (float $r, int $deg) use ($cx, $cy): array {
       <?php foreach ($pts as $p): [$x, $y] = explode(',', $p); ?><circle class="pt" cx="<?= $x ?>" cy="<?= $y ?>" r="3"/><?php endforeach; ?>
     <?php else: ?>
       <polygon class="grid" points="150,95 205,150 150,205 95,150" stroke-dasharray="3 4"/>
+      <defs><linearGradient id="sweep-g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9a45c" stop-opacity="0"/><stop offset="1" stop-color="#c9a45c" stop-opacity=".38"/></linearGradient></defs>
+      <g class="sweep" aria-hidden="true"><path d="M150 150 L85.7 73.4 A100 100 0 0 1 150 50 Z" fill="url(#sweep-g)"/><line x1="150" y1="150" x2="150" y2="50"/></g>
+      <?php foreach ([[150, 95], [205, 150], [150, 205], [95, 150]] as $i => [$bx, $by]): ?><circle class="blip blip-<?= $i ?>" cx="<?= $bx ?>" cy="<?= $by ?>" r="3.5"/><?php endforeach; ?>
     <?php endif; ?>
   </svg>
   <?php if ($levels === null): ?><figcaption class="muted small">Profilul tău apare aici după cele opt întrebări.</figcaption><?php endif; ?>

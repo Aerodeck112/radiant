@@ -23,6 +23,33 @@
   }
   doc.classList.add('js');
 
+  /* ---------- Mișcare de business: decalaje calculate o singură dată (CSS face restul) ---------- */
+  $$('.svc-list, .situations, .articles, .choices').forEach(function (list) {
+    Array.prototype.forEach.call(list.children, function (li, i) { li.style.setProperty('--d', String(i % 6)); });
+  });
+  $$('[data-reveal] h2').forEach(function (h) { $$('.line', h).forEach(function (l, i) { l.style.setProperty('--li', String(i)); }); });
+
+  /* Diagrama: animațiile SVG rulează doar când e pe ecran; butonul „După” face semn o dată */
+  $$('[data-diagram]').forEach(function (d) {
+    var svg = $('svg', d);
+    if (!svg || typeof svg.pauseAnimations !== 'function') { return; }
+    if (reduce || !('IntersectionObserver' in window)) { if (reduce) { svg.pauseAnimations(); } return; }
+    svg.pauseAnimations();
+    var hinted = false, touched = false;
+    d.addEventListener('click', function () { touched = true; });
+    new IntersectionObserver(function (en) {
+      en.forEach(function (x) {
+        if (x.isIntersecting) {
+          svg.unpauseAnimations();
+          if (!hinted) {
+            hinted = true;
+            setTimeout(function () { var b = $('[data-set="flow"]', d); if (b && !touched && d.getAttribute('data-state') === 'hub') { b.classList.add('is-hint'); } }, 2400);
+          }
+        } else { svg.pauseAnimations(); }
+      });
+    }, { threshold: 0.25 }).observe(d);
+  });
+
   /* ---------- Simbol: raze care se desenează decalat ---------- */
   $$('.symbol--anim .ray').forEach(function (r, i) { r.style.animationDelay = (i % 12) * 35 + 'ms'; });
 
@@ -78,6 +105,13 @@
         var key = b.getAttribute('data-choice');
         select(b.getAttribute('aria-expanded') === 'true' ? '' : key, true);
       });
+    });
+    buttons.forEach(function (b) {
+      var key = b.getAttribute('data-choice');
+      var on = function () { symbols.forEach(function (s) { s.setAttribute('data-preview', key); }); };
+      var off = function () { symbols.forEach(function (s) { s.removeAttribute('data-preview'); }); };
+      b.addEventListener('mouseenter', on); b.addEventListener('focus', on);
+      b.addEventListener('mouseleave', off); b.addEventListener('blur', off);
     });
     var pre = buttons.filter(function (b) { return b.getAttribute('aria-expanded') === 'true'; })[0];
     var saved = store && store.getItem('rac_first');

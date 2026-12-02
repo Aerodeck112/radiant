@@ -21,6 +21,17 @@ $nodes = [
       <path class="link link--flow" d="M<?= $a[1] ?> <?= $a[2] ?> L<?= $b[1] ?> <?= $b[2] ?>"/>
     <?php endfor; ?>
   </g>
+  <g class="work work--hub" aria-hidden="true">
+    <?php foreach ($nodes as $i => $n): ?>
+      <circle r="4"><animateMotion dur="2.6s" begin="-<?= $i * 0.43 ?>s" repeatCount="indefinite" path="M<?= $n[1] ?> <?= $n[2] ?> L400 210" keyPoints="0;1" keyTimes="0;1" calcMode="linear"/></circle>
+    <?php endforeach; ?>
+  </g>
+  <g class="work work--flow" aria-hidden="true">
+    <?php $loop = 'M' . implode(' L', array_map(static fn($n) => $n[1] . ' ' . $n[2], $nodes)) . ' Z'; ?>
+    <?php for ($i = 0; $i < 3; $i++): ?>
+      <circle r="4"><animateMotion dur="9s" begin="-<?= $i * 3 ?>s" repeatCount="indefinite" path="<?= $loop ?>"/></circle>
+    <?php endfor; ?>
+  </g>
   <g class="you-group">
     <circle class="pulse" cx="400" cy="210" r="46"/>
     <g class="node node--you">

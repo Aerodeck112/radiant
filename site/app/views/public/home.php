@@ -225,7 +225,7 @@ $sec = static fn(string $k): array => ($home[$k] ?? []) + ['enabled' => false];
 <?php endif; ?>
 
 <?php $f = $home['final'] ?? []; ?>
-<section class="section theme-dark" aria-labelledby="final-title">
+<section class="section theme-dark section-final" aria-labelledby="final-title">
   <div class="wrap cta-band">
     <div data-reveal>
       <p class="eyebrow"><?= e($f['eyebrow'] ?? 'Următorul pas') ?></p>
