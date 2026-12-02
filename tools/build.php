@@ -34,6 +34,12 @@ $exclude = [
     '~\.(log|sql|bak|swp)$~',
 ];
 
+// Fără cheia publică, site-ul instalat nu ar putea verifica actualizările semnate.
+if (!is_file($site . '/app/config/update-public-key.php')) {
+    fwrite(STDERR, "Lipsește site/app/config/update-public-key.php. Rulează întâi: php tools/keygen.php\n");
+    exit(1);
+}
+
 @mkdir($root . '/releases', 0755, true);
 $out = $root . '/releases/radiant-consulting-install-v' . $version . $suffix . '.zip';
 @unlink($out);
