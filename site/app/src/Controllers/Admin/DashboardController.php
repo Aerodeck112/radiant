@@ -68,7 +68,7 @@ final class DashboardController extends AdminController
             $today = (new \DateTimeImmutable('now', $tz))->format('Y-m-d');
             $data['tasks'] = $db->all('SELECT id, name, company, email, next_action, next_action_due FROM {p}contacts
                 WHERE next_action <> \'\' AND next_action_due IS NOT NULL AND next_action_due <= :d AND (owner_id = :u OR owner_id IS NULL)
-                ORDER BY next_action_due ASC LIMIT 8', ['d' => (new \DateTimeImmutable('+7 days', $tz))->format('Y-m-d'), 'u' => $u['id']]);
+                ORDER BY owner_id IS NULL, next_action_due ASC LIMIT 8', ['d' => (new \DateTimeImmutable('+7 days', $tz))->format('Y-m-d'), 'u' => $u['id']]);
             $data['today'] = $today;
             $data['recent'] = $db->all('SELECT r.id, r.type, r.status, r.created_at, c.id cid, c.name, c.company, c.email
                 FROM {p}requests r JOIN {p}contacts c ON c.id = r.contact_id ORDER BY r.created_at DESC LIMIT 6');

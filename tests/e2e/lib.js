@@ -19,7 +19,7 @@ function check(cond, msg) { if (cond) { passed++; console.log('  ✓ ' + msg); }
 function summary(name) { console.log(`\n${failed ? 'EȘUAT' : 'OK'} ${name}: ${passed} verificări trecute, ${failed} eșuate`); process.exitCode = failed ? 1 : 0; return { passed, failed }; }
 
 function sql(q) {
-  return execFileSync('mysql', ['-N', '-B', DB, '-e', q.replaceAll('{p}', PREFIX)], { encoding: 'utf8' }).trim();
+  return execFileSync('mysql', ['--default-character-set=utf8mb4', '-N', '-B', DB, '-e', q.replaceAll('{p}', PREFIX)], { encoding: 'utf8' }).trim();
 }
 function cron() { return execFileSync('php', [path.join(SITE_ROOT, 'app/cli/cron.php')], { encoding: 'utf8' }); }
 
