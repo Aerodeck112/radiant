@@ -1,0 +1,229 @@
+<?php
+/**
+ * Teste unitare fără dependențe externe: motorul Radarului, calculele financiare,
+ * sanitizarea HTML/SVG, TOTP (vectori RFC 6238), politica de parole, utilitare.
+ *
+ * Rulare: php tests/run.php
+ * Codul de ieșire este 0 dacă toate testele trec.
+ */
+declare(strict_types=1);
+
+require __DIR__ . '/../site/app/bootstrap.php';
+
+use Radiant\Diagnostic\Engine;
+use Radiant\Diagnostic\Finance;
+use Radiant\Security\Auth;
+use Radiant\Security\Sanitizer;
+use Radiant\Security\SvgSanitizer;
+use Radiant\Security\Totp;
+
+$pass = 0;
+$fail = 0;
+$current = '';
+function group(string $name): void { global $current; $current = $name; echo "\n# $name\n"; }
+function ok(bool $cond, string $msg): void
+{
+    global $pass, $fail;
+    if ($cond) { $pass++; echo "  ✓ $msg\n"; } else { $fail++; echo "  ✗ $msg\n"; }
+}
+function eq(mixed $a, mixed $b, string $msg): void
+{
+    ok($a === $b, $msg . ($a === $b ? '' : ' — obținut: ' . var_export($a, true) . ', așteptat: ' . var_export($b, true)));
+}
+
+$def = require __DIR__ . '/../site/app/seed/diagnostic.php';
+
+/* ---------------------------------------------------------------- */
+group('Finance::parseAmount — formate românești');
+eq(Finance::parseAmount('1.250.000'), 1250000.0, '„1.250.000” → 1250000');
+eq(Finance::parseAmount('1 250 000'), 1250000.0, '„1 250 000” → 1250000');
+eq(Finance::parseAmount("1\u{00A0}250\u{00A0}000 lei"), 1250000.0, 'spațiu neîntrerupt și „lei”');
+eq(Finance::parseAmount('1250000,50'), 1250000.5, 'virgulă zecimală');
+eq(Finance::parseAmount('1.250.000,5'), 1250000.5, 'puncte pentru mii + virgulă zecimală');
+eq(Finance::parseAmount('1,250,000'), 1250000.0, 'virgule pentru mii (format englezesc)');
+eq(Finance::parseAmount('-50000'), -50000.0, 'valoare negativă');
+eq(Finance::parseAmount('−50.000'), -50000.0, 'semnul minus tipografic');
+eq(Finance::parseAmount(''), null, 'gol → null');
+eq(Finance::parseAmount('abc'), null, 'text → null');
+eq(Finance::parseAmount('12e5'), null, 'notație științifică respinsă');
+eq(Finance::parseAmount('99999999999999'), null, 'valori absurd de mari respinse');
+
+group('Finance::value — moduri exact / interval / omis');
+$v = Finance::value('exact', '-10', '', Finance::revenueBands('RON'), false, false);
+eq($v['mode'], 'omit', 'cifra de afaceri negativă nu e acceptată');
+ok(!empty($v['error']), 'cu mesaj de eroare');
+$v = Finance::value('exact', '12,4', '', Finance::employeeBands(), false, true);
+eq($v['min'], 12.0, 'angajații se rotunjesc la întreg');
+$v = Finance::value('omit', '', '', Finance::revenueBands('RON'), false, false);
+eq($v['mode'], 'omit', 'omis rămâne omis');
+$bands = Finance::revenueBands('RON');
+$firstBand = array_key_first($bands);
+$v = Finance::value('range', '', (string) $firstBand, $bands, false, false);
+eq($v['mode'], 'range', 'intervalul ales este păstrat');
+$v = Finance::value('range', '', 'inexistent', $bands, false, false);
+eq($v['mode'], 'omit', 'interval necunoscut → omis');
+
+group('Finance::margin — fără precizie inventată');
+$ex = static fn(float $x): array => ['mode' => 'exact', 'min' => $x, 'max' => $x, 'label' => (string) $x];
+$om = ['mode' => 'omit', 'min' => null, 'max' => null, 'label' => 'Omis'];
+$m = Finance::margin($ex(1000000), $ex(100000));
+eq($m['status'], 'exact', 'valori exacte → marjă exactă');
+eq($m['min'], 10.0, '100.000 / 1.000.000 = 10%');
+$m = Finance::margin($ex(1000000), $ex(-50000));
+eq($m['min'], -5.0, 'pierdere → marjă negativă');
+ok(str_contains($m['text'], 'pierdere'), 'textul menționează pierderea');
+$m = Finance::margin($ex(100000), $ex(200000));
+eq($m['status'], 'none', 'profit mai mare decât cifra de afaceri → nu se calculează');
+eq(Finance::margin($om, $ex(1))['status'], 'none', 'cifra de afaceri omisă → nu se calculează');
+eq(Finance::margin($ex(0), $ex(0))['status'], 'none', 'cifra de afaceri zero → nu se calculează');
+$m = Finance::margin(['mode' => 'range', 'min' => 1000000.0, 'max' => 50000000.0, 'label' => ''], ['mode' => 'range', 'min' => 10000.0, 'max' => 5000000.0, 'label' => '']);
+eq($m['status'], 'sign', 'intervale foarte largi → doar semnul, fără procent');
+$m = Finance::margin(['mode' => 'range', 'min' => 1000000.0, 'max' => 1100000.0, 'label' => ''], ['mode' => 'range', 'min' => 100000.0, 'max' => 110000.0, 'label' => '']);
+eq($m['status'], 'range', 'intervale strânse → interval de marjă');
+ok($m['min'] <= 10.0 && $m['max'] >= 10.0, 'intervalul conține valoarea reală');
+
+group('Finance::revenuePerEmployee');
+eq(Finance::revenuePerEmployee($ex(1000000), $om, 'RON')['status'], 'none', 'angajați omiși → nu se calculează');
+$r = Finance::revenuePerEmployee($ex(1000000), $ex(10), 'RON');
+ok(in_array($r['status'], ['exact', 'range'], true), 'valori exacte → calcul');
+ok(str_contains($r['text'], '100'), 'textul conține 100.000 pe angajat: ' . $r['text']);
+
+/* ---------------------------------------------------------------- */
+group('Engine — validare și rezultat determinist');
+$allBest = [];
+foreach ($def['questions'] as $q) {
+    $best = null;
+    foreach ($q['options'] as $o) { if ($best === null || $o['level'] > $best['level']) { $best = $o; } }
+    $allBest[$q['id']] = $best['id'];
+}
+$base = ['fin_year' => (string) ((int) gmdate('Y') - 1), 'fin_currency' => 'RON', 'scope' => 'company', 'first_choice' => 'livrare',
+    'rev_mode' => 'exact', 'rev_exact' => '2.000.000', 'prof_mode' => 'exact', 'prof_exact' => '200.000', 'emp_mode' => 'exact', 'emp_exact' => '12'];
+$n = Engine::normalize($def, $base + ['q' => $allBest]);
+eq($n['errors'], [], 'răspunsuri complete → fără erori');
+$r1 = Engine::evaluate($def, $n['answers']);
+$r2 = Engine::evaluate($def, $n['answers']);
+eq(json_encode($r1), json_encode($r2), 'același input → același rezultat (determinist)');
+eq($r1['primary']['area'], null, 'toate practicile organizate → observația generală');
+eq($r1['finance']['margin']['min'], 10.0, 'marja calculată în rezultat: 10%');
+
+$missing = $allBest;
+array_shift($missing);
+$n = Engine::normalize($def, $base + ['q' => $missing]);
+eq(count($n['errors']), 1, 'o întrebare fără răspuns → o eroare');
+
+// O singură practică slabă: observația principală trebuie să fie în zona ei
+$qs = $def['questions'];
+$weak = $allBest;
+$target = $qs[count($qs) - 1];
+$lowest = null;
+foreach ($target['options'] as $o) { if ($lowest === null || $o['level'] < $lowest['level']) { $lowest = $o; } }
+$weak[$target['id']] = $lowest['id'];
+$r = Engine::evaluate($def, Engine::normalize($def, $base + ['q' => $weak])['answers']);
+eq($r['primary']['question_id'], $target['id'], 'practica cea mai slabă devine observația principală');
+
+// Egalitate între două zone: decide alegerea din primul ecran
+$byArea = [];
+foreach ($qs as $q) { $byArea[$q['area']][] = $q; }
+$areasKeys = array_keys($byArea);
+[$a1, $a2] = [$areasKeys[0], $areasKeys[1]];
+$tie = $allBest;
+foreach ([$byArea[$a1][0], $byArea[$a2][0]] as $q) {
+    $lo = null; foreach ($q['options'] as $o) { if ($lo === null || $o['level'] < $lo['level']) { $lo = $o; } }
+    $tie[$q['id']] = $lo['id'];
+}
+$firstFor = array_flip($def['first_choice_area']);
+$r = Engine::evaluate($def, Engine::normalize($def, ['first_choice' => $firstFor[$a2] ?? ''] + $base + ['q' => $tie])['answers']);
+eq($r['primary']['area'], $a2, "egalitate {$a1}/{$a2} → câștigă zona aleasă în primul ecran ({$a2})");
+$r = Engine::evaluate($def, Engine::normalize($def, ['first_choice' => $firstFor[$a1] ?? ''] + $base + ['q' => $tie])['answers']);
+eq($r['primary']['area'], $a1, "și invers ({$a1})");
+
+// Multe răspunsuri „nu știu”
+$unk = array_map(static fn() => Engine::UNKNOWN, $allBest);
+$r = Engine::evaluate($def, Engine::normalize($def, $base + ['q' => $unk])['answers']);
+eq($r['unknown_count'], count($allBest), 'toate „nu știu” sunt numărate');
+ok($r['unknown_note'] !== '', 'apare nota despre răspunsurile „nu știu”');
+foreach ($r['areas'] as $a) { ok($a['level'] === null, 'zona ' . $a['key'] . ' fără nivel (nu se inventează)'); }
+
+// Public: firmă fără angajați
+$n = Engine::normalize($def, ['emp_exact' => '0'] + $base + ['q' => $allBest]);
+eq(Engine::audience($n['answers']), 'solo', '0 angajați → textele pentru antreprenor solo');
+$n = Engine::normalize($def, ['scope' => 'department'] + $base + ['q' => $allBest]);
+eq(Engine::audience($n['answers']), 'department', 'răspuns pentru departament → textele pentru departament');
+
+// Intrări malițioase
+$n = Engine::normalize($def, ['first_choice' => '<script>', 'fin_currency' => 'BTC', 'fin_year' => '1800', 'industry' => 'x'] + $base + ['q' => $allBest]);
+eq($n['answers']['context']['first_choice'], '', 'alegere necunoscută ignorată');
+eq($n['answers']['finance']['currency'], 'RON', 'monedă necunoscută → RON');
+eq($n['answers']['finance']['year'], (int) gmdate('Y') - 1, 'an imposibil → anul trecut');
+$pub = Engine::publicDefinition($def);
+ok(!str_contains(json_encode($pub), '"level"'), 'definiția publică nu expune nivelurile opțiunilor');
+
+/* ---------------------------------------------------------------- */
+group('Sanitizer — HTML din administrare');
+$cases = [
+    '<p>Ok</p><script>alert(1)</script>' => ['<p>Ok</p>', 'script'],
+    '<img src="x" onerror="alert(1)">' => [null, 'onerror'],
+    '<a href="javascript:alert(1)">x</a>' => [null, 'javascript:'],
+    '<a href="JaVaScRiPt:alert(1)">x</a>' => [null, 'avaScRiPt'],
+    '<a href="data:text/html;base64,PHNjcmlwdD4=">x</a>' => [null, 'data:'],
+    '<p style="color:red" class="x">t</p>' => ['<p>t</p>', 'style'],
+    '<iframe src="https://evil"></iframe><p>a</p>' => ['<p>a</p>', 'iframe'],
+    '<svg><script>alert(1)</script></svg>' => [null, 'script'],
+    '<p onclick="x()">a</p>' => ['<p>a</p>', 'onclick'],
+];
+foreach ($cases as $in => [$expect, $forbidden]) {
+    $out = Sanitizer::html($in);
+    ok(!str_contains(strtolower($out), strtolower($forbidden)), 'elimină „' . $forbidden . '” din ' . $in);
+    if ($expect !== null) { eq($out, $expect, '  rezultat exact'); }
+}
+$out = Sanitizer::html('<b>gras</b> <a href="https://exemplu.ro/x?a=1&b=2">link</a>');
+ok(str_contains($out, '<strong>gras</strong>'), '<b> devine <strong>');
+ok(str_contains($out, 'href="https://exemplu.ro/x?a=1&amp;b=2"'), 'linkurile https sunt păstrate');
+eq(Sanitizer::safeUrl('mailto:a@b.ro', true), 'mailto:a@b.ro', 'mailto permis pe linkuri');
+eq(Sanitizer::safeUrl('vbscript:x', true), null, 'vbscript respins');
+eq(Sanitizer::toText('<p>Ana &amp; Ion</p><p>doi</p>') !== '', true, 'toText produce text');
+
+group('SvgSanitizer — logo încărcat');
+if (class_exists(SvgSanitizer::class)) {
+    $m = array_values(array_filter(get_class_methods(SvgSanitizer::class), static fn($x) => in_array($x, ['clean', 'sanitize'], true)))[0] ?? null;
+    if ($m) {
+        $svg = '<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"><script>alert(2)</script><a href="javascript:x"><circle r="5"/></a><foreignObject><p>x</p></foreignObject><circle r="4" fill="red"/></svg>';
+        $out = (string) SvgSanitizer::$m($svg);
+        ok(!str_contains($out, 'onload'), 'fără onload');
+        ok(!str_contains($out, '<script'), 'fără script');
+        ok(!str_contains($out, 'javascript:'), 'fără javascript:');
+        ok(!str_contains($out, 'foreignObject'), 'fără foreignObject');
+        ok(str_contains($out, 'circle'), 'formele rămân');
+    } else { ok(false, 'SvgSanitizer nu are metoda clean/sanitize'); }
+}
+
+/* ---------------------------------------------------------------- */
+group('TOTP — vectori RFC 6238 (SHA-1)');
+$secret = Totp::base32Encode('12345678901234567890');
+eq($secret, 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', 'codificare base32');
+eq(Totp::base32Decode($secret), '12345678901234567890', 'decodificare base32');
+foreach ([59 => '287082', 1111111109 => '081804', 1234567890 => '005924', 2000000000 => '279037'] as $t => $code) {
+    eq(Totp::code($secret, $t), $code, "t=$t → $code");
+}
+ok(Totp::verify($secret, '287082', 0, 59) !== null, 'codul curent este acceptat');
+ok(Totp::verify($secret, '287082', 0, 59 + 30) !== null, 'toleranță de un interval');
+eq(Totp::verify($secret, '287082', 0, 59 + 120), null, 'cod vechi respins');
+$step = Totp::verify($secret, '287082', 0, 59);
+eq(Totp::verify($secret, '287082', (int) $step, 59), null, 'același cod nu poate fi folosit de două ori');
+$codes = Totp::recoveryCodes();
+eq(count(array_unique($codes)), 10, '10 coduri de recuperare distincte');
+ok((bool) preg_match('~^[0-9A-F]{5}-[0-9A-F]{5}$~', $codes[0]), 'format XXXXX-XXXXX');
+
+group('Politica de parole');
+ok(Auth::passwordProblem('scurta') !== null, 'sub 12 caractere → respinsă');
+ok(Auth::passwordProblem('aaaaaaaaaaaaaaa') !== null, 'prea puține caractere distincte → respinsă');
+ok(Auth::passwordProblem('ana@firma.ro', 'ana@firma.ro') !== null, 'identică cu e-mailul → respinsă');
+eq(Auth::passwordProblem('Cafea cu lapte la 7 dimineața'), null, 'frază lungă → acceptată');
+
+group('Utilitare');
+eq(e('<a href="x">"\'</a>'), '&lt;a href=&quot;x&quot;&gt;&quot;&apos;&lt;/a&gt;', 'e() scapă HTML și ghilimele');
+eq(ro_norm('ş ţ Ş Ţ'), 'ș ț Ș Ț', 'ro_norm transformă sedila în virgulă');
+eq(title_lines('Primul rând|al doilea'), '<span class="line">Primul rând</span> <span class="line">al doilea</span>', 'title_lines împarte pe rânduri');
+
+echo "\n" . ($fail ? "EȘUAT" : "OK") . ": $pass trecute, $fail eșuate\n";
+exit($fail ? 1 : 0);
