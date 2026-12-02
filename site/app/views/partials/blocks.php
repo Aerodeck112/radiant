@@ -39,8 +39,5 @@ foreach ($blocks as $b):
   <a class="btn btn--gold" href="<?= e(url('/radar')) ?>">Pornește diagnosticul <span class="arr" aria-hidden="true"></span></a></div>
 </section>
 <?php break;
-        case 'course_form':
-            echo View::partial('partials/course_form', ['heading' => $b['heading'], 'course' => $course ?? null]);
-            break;
     endswitch;
 endforeach;

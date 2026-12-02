@@ -17,7 +17,7 @@ use RuntimeException;
  */
 final class ContentController extends AdminController
 {
-    /** Blocuri pe care editorul le poate adăuga (course_form nu are încă șablon public). */
+    /** Blocuri pe care editorul le poate adăuga. */
     public const BLOCKS = [
         'section' => 'Secțiune de text',
         'steps' => 'Pași (etape numerotate)',

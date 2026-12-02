@@ -48,7 +48,7 @@ final class Engine
         if ($year < 2000 || $year > $thisYear) {
             $year = $thisYear - 1;
         }
-        $cur = in_array($in['fin_currency'] ?? 'RON', Finance::CURRENCIES, true) ? $in['fin_currency'] : 'RON';
+        $cur = in_array($in['fin_currency'] ?? 'RON', Finance::CURRENCIES, true) ? ($in['fin_currency'] ?? 'RON') : 'RON';
         $industry = in_array($in['industry'] ?? '', self::INDUSTRIES, true) ? $in['industry'] : '';
         $role = array_key_exists($in['role'] ?? '', self::ROLES) ? $in['role'] : '';
         $scope = array_key_exists($in['scope'] ?? '', self::SCOPES) ? $in['scope'] : 'company';

@@ -59,7 +59,7 @@ $chip = ['draft' => '', 'published' => 'chip--ok', 'archived' => 'chip--plain'];
     <p class="small"><?php foreach ($areas as $k => $a): ?><span class="chip chip--plain"><?= e($a['label'] ?? $k) ?></span> <?php endforeach; ?></p>
   </section>
   <?php foreach ($questions as $i => $q): ?>
-  <details class="adm-card dx-q">
+  <details class="adm-card dx-q" id="q-<?= $i ?>">
     <summary><span class="dx-qnum"><?= $i + 1 ?></span> <span><?= e(D::plain($q['text'] ?? '')) ?></span> <span class="chip chip--plain"><?= e($areas[$q['area'] ?? '']['label'] ?? ($q['area'] ?? '')) ?></span></summary>
     <div class="adm-table-wrap"><table class="adm-table adm-table--stack">
       <thead><tr><th>Nivel</th><th>Răspuns</th><th>Observație și acțiune</th></tr></thead>

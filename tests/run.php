@@ -155,6 +155,8 @@ $n = Engine::normalize($def, ['first_choice' => '<script>', 'fin_currency' => 'B
 eq($n['answers']['context']['first_choice'], '', 'alegere necunoscută ignorată');
 eq($n['answers']['finance']['currency'], 'RON', 'monedă necunoscută → RON');
 eq($n['answers']['finance']['year'], (int) gmdate('Y') - 1, 'an imposibil → anul trecut');
+$noCur = $base + ['q' => $allBest]; unset($noCur['fin_currency']);
+eq(Engine::normalize($def, $noCur)['answers']['finance']['currency'], 'RON', 'moneda lipsă → RON (fără eroare)');
 $pub = Engine::publicDefinition($def);
 ok(!str_contains(json_encode($pub), '"level"'), 'definiția publică nu expune nivelurile opțiunilor');
 

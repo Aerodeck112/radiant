@@ -166,7 +166,7 @@ final class Kernel
             $red = $this->app->db()->one('SELECT * FROM {p}redirects WHERE source = :s', ['s' => $req->path]);
             if ($red) {
                 $this->app->db()->run('UPDATE {p}redirects SET hits = hits + 1 WHERE id = :id', ['id' => $red['id']]);
-                return Response::redirect(url($red['target']), (int) $red['code'] === 302 ? 302 : 301);
+                return Response::redirect(str_starts_with((string) $red['target'], 'https://') ? (string) $red['target'] : url($red['target']), (int) $red['code'] === 302 ? 302 : 301);
             }
             // Variantă cu slash final
             if ($req->path !== '/' && str_ends_with((string) ($_SERVER['REQUEST_URI'] ?? ''), '/')) {

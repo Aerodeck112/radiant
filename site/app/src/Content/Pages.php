@@ -136,7 +136,6 @@ final class Pages
                         'url' => $url];
                     break;
                 case 'tool_sheet':
-                case 'course_form':
                 case 'radar_cta':
                     $out['blocks'][] = ['type' => $type, 'heading' => mb_substr(ro_norm(trim((string) ($b['heading'] ?? ''))), 0, 200)];
                     break;
