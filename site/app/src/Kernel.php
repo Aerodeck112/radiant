@@ -130,6 +130,13 @@ final class Kernel
             [$handler, $params] = $match;
             $req->params = $params;
             [$class, $method] = $handler;
+            if (!class_exists($class)) {
+                // Versiune de previzualizare: modulul nu este încă livrat.
+                $body = View::render('public/message', ['title' => 'Panoul de administrare este în lucru',
+                    'text' => 'Această versiune de previzualizare conține site-ul public. Panoul de administrare vine în versiunea completă.',
+                    'link' => ['/', 'Înapoi la site'], 'meta' => ['title' => 'În lucru', 'robots' => 'noindex, nofollow']], 'layout/public');
+                return $this->secure(Response::html($body, 503), $isAdmin);
+            }
             $controller = new $class($this->app, $req);
             $resp = $controller->$method();
             if ($resp === null) {
