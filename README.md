@@ -46,6 +46,7 @@ site/                 rădăcina publică (conținutul arhivei de instalare)
     cli/cron.php      sarcinile programate
 tools/                build.php, build-update.php, sign-update.php, keygen.php, images/
 tests/run.php         teste unitare
+tests/e2e/            cele 9 trasee E2E, pachete de test, server SMTP de test
 docs/                 documentație și capturi de ecran
 ```
 
@@ -73,7 +74,17 @@ php tools/build-update.php --from=<versiunea-veche> --to=site --version=1.0.1
 node tools/images/generate.js
 ```
 
+```bash
+sh tests/e2e/pregatire-pachete.sh
+```
+
+```bash
+sh tests/e2e/run-all.sh
+```
+
 - `php tests/run.php` rulează testele unitare.
+- `sh tests/e2e/pregatire-pachete.sh` construiește arhiva de instalare, actualizarea 1.0.1 și pachetele de test (invalide sau care eșuează intenționat).
+- `sh tests/e2e/run-all.sh` rulează cele 9 trasee E2E (Playwright). Mediul de test este descris în [raportul de testare](docs/TEST-REPORT.md). Traseul 7 **șterge complet** instalarea și baza de date de test de pe `:8081`.
 - `php tools/build.php` construiește arhiva de instalare.
 - `php tools/keygen.php` generează cheia de semnare, o singură dată. Cheia privată rămâne în `keys/`, care nu intră în git.
 - `php tools/build-update.php` construiește și semnează o actualizare. Detalii în [ghidul de actualizări](docs/UPDATES-DEVELOPER.md).

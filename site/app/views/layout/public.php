@@ -50,13 +50,14 @@ $cta = Site::firstName();
 <a class="skip" href="#continut">Sari la conținut</a>
 <header class="site-header" data-header>
   <div class="wrap header-in">
-    <a class="brand" href="<?= e(url('/')) ?>" aria-label="<?= e(Site::brand()) ?>, pagina principală">
+    <a class="brand" href="<?= e(url('/')) ?>">
       <?php if ($logo): ?>
         <img src="<?= e(Media::url($logo, 480)) ?>" alt="<?= e(Site::brand()) ?>" width="<?= (int) ($logo['width'] ?: 160) ?>" height="<?= (int) ($logo['height'] ?: 40) ?>">
       <?php else: ?>
         <?= \Radiant\View::partial('partials/symbol', ['variant' => 'dark', 'class' => 'brand-symbol']) ?>
-        <span class="brand-name"><b>Radiant</b><small>Advanced Consulting</small></span>
+        <span class="brand-name"><b>Radiant</b> <small>Advanced Consulting</small></span>
       <?php endif; ?>
+      <span class="sr-only">, pagina principală</span>
     </a>
     <nav class="nav-main" aria-label="Navigare principală">
       <ul>
@@ -95,7 +96,7 @@ $cta = Site::firstName();
       <div>
         <a class="brand" href="<?= e(url('/')) ?>">
           <?= \Radiant\View::partial('partials/symbol', ['variant' => 'dark']) ?>
-          <span class="brand-name"><b>Radiant</b><small>Advanced Consulting</small></span>
+          <span class="brand-name"><b>Radiant</b> <small>Advanced Consulting</small></span>
         </a>
         <p class="company-data">
           <?php foreach (Site::companyLines() as $line): ?><?= e($line) ?><br><?php endforeach; ?>

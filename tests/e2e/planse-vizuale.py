@@ -28,12 +28,13 @@ for key, title in PAGES.items():
         cols.append((w, im.resize((max(1, int(im.width * s)), H), Image.LANCZOS)))
     if not cols:
         continue
-    gap, head = 24, 44
+    gap, head = 24, 78
     sheet = Image.new('RGB', (sum(c.width for _, c in cols) + gap * (len(cols) + 1), H + head + gap), (236, 232, 224))
     d = ImageDraw.Draw(sheet)
+    d.text((gap, 12), title, fill=(23, 24, 27), font=font)
     x = gap
     for w, c in cols:
-        d.text((x, 12), f'{title} — {w}px', fill=(23, 24, 27), font=font)
+        d.text((x, 46), f'{w}px', fill=(90, 92, 98), font=font)
         sheet.paste(c, (x, head))
         x += c.width + gap
     out = os.path.join(OUT, f'vizual-{key}.png')

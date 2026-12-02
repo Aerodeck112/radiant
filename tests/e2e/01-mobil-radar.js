@@ -28,5 +28,16 @@ const L = require('./lib');
   L.check(w <= 390, 'fără derulare orizontală pe telefon (lățime ' + w + ')');
   await p.screenshot({ path: L.SHOTS + '/01-radar-rezultat-telefon.png', fullPage: true });
   L.check(errs.length === 0, 'fără erori JavaScript' + (errs.length ? ': ' + errs.join(' | ') : ''));
+  // Același traseu fără JavaScript (browser vechi, blocare scripturi): formularele clasice trebuie să ajungă la rezultat
+  const nj = await (await b.newContext({ ...L.devices['iPhone 13'], javaScriptEnabled: false })).newPage();
+  await nj.goto(L.BASE + '/');
+  await Promise.all([nj.waitForLoadState('load'), nj.click('button[value="livrare"]')]);
+  L.check(await nj.locator('#raspuns-livrare').isVisible(), 'fără JavaScript: alegerea din primul ecran afișează observația');
+  await nj.goto(L.BASE + '/radar?alegere=livrare');
+  const groups = await nj.locator('form input[type=radio]').evaluateAll(els => [...new Set(els.map(e => e.name))]);
+  for (const name of groups) await nj.check(`input[name="${name}"]` + (/_mode$/.test(name) ? '[value="omit"]' : ''), { force: true });
+  await L.human(nj);
+  await Promise.all([nj.waitForLoadState('load'), nj.locator('[data-submit]').click({ force: true })]);
+  L.check(/Ce merită verificat prima dată/.test(await nj.textContent('main')), 'fără JavaScript: Radarul ajunge la rezultat');
   await b.close(); L.summary('traseul 1');
 })();

@@ -47,7 +47,25 @@ sh tests/e2e/run-all.sh
 
 ## Traseele E2E cerute
 
-REZULTATE_E2E
+| # | Traseu | Rezultat |
+|---|---|---|
+| 1 | Telefon → alegere în primul ecran → diagnostic → rezultat fără e-mail (inclusiv fără JavaScript) | 14 / 14 |
+| 2 | Pierdere, zero angajați, cifre omise → rezultat coerent | 19 / 19 |
+| 3 | Raport fără marketing → contact exclus din campanii | 11 / 11 |
+| 4 | Abonare confirmată → campanie programată → dezabonare înainte de cron → mesaj oprit | 15 / 15 |
+| 5 | Cerere de ofertă → notificare → fișă CRM → responsabil și termen → etapă | 17 / 17 |
+| 6 | Editorul publică o pagină, fără acces la datele financiare | 21 / 21 |
+| 7 | Instalare curată → editare prima pagină și contact → actualizare ZIP → date păstrate | 31 / 31 |
+| 8 | Actualizare invalidă sau întreruptă → respingere ori recuperare → site și administrare funcționale | 34 / 34 |
+| 9 | Vizual la 360 / 390 / 768 / 1440 px | 140 / 140 |
+| | **Total** | **302 / 302** |
+
+Rulare completă cu `sh tests/e2e/run-all.sh` pe arhivele finale (reconstruite după ultima modificare a codului):
+
+| Arhivă | SHA-256 |
+|---|---|
+| `radiant-consulting-install-v1.0.0.zip` | `1fd3760ce8ea23dc6f82cd4c396384bb7e44cb6ccb6223b14b4d586dfae43ab0` |
+| `radiant-consulting-update-v1.0.1.zip` | `117fff49b1d01e8c0915a1eb78c4d6bac1b41ac613853924bfb8bd8ff8468f00` |
 
 ### Ce s-a verificat pe fiecare traseu
 
@@ -97,7 +115,7 @@ REZULTATE_E2E
 9. **Vizual la 360 / 390 / 768 / 1440 px**:
    - pagini: 14 publice, inclusiv 404, rezultatul complet al Radarului și 21 de ecrane de administrare (tabelele CRM, fișa contactului, diagnosticul, campaniile);
    - pentru fiecare: statusul, lipsa derulării orizontale, **niciun text ieșit din ecran** (cu excepția benzilor care se derulează intenționat) și lipsa erorilor JavaScript;
-   - planșele cu cele 4 lățimi sunt în `docs/screenshots/vizual-*.png`.
+   - planșele cu cele 4 lățimi sunt în `docs/screenshots/vizual-*.png`: prima pagină, rezultatul Radarului, cererea de ofertă, solicitările, lista CRM, fișa contactului.
 
 ### Defecte găsite de teste și corectate
 
@@ -110,10 +128,25 @@ REZULTATE_E2E
 | Sarcinile proprii puteau lipsi de pe panou | Cele nealocate ocupau cele 8 locuri | Sarcinile proprii apar primele |
 | Meniul de administrare pe telefon | Secțiunea curentă (de ex. Audit) era în afara ecranului | Banda se derulează la secțiunea curentă; marginile se estompează |
 | Contrastul textului pe fundal grafit | Sub pragul WCAG AA (Lighthouse) | Culori dedicate pentru `.theme-graphite` |
+| Meniul „Adaugă conținut” pe telefon | Se deschidea spre stânga, în afara ecranului | Aliniat la stânga sub 900 px |
+| Numele accesibil al logoului | `aria-label` diferit de textul vizibil (WCAG 2.5.3) | Textul vizibil + „pagina principală” ascuns vizual |
 
 ## Lighthouse (mobil, configurația implicită)
 
-LIGHTHOUSE
+Rulat pe codul final, pe site-ul de test (fără HTTP/2 și fără compresia unui hosting real).
+
+| Pagina | Performanță | Accesibilitate | Bune practici | SEO |
+|---|---|---|---|---|
+| `/` | 100 | 100 | 100 | 100 |
+| `/radar` | 100 | 100 | 100 | 100 |
+| `/servicii` | 100 | 100 | 100 | 100 |
+| `/contact` | 100 | 100 | 100 | 100 |
+| `/solicita-oferta` | 100 | 100 | 100 | 100 |
+| `/resurse` | 100 | 100 | 100 | 100 |
+
+Prima rulare pe `/solicita-oferta` s-a oprit cu o eroare a instrumentului (`NO_NAVSTART`, înregistrarea nu a pornit); a doua rulare a dat rezultatele de mai sus.
+
+Lighthouse a semnalat și o problemă care nu scade scorul, dar contează pentru cititoarele de ecran și comanda vocală (WCAG 2.5.3, „eticheta conține textul vizibil”). Linkul logoului avea `aria-label` diferit de textul afișat. Am corectat-o: numele accesibil este acum textul vizibil plus „pagina principală”, ascuns vizual.
 
 ## Securitate verificată prin teste
 
