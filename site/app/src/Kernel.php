@@ -108,6 +108,7 @@ final class Kernel
         $r->any('/admin/setari/email', [Admin\SettingsController::class, 'email']);
         $r->any('/admin/setari/confidentialitate', [Admin\SettingsController::class, 'privacy']);
         $r->get('/admin/stare-sistem', [Admin\SettingsController::class, 'status']);
+        $r->post('/admin/stare-sistem', [Admin\SettingsController::class, 'status']);
         $r->get('/admin/audit', [Admin\SettingsController::class, 'auditLog']);
         $r->any('/admin/actualizari', [Admin\UpdatesController::class, 'index']);
         $r->post('/admin/actualizari/aplica', [Admin\UpdatesController::class, 'apply']);

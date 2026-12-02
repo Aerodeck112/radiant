@@ -120,7 +120,7 @@ final class Versions
         try {
             foreach (['first', 'last', 'nk'] as $mode) {
                 foreach (['company' => 'omit', 'department' => 'omit', 'solo' => 'exact'] as $scope => $emp) {
-                    $in = ['scope' => $scope === 'solo' ? 'company' : $scope, 'first_choice' => 'vanzari', 'emp_mode' => $emp, 'emp_exact' => '0', 'q' => []];
+                    $in = ['fin_currency' => 'RON', 'fin_year' => (int) gmdate('Y') - 1, 'scope' => $scope === 'solo' ? 'company' : $scope, 'first_choice' => 'vanzari', 'emp_mode' => $emp, 'emp_exact' => '0', 'q' => []];
                     foreach ($def['questions'] as $q) {
                         $opts = array_column($q['options'], 'id');
                         $in['q'][$q['id']] = $mode === 'nk' ? Engine::UNKNOWN : ($mode === 'first' ? $opts[0] : end($opts));

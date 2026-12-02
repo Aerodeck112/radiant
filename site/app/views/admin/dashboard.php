@@ -81,7 +81,7 @@ $greet = $hour < 11 ? 'Bună dimineața' : ($hour < 18 ? 'Bună ziua' : 'Bună s
       <?php foreach ($recent as $r): ?>
         <tr><td><a class="rowlink" href="<?= e(url('/admin/contacte/' . $r['cid'])) ?>"><?= e($r['name'] ?: ($r['email'] ?: 'Fără nume')) ?></a><?= $r['company'] ? '<br><span class="small muted">' . e($r['company']) . '</span>' : '' ?></td>
         <td><?= e($types[$r['type']] ?? $r['type']) ?><br><span class="small muted"><?= e(fmt_dt($r['created_at'])) ?></span></td>
-        <td><?= $r['status'] === 'new' ? '<span class="chip chip--gold">nouă</span>' : '<span class="chip">' . e($r['status']) . '</span>' ?></td></tr>
+        <td><?= $r['status'] === 'new' ? '<span class="chip chip--gold">nouă</span>' : '<span class="chip">' . e(mb_strtolower(\Radiant\Crm\Contacts::REQUEST_STATUSES[$r['status']] ?? $r['status'])) . '</span>' ?></td></tr>
       <?php endforeach; ?></tbody></table><?php endif; ?>
   </section>
 </div>

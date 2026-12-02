@@ -67,7 +67,7 @@ p { margin: 0 0 .8em; }
 .adm-side a:hover { color: var(--ivory); background: rgba(255,255,255,.05); }
 .adm-side a[aria-current="page"] { color: var(--ivory); background: rgba(201,164,92,.14); }
 .adm-side a[aria-current="page"]::before { content: ""; position: absolute; left: 0; top: 22%; bottom: 22%; width: 2px; background: var(--gold); border-radius: 2px; }
-.adm-main { padding: 1.3rem 1rem 4rem; max-width: 1180px; width: 100%; margin: 0 auto; }
+.adm-main { padding: 1.3rem 1rem 4rem; max-width: 1180px; width: 100%; margin: 0 auto; min-width: 0; /* altfel coloana grilei se lărgește după tabele */ }
 .adm-main--wide { max-width: none; }
 .adm-main:focus { outline: none; }
 @media (min-width: 960px) {
@@ -264,8 +264,6 @@ dialog.confirm::backdrop { background: rgba(13,14,16,.55); backdrop-filter: blur
 @media (min-width: 960px) { .adm-shell { background: linear-gradient(90deg, var(--graphite) 240px, transparent 240px); } }
 
 /* ===== MODUL: CRM ===== */
-/* Fără min-width: 0, coloana grilei se lărgește după conținut (tab-uri, tabele) și pagina depășește ecranul pe mobil. De mutat în stilul de bază. */
-.adm-main { min-width: 0; }
 .crm-sub { display: block; font-size: .85rem; color: var(--ink-3); margin-top: .1rem; overflow-wrap: anywhere; }
 .crm-excerpt { font-style: italic; }
 .crm-mini { margin-top: .3rem; }

@@ -144,9 +144,11 @@
       p.textContent = f.name + ' · ' + (f.size / 1048576).toFixed(1) + ' MB';
       if (f.size > 8 * 1048576) { p.className = 'err'; p.textContent += ' — depășește limita de 8 MB'; }
       if (/^image\//.test(f.type)) {
-        var img = document.createElement('img'); img.alt = ''; img.src = URL.createObjectURL(f);
-        img.addEventListener('load', function () { URL.revokeObjectURL(img.src); });
-        box.appendChild(img);
+        // data: (nu blob:) — politica CSP a site-ului permite doar img-src 'self' data:
+        var img = document.createElement('img'); img.alt = '';
+        var rd = new FileReader();
+        rd.onload = function () { img.src = rd.result; };
+        if (f.size <= 8 * 1048576) { rd.readAsDataURL(f); box.appendChild(img); }
       }
       box.appendChild(p); box.hidden = false;
       var alt = $('#f-alt'); if (alt && !alt.value) { alt.focus(); }
