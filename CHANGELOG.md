@@ -11,12 +11,13 @@ Pachet semnat `radiant-consulting-update-v1.0.1.zip`. Demonstrează mecanismul d
 ## 1.0.0 — prima versiune
 
 **Site public**
-- Prima pagină conversațională: alegerea „ce s-ar bloca primul” aprinde raza corespunzătoare din simbol și propune ce merită verificat. Funcționează și fără JavaScript.
+- Prima pagină conversațională: alegerea „ce s-ar bloca primul” aprinde razele din direcția corespunzătoare a mărcii și propune ce merită verificat. Funcționează și fără JavaScript.
 - **Radarul Radiant**: diagnostic în 2 minute, cu cifre financiare opționale (exact / interval / omis).
   - Rezultatul apare pe ecran fără e-mail; reguli deterministe documentate.
   - Raportul pe e-mail și discuția despre rezultat se cer cu acord explicit.
 - Pagini: 5 servicii, 3 programe de vânzări, cum lucrăm, despre, resurse (3 articole), contact, cerere de ofertă, fișa de urmărire a ofertelor, abonare la materiale (dublă confirmare), pagini legale.
-- Identitate vizuală: carbon, grafit, argintiu, auriu și ivoriu; Instrument Serif + Instrument Sans găzduite local; simbolul R cu raze.
+- Identitate vizuală: carbon, grafit, argintiu, auriu și ivoriu; Instrument Serif + Instrument Sans găzduite local.
+  - Logoul oficial Radiant Consulting în antet, subsol, administrare și e-mailuri; marca (cercul cu raze și R) pe prima pagină, cu o lumină care trece peste raze; favicon, iconițe și imagine de distribuire generate din logo.
   - Antetul are o riglă care măsoară derularea.
 - Animații de business, toate dezactivate la „reducerea mișcării”:
   - fluxul de lucru în diagrama firmei („Acum” totul trece prin proprietar, „După” lucrul circulă între zone);

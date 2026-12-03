@@ -27,7 +27,7 @@ Bifează fiecare rând înainte de a anunța site-ul. Multe dintre ele sunt veri
 - [ ] Pagina *Despre*: biografia lui Angelo completată cu date reale sau lăsată dezactivată
 - [ ] Fotografia lui Angelo (opțional) încărcată cu text alternativ
 - [ ] Secțiunea „Ce spun clienții” rămâne dezactivată până există testimoniale reale, cu acordul scris al clienților
-- [ ] Logo final încărcat (*Imagini și logo*), dacă se înlocuiește simbolul provizoriu
+- [ ] Logoul oficial (inclus în site) verificat în antet, subsol, e-mailuri și pe iconița din fila browserului; numele afișat în logo este „Radiant Consulting”, denumirea juridică „Radiant Advanced Consulting SRL” apare în subsol și în paginile legale
 - [ ] Prețurile nu sunt afișate decât dacă au fost aprobate
 
 ## Funcțional (5 minute, pe telefon și pe calculator)

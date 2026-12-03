@@ -1,6 +1,6 @@
 # Raport de testare — v1.0.0 și actualizarea v1.0.1
 
-Data rulării: 2 decembrie 2026. Toate rezultatele de mai jos provin din teste **executate efectiv**. Ce nu a fost testat apare explicit la final.
+Data rulării: 3 decembrie 2026 (după integrarea logoului oficial). Toate rezultatele de mai jos provin din teste **executate efectiv**. Ce nu a fost testat apare explicit la final.
 
 ## Mediu
 
@@ -64,13 +64,13 @@ Rulare completă cu `sh tests/e2e/run-all.sh` pe arhivele finale (reconstruite d
 
 | Arhivă | SHA-256 |
 |---|---|
-| `radiant-consulting-install-v1.0.0.zip` | `1fd3760ce8ea23dc6f82cd4c396384bb7e44cb6ccb6223b14b4d586dfae43ab0` |
-| `radiant-consulting-update-v1.0.1.zip` | `117fff49b1d01e8c0915a1eb78c4d6bac1b41ac613853924bfb8bd8ff8468f00` |
+| `radiant-consulting-install-v1.0.0.zip` | `455d5fdc603f09aeea3e9d0221c008e3e7f0494428ad9aae59944f925b054b9d` |
+| `radiant-consulting-update-v1.0.1.zip` | `ffc77deabc7fbf52fae686d1ecda3de70c1268b95ef3d7871ec1c09605b0e834` |
 
 ### Ce s-a verificat pe fiecare traseu
 
 1. **Telefon → primul ecran → Radar → rezultat fără e-mail** (iPhone 13 emulat):
-   - alegerea „vânzări” aprinde raza din simbol și afișează observația;
+   - alegerea „vânzări” aprinde razele mărcii din direcția corespunzătoare și afișează observația;
    - diagnosticul primește alegerea și o amintește în rezultat;
    - marja (5,0%) și cifra de afaceri pe angajat (200.000) sunt corecte;
    - rezultatul apare fără nicio adresă de e-mail;
@@ -116,6 +116,7 @@ Rulare completă cu `sh tests/e2e/run-all.sh` pe arhivele finale (reconstruite d
    - pagini: 14 publice, inclusiv 404, rezultatul complet al Radarului și 21 de ecrane de administrare (tabelele CRM, fișa contactului, diagnosticul, campaniile);
    - pentru fiecare: statusul, lipsa derulării orizontale, **niciun text ieșit din ecran** (cu excepția benzilor care se derulează intenționat) și lipsa erorilor JavaScript;
    - planșele cu cele 4 lățimi sunt în `docs/screenshots/vizual-*.png`: prima pagină, rezultatul Radarului, cererea de ofertă, solicitările, lista CRM, fișa contactului.
+   - capturile pe toată pagina se fac cu „reducerea mișcării” activă doar pe durata capturii: în Chromium, captura redimensionează fereastra și ar reporni animația de intrare a mărcii, care ar apărea pe jumătate. Verificările de mai sus rulează cu animațiile normale.
 
 ### Defecte găsite de teste și corectate
 
@@ -130,10 +131,11 @@ Rulare completă cu `sh tests/e2e/run-all.sh` pe arhivele finale (reconstruite d
 | Contrastul textului pe fundal grafit | Sub pragul WCAG AA (Lighthouse) | Culori dedicate pentru `.theme-graphite` |
 | Meniul „Adaugă conținut” pe telefon | Se deschidea spre stânga, în afara ecranului | Aliniat la stânga sub 900 px |
 | Numele accesibil al logoului | `aria-label` diferit de textul vizibil (WCAG 2.5.3) | Textul vizibil + „pagina principală” ascuns vizual |
+| Performanța a scăzut la 96–99 după integrarea logoului | Marca (108 KB) se descărca pe fiecare pagină pentru meniul mobil închis; pe prima pagină masca luminii descărca aceeași imagine a doua oară; logoul din antet era mai mare decât e nevoie | Mărcile se încarcă doar când sunt vizibile; variantă de 360 px pentru telefon; mască separată de 13 KB; logoul la dublul mărimii afișate (15 KB) |
 
 ## Lighthouse (mobil, configurația implicită)
 
-Rulat pe codul final, pe site-ul de test (fără HTTP/2 și fără compresia unui hosting real).
+Rulat pe codul final, cu logoul oficial, pe site-ul de test (fără HTTP/2 și fără compresia unui hosting real).
 
 | Pagina | Performanță | Accesibilitate | Bune practici | SEO |
 |---|---|---|---|---|
@@ -144,7 +146,7 @@ Rulat pe codul final, pe site-ul de test (fără HTTP/2 și fără compresia unu
 | `/solicita-oferta` | 100 | 100 | 100 | 100 |
 | `/resurse` | 100 | 100 | 100 | 100 |
 
-Prima rulare pe `/solicita-oferta` s-a oprit cu o eroare a instrumentului (`NO_NAVSTART`, înregistrarea nu a pornit); a doua rulare a dat rezultatele de mai sus.
+Unele rulări s-au oprit cu o eroare a instrumentului (pagina nu a fost înregistrată, fără scor); fiecare a fost repetată, iar rezultatele de mai sus sunt din rulări complete. Prima pagină: LCP 1,65 s, CLS 0, 174 KB transferați; celelalte pagini: LCP ≈ 1,5 s, ≈ 100 KB.
 
 Lighthouse a semnalat și o problemă care nu scade scorul, dar contează pentru cititoarele de ecran și comanda vocală (WCAG 2.5.3, „eticheta conține textul vizibil”). Linkul logoului avea `aria-label` diferit de textul afișat. Am corectat-o: numele accesibil este acum textul vizibil plus „pagina principală”, ascuns vizual.
 
@@ -161,6 +163,7 @@ Lighthouse a semnalat și o problemă care nu scade scorul, dar contează pentru
 
 - **Un cPanel real.** Găzduirea de test îl imită: director gol, bază și utilizator separate, Apache ca `www-data`, stocare alături de `public_html`. Pe hostingul real, verifică rândurile din [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md).
 - **Livrarea reală a e-mailurilor** (SPF, DKIM, dosarul Spam). Testele folosesc un server SMTP local.
+- **Logoul din e-mailuri în clienți reali** (Gmail, Outlook, Apple Mail): verificat doar în previzualizarea din administrare. Unii clienți blochează imaginile până la acceptul cititorului; atunci apare textul „Radiant Consulting”.
 - **Alte browsere**: doar Chromium. Safari pe iPhone și Firefox nu au fost rulate.
 - **Cititoare de ecran**: verificate doar automat (Lighthouse și structura semantică), nu manual cu VoiceOver sau NVDA.
 - **Încărcarea și volumul**: nu s-au făcut teste de performanță cu mii de contacte sau campanii mari.

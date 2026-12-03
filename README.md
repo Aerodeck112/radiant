@@ -71,6 +71,10 @@ php tools/build-update.php --from=<versiunea-veche> --to=site --version=1.0.1
 ```
 
 ```bash
+python3 tools/images/logo.py
+```
+
+```bash
 node tools/images/generate.js
 ```
 
@@ -88,7 +92,7 @@ sh tests/e2e/run-all.sh
 - `php tools/build.php` construiește arhiva de instalare.
 - `php tools/keygen.php` generează cheia de semnare, o singură dată. Cheia privată rămâne în `keys/`, care nu intră în git.
 - `php tools/build-update.php` construiește și semnează o actualizare. Detalii în [ghidul de actualizări](docs/UPDATES-DEVELOPER.md).
-- `node tools/images/generate.js` regenerează favicon-ul, iconițele și imaginea de partajare.
+- `python3 tools/images/logo.py` regenerează, din `tools/images/source/logo-radiant-original.jpg`, variantele logoului, marca, favicon-ul și iconițele; apoi `node tools/images/generate.js` regenerează imaginea de partajare și manifestul.
 
 ## Principii
 

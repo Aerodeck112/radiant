@@ -20,6 +20,11 @@ const PUBLIC = ['/', '/servicii', '/servicii/business-coaching', '/programe', '/
   const settle = async (p) => {
     await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 500) { window.scrollTo(0, y); await new Promise(r => setTimeout(r, 40)); } window.scrollTo(0, 0); });
     await p.waitForTimeout(700);
+    // Capturile arată pagina după animațiile de intrare (ex. marca de pe prima pagină), nu la jumătatea lor
+    await p.evaluate(() => Promise.race([
+      Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => null))),
+      new Promise(r => setTimeout(r, 2500)),
+    ]));
   };
   // Elemente cu text care ies din ecran (ar fi tăiate sau ar necesita derulare laterală)
   const outside = (p) => p.evaluate(() => {
@@ -36,7 +41,14 @@ const PUBLIC = ['/', '/servicii', '/servicii/business-coaching', '/programe', '/
     }
     return bad.slice(0, 4);
   });
-  const shot = async (p, key, name, w, ok) => { if (KEY.has(key) || w === 390 || w === 1440 || !ok) await p.screenshot({ path: `${dir}/${name}-${w}.png`, fullPage: true }); };
+  // Captura pe toată pagina redimensionează fereastra în Chromium și repornește animațiile de intrare;
+  // cu „reducerea mișcării” activă doar pe durata capturii, elementele apar în starea lor finală.
+  const shot = async (p, key, name, w, ok) => {
+    if (!(KEY.has(key) || w === 390 || w === 1440 || !ok)) return;
+    await p.emulateMedia({ reducedMotion: 'reduce' });
+    await p.screenshot({ path: `${dir}/${name}-${w}.png`, fullPage: true });
+    await p.emulateMedia({ reducedMotion: 'no-preference' });
+  };
   for (const w of WIDTHS) {
     const ctx = await b.newContext({ viewport: { width: w, height: w < 800 ? 820 : 900 }, storageState: state, reducedMotion: 'no-preference' });
     const p = await ctx.newPage(); const errs = L.errorsOf(p);

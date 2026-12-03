@@ -99,7 +99,8 @@ Fiecare solicitare are o stare: *Nouă*, *În lucru*, *Rezolvată* sau *Spam*. S
 
 - formate JPEG, PNG, WebP sau SVG; fișierele SVG sunt curățate de scripturi;
 - textul alternativ este obligatoriu;
-- logoul încărcat aici înlocuiește simbolul provizoriu din antet și din e-mailuri.
+- logoul oficial Radiant Consulting este deja inclus în site (antet, subsol, administrare, e-mailuri, iconițe, imaginea de distribuire);
+- un logo încărcat aici și ales la „Logo pentru fundal închis” îl înlocuiește în antetul și subsolul site-ului; e-mailurile și iconițele rămân cu logoul inclus (se schimbă prin regenerarea fișierelor, vezi README).
 
 **Redirecționări**: adresă veche → adresă nouă (301), cu numărul de accesări.
 

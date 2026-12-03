@@ -53,7 +53,7 @@ final class Site
         return is_array($m) ? $m : [];
     }
 
-    /** Logo personalizat încărcat din administrare (sau null → simbol vectorial implicit). */
+    /** Logo personalizat încărcat din administrare (sau null → logoul oficial inclus în site). */
     public static function logo(string $variant = 'dark'): ?array
     {
         $id = (int) self::s('site', $variant === 'dark' ? 'logo_dark' : 'logo_light', 0);
@@ -69,7 +69,7 @@ final class Site
         if ($id > 0 && ($m = Media::find($id))) {
             return Media::url($m, 1200, true);
         }
-        return App::instance()->baseUrl() . '/assets/img/og-default.png';
+        return App::instance()->baseUrl() . '/assets/img/og-default.jpg';
     }
 
     public static function titleSuffix(): string

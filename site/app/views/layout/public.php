@@ -35,7 +35,7 @@ $cta = Site::firstName();
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0d0e10">
 <link rel="icon" href="<?= e(url('/favicon.ico')) ?>" sizes="32x32">
-<link rel="icon" href="<?= e(url('/assets/img/favicon.svg')) ?>" type="image/svg+xml">
+<link rel="icon" href="<?= e(url('/assets/img/favicon-48.png')) ?>" sizes="48x48" type="image/png">
 <link rel="apple-touch-icon" href="<?= e(url('/assets/img/apple-touch-icon.png')) ?>">
 <link rel="manifest" href="<?= e(url('/assets/img/site.webmanifest')) ?>">
 <link rel="preload" href="<?= e(url('/assets/fonts/instrument-serif-400.woff2')) ?>" as="font" type="font/woff2" crossorigin>
@@ -54,8 +54,7 @@ $cta = Site::firstName();
       <?php if ($logo): ?>
         <img src="<?= e(Media::url($logo, 480)) ?>" alt="<?= e(Site::brand()) ?>" width="<?= (int) ($logo['width'] ?: 160) ?>" height="<?= (int) ($logo['height'] ?: 40) ?>">
       <?php else: ?>
-        <?= \Radiant\View::partial('partials/symbol', ['variant' => 'dark', 'class' => 'brand-symbol']) ?>
-        <span class="brand-name"><b>Radiant</b> <small>Advanced Consulting</small></span>
+        <?= \Radiant\View::partial('partials/logo', ['class' => 'brand-logo']) ?>
       <?php endif; ?>
       <span class="sr-only">, pagina principală</span>
     </a>
@@ -95,8 +94,12 @@ $cta = Site::firstName();
     <div class="footer-grid">
       <div>
         <a class="brand" href="<?= e(url('/')) ?>">
-          <?= \Radiant\View::partial('partials/symbol', ['variant' => 'dark']) ?>
-          <span class="brand-name"><b>Radiant</b> <small>Advanced Consulting</small></span>
+          <?php if ($logo): ?>
+            <img class="brand-logo--footer" src="<?= e(Media::url($logo, 480)) ?>" alt="<?= e(Site::brand()) ?>" width="<?= (int) ($logo['width'] ?: 160) ?>" height="<?= (int) ($logo['height'] ?: 40) ?>" loading="lazy">
+          <?php else: ?>
+            <?= \Radiant\View::partial('partials/logo', ['class' => 'brand-logo brand-logo--footer']) ?>
+          <?php endif; ?>
+          <span class="sr-only">, pagina principală</span>
         </a>
         <p class="company-data">
           <?php foreach (Site::companyLines() as $line): ?><?= e($line) ?><br><?php endforeach; ?>

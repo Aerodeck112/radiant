@@ -51,7 +51,6 @@
   });
 
   /* ---------- Simbol: raze care se desenează decalat ---------- */
-  $$('.symbol--anim .ray').forEach(function (r, i) { r.style.animationDelay = (i % 12) * 35 + 'ms'; });
 
   /* ---------- Meniu mobil ---------- */
   var navM = $('.nav-mobile');

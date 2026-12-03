@@ -116,14 +116,10 @@ p { margin: 0 0 1em; }
 .site-header { --hh: 64px; position: sticky; top: 0; z-index: 50; background: var(--carbon); color: var(--ivory); }
 .header-in { display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; min-height: var(--hh); transition: min-height var(--mid) var(--ease); }
 .brand { display: inline-flex; align-items: center; gap: .75rem; text-decoration: none; color: var(--ivory); min-height: 48px; flex: none; }
-.brand .symbol { width: 42px; height: 42px; transition: width var(--mid) var(--ease), height var(--mid) var(--ease); }
-.brand .symbol .symbol-r { stroke-width: 10; }
-.brand .symbol .symbol-rays { transform-box: view-box; transform-origin: 50% 50%; }
 .brand img { height: 40px; width: auto; }
-.brand-name { display: flex; flex-direction: column; line-height: 1; }
-.brand-name b { font-family: var(--serif); font-weight: 400; font-size: 1.75rem; letter-spacing: 0; line-height: .9; }
-.brand-name small { font-size: .78rem; letter-spacing: .01em; text-transform: none; color: var(--silver-2); margin-top: .2rem; font-weight: 500; }
-.brand:hover .symbol-ring--inner { opacity: 1; }
+.brand .brand-logo { height: 44px; transition: height var(--mid) var(--ease), filter var(--mid) var(--ease); }
+.brand:hover .brand-logo, .brand:focus-visible .brand-logo { filter: brightness(1.12) drop-shadow(0 0 10px rgba(94,168,230,.35)); }
+.brand-logo--footer { height: 60px !important; }
 
 .nav-main { display: none; }
 .nav-main ul { list-style: none; display: flex; margin: 0; padding: 0; align-items: center; }
@@ -150,7 +146,6 @@ p { margin: 0 0 1em; }
 @supports (animation-timeline: scroll()) {
   .scale-fill { animation: scaleFill linear both; animation-timeline: scroll(root); }
   .needle { animation: needleMove linear both; animation-timeline: scroll(root); }
-  .brand .symbol .symbol-rays { animation: raysTurn linear both; animation-timeline: scroll(root); }
 }
 @keyframes scaleFill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes needleMove { from { transform: translateX(0); } to { transform: translateX(calc(100vw - 1px)); } }
@@ -185,7 +180,7 @@ html:has(.nav-mobile[open]) { overflow: hidden; }
 
 /* Antet compact după ce începi să derulezi (clasa e pusă de script; fără script rămâne la înălțimea de bază) */
 .site-header.is-compact { --hh: 58px; }
-.site-header.is-compact .brand .symbol { width: 36px; height: 36px; }
+.site-header.is-compact .brand .brand-logo { height: 38px; }
 
 @media (min-width: 1100px) {
   .site-header { --hh: 80px; }
@@ -196,27 +191,34 @@ html:has(.nav-mobile[open]) { overflow: hidden; }
 }
 @media (min-width: 1100px) and (max-width: 1239px) {
   .nav-main a { padding-left: .55rem; padding-right: .55rem; font-size: .96rem; }
-  .brand-name small { display: none; }
 }
 
-/* Simbol */
-.symbol { display: block; overflow: visible; }
-.symbol .ray { stroke: var(--silver-2); stroke-width: .9; stroke-linecap: round; opacity: .55; }
-.symbol .ray-key { stroke: var(--gold); stroke-width: 1.4; opacity: .9; transition: stroke var(--mid) var(--ease), stroke-width var(--mid) var(--ease), opacity var(--mid); }
-.symbol .symbol-ring { fill: none; stroke: var(--silver); stroke-width: 1.1; opacity: .8; }
-.symbol .symbol-ring--inner { stroke: var(--gold); opacity: .55; stroke-width: .7; }
-.symbol .symbol-r { fill: none; stroke: var(--ivory); stroke-width: 8.5; stroke-linecap: butt; stroke-linejoin: miter; }
-.symbol--light .ray { stroke: var(--silver-3); }
-.symbol--light .ray-key { stroke: var(--gold-ink); }
-.symbol--light .symbol-ring { stroke: var(--ink-2); }
-.symbol--light .symbol-ring--inner { stroke: var(--gold-ink); }
-.symbol--light .symbol-r { stroke: var(--ink); }
-.symbol[data-active] .ray-key { opacity: .28; }
-.symbol[data-active="vanzari"] .ray-key[data-ray="vanzari"],
-.symbol[data-active="decizii"] .ray-key[data-ray="decizii"],
-.symbol[data-active="livrare"] .ray-key[data-ray="livrare"],
-.symbol[data-active="nimic"] .ray-key[data-ray="nimic"] { opacity: 1; stroke: var(--gold-2); stroke-width: 3.2; filter: drop-shadow(0 0 6px rgba(227,197,132,.9)); }
-.symbol[data-active="nimic"] .symbol-ring--inner { opacity: 1; stroke: var(--gold-2); }
+/* Marca oficială (imagine) cu lumină decupată după raze */
+.symbol { display: block; position: relative; aspect-ratio: 1; }
+.symbol-img { display: block; width: 100%; height: 100%; }
+.symbol-glow, .symbol-sheen { position: absolute; inset: 0; pointer-events: none;
+  -webkit-mask: url("../img/marca-radiant-masca.webp") center / contain no-repeat; mask: url("../img/marca-radiant-masca.webp") center / contain no-repeat; }
+/* Direcția aleasă: un evantai de lumină caldă peste razele din acel sfert (0deg = sus, în sensul acelor de ceasornic) */
+.symbol-glow { --a: 45deg; opacity: 0; mix-blend-mode: screen; transition: opacity 450ms var(--ease), --a 600ms var(--ease);
+  background: conic-gradient(from calc(var(--a) - 40deg), transparent 0deg, rgba(255,214,140,.25) 16deg, rgba(255,226,170,.95) 34deg, rgba(255,226,170,.95) 46deg, rgba(255,214,140,.25) 64deg, transparent 80deg); }
+.symbol[data-active="vanzari"] .symbol-glow, .symbol[data-preview="vanzari"] .symbol-glow { --a: 45deg; }
+.symbol[data-active="livrare"] .symbol-glow, .symbol[data-preview="livrare"] .symbol-glow { --a: 135deg; }
+.symbol[data-active="nimic"] .symbol-glow, .symbol[data-preview="nimic"] .symbol-glow { --a: 225deg; }
+.symbol[data-active="decizii"] .symbol-glow, .symbol[data-preview="decizii"] .symbol-glow { --a: 315deg; }
+.symbol[data-preview] .symbol-glow { opacity: .55; }
+.symbol[data-active] .symbol-glow { opacity: 1; }
+.symbol[data-active] .symbol-img { filter: saturate(.75) brightness(.8); transition: filter 450ms var(--ease); }
+/* O lumină care parcurge încet razele, ca o scanare */
+.symbol-sheen { mix-blend-mode: screen; opacity: .5;
+  background: conic-gradient(from var(--sweep, 0deg), transparent 0deg, rgba(190,225,255,.75) 10deg, transparent 32deg, transparent 360deg); }
+@property --sweep { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@property --a { syntax: "<angle>"; inherits: true; initial-value: 45deg; }
+.symbol--anim .symbol-sheen { animation: markSweep 9s linear infinite; }
+@keyframes markSweep { to { --sweep: 360deg; } }
+/* Intrarea: razele apar circular, ca un cadran care se umple */
+@property --rev { syntax: "<angle>"; inherits: false; initial-value: 360deg; }
+.js .symbol--anim .symbol-img { -webkit-mask: conic-gradient(#000 var(--rev), transparent 0); mask: conic-gradient(#000 var(--rev), transparent 0); animation: markReveal 1400ms var(--ease) both; }
+@keyframes markReveal { from { --rev: 0deg; opacity: .2; } to { --rev: 360deg; opacity: 1; } }
 
 /* Primul ecran */
 .hero { position: relative; padding: clamp(2.2rem, 6vw, 5rem) 0 clamp(3rem, 7vw, 6rem); overflow: hidden; }
@@ -534,16 +536,13 @@ fieldset.plain > legend { font-weight: 600; padding: 0; margin-bottom: .4rem; fo
 /* Apariții la derulare — conținutul rămâne vizibil fără JavaScript */
 .js [data-reveal] { opacity: 0; transform: translateY(18px); transition: opacity 700ms var(--ease), transform 700ms var(--ease); }
 .js [data-reveal].is-in { opacity: 1; transform: none; }
-.js .symbol--anim .ray { stroke-dasharray: 40; stroke-dashoffset: 40; animation: rayDraw 900ms var(--ease) forwards; }
-@keyframes rayDraw { to { stroke-dashoffset: 0; } }
-.js .symbol--anim .symbol-r { stroke-dasharray: 260; stroke-dashoffset: 260; animation: rayDraw 1100ms var(--ease) 120ms forwards; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
   .js [data-reveal] { opacity: 1; transform: none; }
-  .js .symbol--anim .ray, .js .symbol--anim .symbol-r { stroke-dasharray: none; stroke-dashoffset: 0; animation: none; }
+  .js .symbol--anim .symbol-img { -webkit-mask: none; mask: none; animation: none; }
+  .symbol-sheen { display: none; }
   .diagram[data-state="hub"] .pulse { animation: none; }
-  .brand .symbol .symbol-rays { animation: none !important; }
   .nav-mobile[open] .nav-mobile-panel { animation: none; }
 }
 
@@ -582,18 +581,6 @@ html, body { overflow-x: clip; }
 @keyframes ruleDraw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .js .choices > li { animation: choiceIn 620ms var(--ease) both; animation-delay: calc(260ms + var(--d, 0) * 80ms); }
 @keyframes choiceIn { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
-
-/* Survolarea unei opțiuni previzualizează raza corespunzătoare din simbol */
-.symbol[data-preview]:not([data-active]) .ray-key { opacity: .35; }
-.symbol[data-preview="vanzari"] .ray-key[data-ray="vanzari"],
-.symbol[data-preview="decizii"] .ray-key[data-ray="decizii"],
-.symbol[data-preview="livrare"] .ray-key[data-ray="livrare"],
-.symbol[data-preview="nimic"] .ray-key[data-ray="nimic"] { opacity: 1; stroke: var(--gold-2); stroke-width: 2.4; }
-
-/* Simbolul mare se rotește ușor odată cu derularea (doar unde browserul știe nativ) */
-@supports (animation-timeline: scroll()) {
-  .symbol--hero .symbol-rays { transform-box: view-box; transform-origin: 100px 100px; animation: raysTurn linear both; animation-timeline: scroll(root); animation-range: 0 120vh; }
-}
 
 /* Titlurile secțiunilor: rândurile intră decalat, linia de deasupra se trasează */
 @media (min-width: 760px) {
@@ -672,7 +659,7 @@ html, body { overflow-x: clip; }
   .diagram[data-state="hub"] .link--hub { animation: none; stroke-dasharray: none; }
   .radar-chart .sweep { display: none; }
   .js .radar-chart.is-in .blip { animation: none; opacity: .8; }
-  .symbol--hero .symbol-rays, .section-final::before { animation: none !important; }
+  .section-final::before { animation: none !important; }
   .js .svc-list > li[data-reveal] .go { opacity: 1; transform: none; }
   .js .situation::before { color: var(--gold-ink); }
   @view-transition { navigation: none; }

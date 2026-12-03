@@ -11,7 +11,7 @@ $scripts = $scripts ?? [];
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title><?= e($title) ?> · Administrare <?= e(Site::brand()) ?></title>
-<link rel="icon" href="<?= e(url('/assets/img/favicon.svg')) ?>" type="image/svg+xml">
+<link rel="icon" href="<?= e(url('/assets/img/favicon-48.png')) ?>" sizes="48x48" type="image/png">
 <link rel="preload" href="<?= e(url('/assets/fonts/instrument-sans-var.woff2')) ?>" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="<?= e(asset('css/admin.css')) ?>">
 <?php foreach ($scripts as $s): ?><script src="<?= e(asset('js/' . $s)) ?>" defer></script>
@@ -23,8 +23,8 @@ $scripts = $scripts ?? [];
 <?php if ($user): ?>
 <header class="adm-top">
   <a class="adm-brand" href="<?= e(url('/admin')) ?>">
-    <?= \Radiant\View::partial('partials/symbol', ['variant' => 'dark', 'class' => 'adm-symbol']) ?>
-    <span><b>Radiant</b> <small>administrare</small></span>
+    <?= \Radiant\View::partial('partials/logo', ['class' => 'adm-logo']) ?>
+    <small>administrare</small>
   </a>
   <div class="adm-user">
     <a class="adm-site" href="<?= e(url('/')) ?>" target="_blank" rel="noopener">Vezi site-ul</a>
@@ -54,8 +54,8 @@ $scripts = $scripts ?? [];
 <main class="adm-guest" id="adm-main" tabindex="-1">
   <div class="adm-guest-card">
     <a class="adm-brand adm-brand--guest" href="<?= e(url('/')) ?>">
-      <?= \Radiant\View::partial('partials/symbol', ['variant' => 'dark', 'class' => 'adm-symbol symbol--anim']) ?>
-      <span><b>Radiant</b> <small>administrare</small></span>
+      <?= \Radiant\View::partial('partials/logo', ['class' => 'adm-logo adm-logo--guest', 'tone' => 'original']) ?>
+      <small>administrare</small>
     </a>
     <?php foreach ($flash as $f): ?>
       <div class="adm-flash adm-flash--<?= e($f['type']) ?>" role="<?= $f['type'] === 'err' ? 'alert' : 'status' ?>"><?= e($f['message']) ?></div>

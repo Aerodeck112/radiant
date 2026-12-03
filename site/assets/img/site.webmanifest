@@ -1,10 +1,10 @@
 {
-  "name": "Radiant Advanced Consulting",
+  "name": "Radiant Consulting",
   "short_name": "Radiant",
   "lang": "ro",
   "start_url": "/",
   "display": "browser",
-  "background_color": "#0d0e10",
+  "background_color": "#f6f2e9",
   "theme_color": "#0d0e10",
   "icons": [
     {

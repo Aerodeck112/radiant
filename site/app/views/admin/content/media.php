@@ -36,8 +36,8 @@ $kb = static fn(int $b): string => $b >= 1048576 ? fmt_num($b / 1048576, 1) . ' 
     <h2>Logo și imagine de distribuire</h2>
     <form method="post" action="<?= e(url('/admin/media')) ?>">
       <?= csrf_field() ?><input type="hidden" name="do" value="brand">
-      <?= $sel('logo_dark', 'Logo pentru fundal închis (antet)', $all, (int) ($site['logo_dark'] ?? 0), true, 'Dacă nu alegi un logo, antetul folosește simbolul vectorial Radiant.') ?>
-      <?= $sel('logo_light', 'Logo pentru fundal deschis', $all, (int) ($site['logo_light'] ?? 0), true, 'Folosit pe fundaluri deschise și în e-mailuri.') ?>
+      <?= $sel('logo_dark', 'Logo pentru fundal închis (antet)', $all, (int) ($site['logo_dark'] ?? 0), true, 'Înlocuiește logoul oficial Radiant Consulting (inclus în site) în antetul și subsolul site-ului. Lasă necompletat ca să rămână logoul inclus.') ?>
+      <?= $sel('logo_light', 'Logo pentru fundal deschis', $all, (int) ($site['logo_light'] ?? 0), true, 'Momentan nu este afișat pe site: e-mailurile și pagina de autentificare folosesc logoul oficial inclus.') ?>
       <?= $sel('og_image', 'Imagine implicită la distribuirea pe rețele', $all, (int) ($site['og_image'] ?? 0), false, 'Recomandat 1200 × 630 px. Se folosește când o pagină nu are imagine proprie.') ?>
       <button class="adm-btn" type="submit">Salvează</button>
     </form>
@@ -48,7 +48,7 @@ $kb = static fn(int $b): string => $b >= 1048576 ? fmt_num($b / 1048576, 1) . ' 
 <section class="adm-card adm-card--flush">
   <div class="adm-card-head"><h2>Biblioteca de imagini</h2><span class="muted small"><?= (int) $pg['total'] ?> fișiere</span></div>
   <?php if (!$rows): ?>
-    <div class="empty"><strong>Nicio imagine încărcată încă.</strong>Folosește formularul de mai sus. Site-ul funcționează și fără imagini: folosește simbolul vectorial și ilustrațiile proprii.</div>
+    <div class="empty"><strong>Nicio imagine încărcată încă.</strong>Folosește formularul de mai sus. Site-ul funcționează și fără imagini: folosește logoul oficial inclus și ilustrațiile proprii.</div>
   <?php else: ?>
   <ul class="cnt-media">
     <?php foreach ($rows as $m): $isSvg = $m['mime'] === 'image/svg+xml'; ?>

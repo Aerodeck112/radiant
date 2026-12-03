@@ -88,9 +88,6 @@
   /* Bare de grafic decalate */
   $$('.bars').forEach(function (b) { $$('span', b).forEach(function (s, i) { s.style.animationDelay = (i * 18) + 'ms'; }); });
 
-  /* Simbol: raze desenate decalat */
-  $$('.symbol--anim .ray').forEach(function (r, i) { r.style.animationDelay = (i % 12) * 35 + 'ms'; });
-
   /* Avertizare la părăsirea unui formular modificat: <form data-dirty> */
   $$('form[data-dirty]').forEach(function (f) {
     var dirty = false;

@@ -1,6 +1,7 @@
 <?php
 defined('RADIANT') || exit;
-// Layout e-mail: o coloană, stiluri inline, lizibil pe telefon, fără imagini externe.
+// Layout e-mail: o coloană, stiluri inline, lizibil pe telefon. Singura imagine este logoul, de pe site-ul propriu
+// (aceeași adresă pentru toți destinatarii, deci nu poate urmări deschiderile); dacă imaginile sunt blocate, apare textul alternativ.
 $unsubscribe = $unsubscribe ?? null;
 ?><!DOCTYPE html>
 <html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="x-apple-disable-message-reformatting">
@@ -10,9 +11,8 @@ $unsubscribe = $unsubscribe ?? null;
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f2e9;">
 <tr><td align="center" style="padding:24px 12px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border:1px solid #ddd5c2;">
-<tr><td style="background:#0d0e10;padding:20px 24px;color:#f6f2e9;">
-  <span style="font-family:Georgia,'Times New Roman',serif;font-size:22px;letter-spacing:.5px;">Radiant</span>
-  <span style="display:block;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#c9a45c;margin-top:4px;">Advanced Consulting</span>
+<tr><td style="background:#ffffff;padding:22px 24px 18px;border-bottom:3px solid #c9a45c;">
+  <img src="<?= e(url('/assets/img/logo-radiant-email.png', true)) ?>" width="200" height="66" alt="Radiant Consulting" style="display:block;border:0;width:200px;height:auto;font-family:Georgia,'Times New Roman',serif;font-size:22px;color:#14487a;">
 </td></tr>
 <tr><td style="padding:28px 24px 8px;">
   <h1 style="font-family:Georgia,'Times New Roman',serif;font-weight:normal;font-size:26px;line-height:1.25;margin:0 0 16px;color:#17181b;"><?= e($title) ?></h1>

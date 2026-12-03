@@ -12,8 +12,8 @@ Rezultatele detaliate sunt în [docs/TEST-REPORT.md](docs/TEST-REPORT.md).
 - [x] Instalator `/install/` cu dovada accesului la hosting (traseul E2E 7)
 
 ## Site public
-- [x] Layout, identitate vizuală, simbolul R vectorial, CSS, JS, animații cu „reducerea mișcării”
-- [x] Primul ecran conversațional: 4 alegeri, raze, funcționează fără JS (traseul 1)
+- [x] Layout, identitate vizuală, logoul oficial (antet, subsol, admin, e-mailuri, iconițe), CSS, JS, animații cu „reducerea mișcării”
+- [x] Primul ecran conversațional: 4 alegeri, lumina pe razele mărcii, funcționează fără JS (traseul 1)
 - [x] Radarul Radiant: diagnostic, motor determinist, rezultat fără e-mail, acțiuni (traseele 1–3)
 - [x] Pagini: servicii (5), cum lucrăm, programe, despre, resurse, contact, ofertă, pagini legale
 - [x] Fișa de urmărire a ofertelor (exemplu demonstrativ)
