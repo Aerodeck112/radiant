@@ -58,7 +58,7 @@ Clientul poate avea instalată oricare dintre versiunile 1.0.0 livrate: cea dina
 php tools/build-update.php --from=03a503c --version=1.1.0 --min-version=1.0.0 --changelog=tools/changelogs/1.1.0.txt
 ```
 
-Rezultatul este `releases/radiant-consulting-update-v1.1.0.zip`: 108 fișiere, 2 ștergeri (`favicon.svg` și `og-default.png` din prima versiune; ștergerea unui fișier care lipsește este ignorată), migrația `0003_bilingv`.
+Rezultatul este `releases/radiant-consulting-update-v1.1.0.zip`: 109 fișiere, 2 ștergeri (`favicon.svg` și `og-default.png` din prima versiune; ștergerea unui fișier care lipsește este ignorată), migrația `0003_bilingv`.
 
 Migrația `0003_bilingv` este idempotentă. Ea:
 - adaugă `pages.slug_en` și `contacts.lang`;
