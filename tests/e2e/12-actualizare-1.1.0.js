@@ -137,7 +137,9 @@ async function applyUpdate(p, zip) {
 
   // 5. Administrarea după actualizare: fila English și modul de mentenanță
   await p.goto(L.BASE + '/admin/contacte/' + cid);
-  L.check((await p.textContent('main')).includes('Firma Păstrată SRL'), 'administrarea funcționează după actualizare (sesiunea a rămas activă)');
+  const fisa = await p.textContent('main');
+  L.check(fisa.includes('Firma Păstrată SRL'), 'administrarea funcționează după actualizare (sesiunea a rămas activă)');
+  L.check(/Limbă\s*română/.test(fisa), 'fișa contactului arată limba în care i se scrie');
   L.check((await p.goto(L.BASE + '/admin/acasa?limba=en')).status() === 200 && (await p.locator('.lang-tabs').count()) === 1, 'editorul primei pagini are fila English');
   await p.goto(L.BASE + '/admin/mentenanta');
   await p.click('button[value=on]');
