@@ -24,7 +24,7 @@ $id = $id ?? 'filosofie';
     </div>
     <figure class="rings" data-reveal>
       <svg viewBox="0 0 480 480" role="img" aria-labelledby="<?= e($id) ?>-rings">
-        <title id="<?= e($id) ?>-rings">Oamenii și principiile, în centru, radiază spre <?= e(implode(', ', $rings)) ?>.</title>
+        <title id="<?= e($id) ?>-rings"><?= e(t('Oamenii și principiile, în centru, radiază spre {lista}.', ['{lista}' => implode(', ', $rings)])) ?></title>
         <g class="rings-rays">
           <?php for ($a = 0; $a < 360; $a += 15): ?><line x1="240" y1="176" x2="240" y2="<?= $a % 45 === 0 ? 18 : 40 ?>" transform="rotate(<?= $a ?> 240 240)"/><?php endfor; ?>
         </g>
@@ -38,9 +38,9 @@ $id = $id ?? 'filosofie';
         </g>
         <?php endforeach; ?>
         <circle class="rings-core" cx="240" cy="240" r="64"/>
-        <text class="rings-core-t" x="240" y="230" lang="en">People</text>
+        <text class="rings-core-t" x="240" y="230" lang="en"><?= e(t('People')) ?></text>
         <text class="rings-core-amp" x="240" y="247">&amp;</text>
-        <text class="rings-core-t" x="240" y="266" lang="en">Principles</text>
+        <text class="rings-core-t" x="240" y="266" lang="en"><?= e(t('Principles')) ?></text>
       </svg>
     </figure>
   </div>

@@ -179,4 +179,43 @@ final class Versions
         }
         return $out;
     }
+
+    /**
+     * Adaugă textele în engleză ale Radarului (seed/diagnostic_en.php) la definiția publicată (folosită la actualizarea 1.1.0).
+     * Dacă versiunea publicată este cea din conținutul inițial, traducerea se adaugă direct (textele românești nu se schimbă);
+     * dacă a fost modificată în administrare, se creează o ciornă nouă cu traducerea, de verificat și publicat.
+     * @return string[] note pentru jurnalul actualizării
+     */
+    public static function addEnglish(\Radiant\Db $db): array
+    {
+        $file = RADIANT_APP . '/seed/diagnostic_en.php';
+        if (!is_file($file)) {
+            return [];
+        }
+        $en = require $file;
+        $pub = $db->one("SELECT * FROM {p}diagnostic_versions WHERE status = 'published' ORDER BY version DESC LIMIT 1");
+        if (!$pub) {
+            return [];
+        }
+        $def = json_dec($pub['definition'], []);
+        if (!is_array($def) || isset($def['en'])) {
+            return [];
+        }
+        $seed = require RADIANT_APP . '/seed/diagnostic.php';
+        unset($seed['en']);
+        $def['en'] = $en;
+        if (json_enc($seed) === json_enc(array_diff_key($def, ['en' => 1]))) {
+            $db->update('diagnostic_versions', ['definition' => json_enc($def)], 'id = :id', ['id' => $pub['id']]);
+            return ['Radarul: textele în engleză au fost adăugate versiunii publicate (întrebările în română sunt neschimbate).'];
+        }
+        if ($db->value("SELECT id FROM {p}diagnostic_versions WHERE status = 'draft'")) {
+            return ['Radarul: versiunea publicată a fost modificată și există deja o ciornă; traducerea în engleză se adaugă din administrare.'];
+        }
+        $db->insert('diagnostic_versions', [
+            'version' => (int) $db->value('SELECT MAX(version) FROM {p}diagnostic_versions') + 1, 'status' => 'draft',
+            'definition' => json_enc($def), 'notes' => 'Traducerea în engleză (actualizarea 1.1.0), de verificat înainte de publicare',
+            'created_at' => now_utc(), 'published_at' => null,
+        ]);
+        return ['Radarul: versiunea publicată a fost modificată în administrare, așa că traducerea în engleză a fost pusă într-o ciornă nouă, de verificat și publicat.'];
+    }
 }

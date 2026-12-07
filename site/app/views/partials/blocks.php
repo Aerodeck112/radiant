@@ -34,9 +34,9 @@ foreach ($blocks as $b):
 <?php break;
         case 'radar_cta': ?>
 <section class="block-section aside-cta" data-reveal>
-  <div><h2><?= e($b['heading'] ?: 'Radarul Radiant') ?></h2></div>
-  <div><p class="lead">Opt întrebări despre ce se întâmplă concret în firmă. Rezultatul apare pe ecran, fără să lași adresa de e-mail.</p>
-  <a class="btn btn--gold" href="<?= e(url('/radar')) ?>">Pornește diagnosticul <span class="arr" aria-hidden="true"></span></a></div>
+  <div><h2><?= e($b['heading'] ?: t('Radarul Radiant')) ?></h2></div>
+  <div><p class="lead"><?= e(t('Opt întrebări despre ce se întâmplă concret în firmă. Rezultatul apare pe ecran, fără să lași adresa de e-mail.')) ?></p>
+  <a class="btn btn--gold" href="<?= e(url('/radar')) ?>"><?= e(t('Pornește diagnosticul')) ?> <span class="arr" aria-hidden="true"></span></a></div>
 </section>
 <?php break;
     endswitch;

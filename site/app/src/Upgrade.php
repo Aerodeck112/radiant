@@ -1,0 +1,174 @@
+<?php
+declare(strict_types=1);
+
+namespace Radiant;
+
+use Radiant\Content\Pages;
+
+/**
+ * Aducerea conținutului unui site deja instalat la versiunea 1.1.0 (apelată din migrația 0003).
+ *
+ * Reguli:
+ *  - nimic din ce a fost editat în administrare nu se suprascrie: o pagină editată (updated_by completat)
+ *    primește doar versiunea în engleză, dacă nu o are deja;
+ *  - paginile neatinse din conținutul inițial (updated_by gol) sunt aduse la textele noi, în română și engleză;
+ *  - site-urile instalate înainte de structura Filosofie / Consultanță / Metodologie / Perspective primesc
+ *    paginile noi, prima pagină nouă (cea veche rămâne în istoricul primei pagini) și meniurile noi
+ *    (cele vechi rămân în setările menu_main_v1 / menu_footer_v1); vechile pagini de servicii trec în ciornă,
+ *    iar adresele lor trimit (301) spre domeniile noi.
+ *  - poate rula de mai multe ori fără efect secundar.
+ */
+final class Upgrade
+{
+    /** @var string[] */
+    public array $notes = [];
+
+    public function __construct(private readonly Db $db)
+    {
+    }
+
+    public function toV110(): array
+    {
+        if (!(int) $this->db->value('SELECT COUNT(*) FROM {p}pages')) {
+            return $this->notes; // instalare nouă: conținutul se încarcă imediat după, de Seeder
+        }
+        $seed = require RADIANT_APP . '/seed/content.php';
+        $preV2 = !$this->db->value("SELECT id FROM {p}pages WHERE system_key = 'philosophy'");
+
+        // 1. Ce lipsește din conținutul inițial (pagini noi, setări noi precum home_en).
+        (new Seeder($this->db))->run();
+
+        // 2. Paginile din conținutul inițial: texte noi pentru cele neatinse, engleza pentru toate.
+        $items = [];
+        foreach ($seed['system_pages'] as $key => $p) {
+            $items[] = [$p['type'], $p['slug'], $p['c'], $key];
+        }
+        foreach (['services' => 'service', 'courses' => 'course', 'articles' => 'article', 'article_drafts' => 'article'] as $list => $type) {
+            foreach ($seed[$list] as $c) {
+                $items[] = [$type, $c['slug'], $c, null];
+            }
+        }
+        foreach ($seed['legal'] as $l) {
+            $items[] = ['legal', $l['slug'], $l['c'], null];
+        }
+        $refreshed = $translated = 0;
+        foreach ($items as [$type, $slug, $c, $key]) {
+            $row = $key !== null
+                ? $this->db->one('SELECT * FROM {p}pages WHERE system_key = :k', ['k' => $key])
+                : $this->db->one('SELECT * FROM {p}pages WHERE type = :t AND slug = :s', ['t' => $type, 's' => $slug]);
+            if (!$row) {
+                continue;
+            }
+            unset($c['slug']);
+            $clean = Pages::sanitizeContent($c);
+            $set = [];
+            if ($row['updated_by'] === null) {
+                $json = json_enc($clean);
+                if ($row['draft_json'] !== $json) {
+                    $set['draft_json'] = $json;
+                    if ($row['published_json'] !== null) {
+                        $set['published_json'] = $json;
+                    }
+                    $refreshed++;
+                }
+                if ($key !== null && $row['slug'] !== $slug && !$this->db->value('SELECT id FROM {p}pages WHERE type = :t AND slug = :s', ['t' => $type, 's' => $slug])) {
+                    $set['slug'] = $slug;
+                }
+            } elseif (isset($clean['en'])) {
+                foreach (['draft_json', 'published_json'] as $col) {
+                    if ($row[$col] === null) {
+                        continue;
+                    }
+                    $cur = json_dec($row[$col], []);
+                    if (is_array($cur) && !Pages::hasEn($cur)) {
+                        $cur['en'] = $clean['en'];
+                        $set[$col] = json_enc($cur);
+                    }
+                }
+                if ($set) {
+                    $translated++;
+                }
+            }
+            $slugEn = $key === null ? ($clean['en']['slug'] ?? '') : '';
+            if ($slugEn !== '' && empty($row['slug_en'])
+                && !$this->db->value('SELECT id FROM {p}pages WHERE type = :t AND slug_en = :s', ['t' => $type, 's' => $slugEn])) {
+                $set['slug_en'] = $slugEn;
+            }
+            if ($set) {
+                $this->db->update('pages', $set, 'id = :id', ['id' => $row['id']]);
+            }
+        }
+        $this->notes[] = "Pagini aduse la textele noi: $refreshed; pagini editate care au primit traducerea în engleză: $translated.";
+
+        // 3. Serviciile din prima versiune: în ciornă (conținutul rămâne în administrare).
+        $legacy = array_keys(Pages::LEGACY_SERVICES);
+        $in = implode(',', array_map(fn($s) => $this->db->pdo->quote($s), $legacy));
+        $n = $this->db->run("UPDATE {p}pages SET status = 'draft' WHERE type = 'service' AND status = 'published' AND slug IN ($in)")->rowCount();
+        if ($n) {
+            $this->notes[] = "Servicii din prima versiune trecute în ciornă: $n (adresele lor trimit spre domeniile noi).";
+        }
+
+        // 4. Prima pagină din prima versiune → structura nouă (cea veche rămâne în istoric).
+        $st = new Settings($this->db);
+        $home = $st->get('home', []);
+        if (!is_array($home) || !isset($home['reflection'])) {
+            $hist = (array) $st->get('home_history', []);
+            array_unshift($hist, ['at' => now_utc(), 'by' => 'Actualizarea 1.1.0', 'data' => $home]);
+            $st->set('home_history', array_slice($hist, 0, 10));
+            $st->set('home', $seed['settings']['home']);
+            $st->set('home_draft', null);
+            $this->notes[] = 'Prima pagină a primit structura nouă; versiunea veche este în istoricul primei pagini.';
+        }
+        if (!$st->get('home_en')) {
+            $st->set('home_en', $seed['settings']['home_en']);
+        }
+
+        // 5. Meniurile: cele cu adrese din prima versiune sunt înlocuite (copie în menu_*_v1); celelalte primesc etichetele în engleză.
+        foreach (['menu_main', 'menu_footer'] as $m) {
+            $menu = $st->get($m, []);
+            $menu = is_array($menu) ? $menu : [];
+            $old = array_filter($menu, static fn($it) => Pages::legacyPath((string) ($it['url'] ?? '')) !== null);
+            if ($old) {
+                $st->set($m . '_v1', $menu);
+                $st->set($m, $seed['settings'][$m]);
+                $this->notes[] = "Meniul $m a fost înlocuit cu cel nou (copie: {$m}_v1).";
+                continue;
+            }
+            $changed = false;
+            foreach ($menu as &$it) {
+                $label = $seed['menu_labels_en'][(string) ($it['url'] ?? '')] ?? null;
+                if ($label !== null && trim((string) ($it['label_en'] ?? '')) === '') {
+                    $it['label_en'] = $label;
+                    $changed = true;
+                }
+            }
+            unset($it);
+            if ($changed) {
+                $st->set($m, $menu);
+            }
+        }
+
+        // 6. Grupurile de setări: cheile noi (ex. contact.linkedin, seo.home_title_en) se adaugă, valorile existente rămân.
+        foreach ($seed['settings'] as $name => $value) {
+            if (str_starts_with($name, 'home') || str_starts_with($name, 'menu_') || !is_array($value) || array_is_list($value)) {
+                continue;
+            }
+            $cur = $st->get($name);
+            if (is_array($cur) && !array_is_list($cur)) {
+                $merged = $cur + $value;
+                if ($merged !== $cur) {
+                    $st->set($name, $merged);
+                }
+            }
+        }
+
+        // 7. Radarul: textele în engleză.
+        $this->notes = array_merge($this->notes, \Radiant\Diagnostic\Versions::addEnglish($this->db));
+
+        if ($preV2) {
+            $this->notes[] = 'Site instalat înainte de structura nouă: au fost adăugate paginile Filosofie, Business Lab și cele 8 domenii de consultanță.';
+        }
+        Lang::flush();
+        return $this->notes;
+    }
+}

@@ -10,8 +10,8 @@ use Radiant\View;
       <p class="lead"><?= e($s['text'] ?? '') ?></p>
     </div>
     <div class="btn-row" data-reveal>
-      <a class="btn btn--gold" href="<?= e(url('/contact')) ?>"><?= e($s['primary_label'] ?? 'Programează o discuție strategică') ?> <span class="arr" aria-hidden="true"></span></a>
-      <a class="btn btn--ghost" href="<?= e(url('/radar')) ?>"><?= e($s['secondary_label'] ?? 'Începe diagnoza companiei tale') ?></a>
+      <a class="btn btn--gold" href="<?= e(url('/contact')) ?>"><?= e($s['primary_label'] ?? t('Programează o discuție strategică')) ?> <span class="arr" aria-hidden="true"></span></a>
+      <a class="btn btn--ghost" href="<?= e(url('/radar')) ?>"><?= e($s['secondary_label'] ?? t('Începe diagnoza companiei tale')) ?></a>
     </div>
   </div>
 </section>

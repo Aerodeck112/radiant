@@ -11,7 +11,7 @@ use Radiant\View;
       <?php if (!empty($s['motto'])): ?>
       <p class="motto"><span lang="en"><?= e($s['motto']) ?></span><?php if (!empty($s['motto_ro'])): ?><span class="motto-ro"><?= e($s['motto_ro']) ?></span><?php endif; ?></p>
       <?php endif; ?>
-      <a class="btn btn--ghost" href="<?= e(url('/metodologie')) ?>">Vezi metodologia <span class="arr" aria-hidden="true"></span></a>
+      <a class="btn btn--ghost" href="<?= e(url('/metodologie')) ?>"><?= e(t('Vezi metodologia')) ?> <span class="arr" aria-hidden="true"></span></a>
     </div>
     <?= View::partial('partials/steps', ['items' => $steps, 'light' => false, 'compact' => true]) ?>
   </div>

@@ -11,8 +11,8 @@ $nodes = [
 ];
 ?>
 <svg viewBox="0 0 800 420" role="img" aria-labelledby="dia-svg-t dia-svg-d">
-  <title id="dia-svg-t">Diagrama fluxului de lucru într-o firmă</title>
-  <desc id="dia-svg-d">În prima variantă, toate zonele firmei (clienți, vânzări, ofertare, livrare, încasări, echipă) sunt legate doar prin proprietar. În a doua variantă, zonele sunt legate direct între ele, fiecare cu un responsabil, iar proprietarul rămâne pe direcție și excepții.</desc>
+  <title id="dia-svg-t"><?= e(t('Diagrama fluxului de lucru într-o firmă')) ?></title>
+  <desc id="dia-svg-d"><?= e(t('În prima variantă, toate zonele firmei (clienți, vânzări, ofertare, livrare, încasări, echipă) sunt legate doar prin proprietar. În a doua variantă, zonele sunt legate direct între ele, fiecare cu un responsabil, iar proprietarul rămâne pe direcție și excepții.')) ?></desc>
   <g class="links">
     <?php foreach ($nodes as $n): ?>
       <line class="link link--hub" x1="400" y1="210" x2="<?= $n[1] ?>" y2="<?= $n[2] ?>"/>
@@ -36,15 +36,15 @@ $nodes = [
     <circle class="pulse" cx="400" cy="210" r="46"/>
     <g class="node node--you">
       <circle cx="400" cy="210" r="46" fill="#0d0e10" stroke="#c9a45c"/>
-      <text x="400" y="203">Tu</text>
-      <text x="400" y="223" class="you-sub" font-size="11">direcție</text>
+      <text x="400" y="203"><?= e(t('Tu')) ?></text>
+      <text x="400" y="223" class="you-sub" font-size="11"><?= e(t('direcție')) ?></text>
     </g>
   </g>
   <?php foreach ($nodes as $n): ?>
   <g class="node">
     <rect x="<?= $n[1] - 72 ?>" y="<?= $n[2] - 22 ?>" width="144" height="44" rx="3"/>
-    <text x="<?= $n[1] ?>" y="<?= $n[2] + 1 ?>"><?= e($n[0]) ?></text>
-    <text class="owner" x="<?= $n[1] ?>" y="<?= $n[2] + 38 ?>"><?= e(mb_strtoupper($n[3])) ?></text>
+    <text x="<?= $n[1] ?>" y="<?= $n[2] + 1 ?>"><?= e(t($n[0])) ?></text>
+    <text class="owner" x="<?= $n[1] ?>" y="<?= $n[2] + 38 ?>"><?= e(mb_strtoupper(t($n[3]))) ?></text>
   </g>
   <?php endforeach; ?>
 </svg>

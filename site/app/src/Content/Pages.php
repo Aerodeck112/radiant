@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Radiant\Content;
 
 use Radiant\App;
+use Radiant\Lang;
 use Radiant\Security\Sanitizer;
 
 /**
@@ -69,12 +70,37 @@ final class Pages
         return null;
     }
 
-    public static function decode(array $row, bool $draft = false): array
+    private const EMPTY = ['title' => '', 'lead' => '', 'blocks' => [], 'excerpt' => '', 'seo_title' => '', 'seo_description' => '', 'meta' => []];
+
+    /**
+     * Conținutul paginii în limba curentă ($row['c']). În engleză se folosește versiunea „en” din același JSON;
+     * dacă lipsește, $row['missing_lang'] = true (pagina nu se afișează sub /en/).
+     */
+    public static function decode(array $row, bool $draft = false, ?string $lang = null): array
     {
         $json = $draft || $row['published_json'] === null ? $row['draft_json'] : $row['published_json'];
         $c = json_dec($json, []);
-        $row['c'] = is_array($c) ? $c + ['title' => '', 'lead' => '', 'blocks' => [], 'excerpt' => '', 'seo_title' => '', 'seo_description' => ''] : [];
+        $c = is_array($c) ? $c : [];
+        $row['has_en'] = self::hasEn($c);
+        $row['missing_lang'] = false;
+        if (($lang ?? Lang::current()) === 'en') {
+            if ($row['has_en']) {
+                $en = (array) $c['en'];
+                $en['og_media_id'] = ($en['og_media_id'] ?? null) ?: ($c['og_media_id'] ?? null);
+                $c = $en;
+            } else {
+                $row['missing_lang'] = true;
+            }
+        }
+        unset($c['en']);
+        $row['c'] = $c + self::EMPTY;
         return $row;
+    }
+
+    /** Are conținutul o versiune în engleză (cel puțin titlul)? */
+    public static function hasEn(array $c): bool
+    {
+        return is_array($c['en'] ?? null) && trim((string) ($c['en']['title'] ?? '')) !== '';
     }
 
     /** Pagina publicată (sau ciorna, în modul previzualizare pentru utilizatori autorizați). */
@@ -96,24 +122,55 @@ final class Pages
             return null;
         }
         if ($preview) {
-            return self::decode($row, true);
-        }
-        if ($row['status'] !== 'published' || $row['published_json'] === null) {
+            $p = self::decode($row, true);
+        } elseif ($row['status'] !== 'published' || $row['published_json'] === null) {
             return null;
+        } else {
+            $p = self::decode($row);
         }
-        return self::decode($row);
+        return $p['missing_lang'] ? null : $p;
     }
 
+    /** Paginile publicate de un tip, în limba curentă (în engleză: doar cele traduse). */
     public static function listPublished(string $type, int $limit = 100): array
     {
         $order = $type === 'article' ? 'published_at DESC, id DESC' : 'sort ASC, id ASC';
-        $rows = App::instance()->db()->all("SELECT * FROM {p}pages WHERE type = :t AND status = 'published' AND published_json IS NOT NULL ORDER BY $order LIMIT " . (int) $limit,
+        $rows = App::instance()->db()->all("SELECT * FROM {p}pages WHERE type = :t AND status = 'published' AND published_json IS NOT NULL ORDER BY $order",
             ['t' => $type]);
-        return array_map(static fn($r) => self::decode($r), $rows);
+        $out = [];
+        foreach ($rows as $r) {
+            $p = self::decode($r);
+            if (!$p['missing_lang']) {
+                $out[] = $p;
+                if (count($out) >= $limit) {
+                    break;
+                }
+            }
+        }
+        return $out;
     }
 
-    /** Sanitizează conținutul unei pagini venit din editor. */
+    /**
+     * Sanitizează conținutul unei pagini venit din editor sau din conținutul inițial.
+     * Versiunea în engleză stă sub cheia „en”, cu aceeași structură, plus slug și marcajul „review”
+     * (traducere propusă, de verificat de client).
+     */
     public static function sanitizeContent(array $c): array
+    {
+        $out = self::sanitizeOne($c);
+        if (is_array($c['en'] ?? null)) {
+            $en = self::sanitizeOne($c['en']);
+            if ($en['title'] !== '') {
+                $slug = strtolower(trim((string) ($c['en']['slug'] ?? '')));
+                $en['slug'] = preg_match('~^[a-z0-9](?:[a-z0-9-]{0,158}[a-z0-9])?$~', $slug) ? $slug : '';
+                $en['review'] = !empty($c['en']['review']);
+                $out['en'] = $en;
+            }
+        }
+        return $out;
+    }
+
+    private static function sanitizeOne(array $c): array
     {
         $out = [
             'title' => mb_substr(ro_norm(trim((string) ($c['title'] ?? ''))), 0, 200),

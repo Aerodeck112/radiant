@@ -13,12 +13,12 @@ $cycle = array_values(array_filter(array_map('trim', explode('|', (string) ($s['
       <?php if (!empty($s['closing'])): ?><p class="closing"><?= e($s['closing']) ?></p><?php endif; ?>
     </div>
     <div class="cycle-wrap" data-reveal>
-      <ol class="cycle" aria-label="Ciclul transformării, care se reia de la capăt">
+      <ol class="cycle" aria-label="<?= e(t('Ciclul transformării, care se reia de la capăt')) ?>">
         <?php foreach ($cycle as $i => $step): ?><li><span class="cycle-n"><?= sprintf('%02d', $i + 1) ?></span><?= e($step) ?></li><?php endforeach; ?>
       </ol>
       <span class="cycle-orbit" aria-hidden="true"></span>
       <span class="cycle-dot" aria-hidden="true"></span>
-      <span class="cycle-center" aria-hidden="true" lang="en">The Radiant<br>Effect</span>
+      <span class="cycle-center" aria-hidden="true" lang="en"><?= e(t('The Radiant')) ?><br><?= e(t('Effect')) ?></span>
     </div>
   </div>
 </section>

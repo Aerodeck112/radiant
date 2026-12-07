@@ -80,6 +80,9 @@ final class Contacts
             if ($interests) {
                 $upd['interests'] = json_enc(array_values(array_unique(array_merge(json_dec($existing['interests'], []), $interests))));
             }
+            if (in_array($d['lang'] ?? null, ['ro', 'en'], true)) {
+                $upd['lang'] = $d['lang']; // limba ultimei interacțiuni de pe site
+            }
             $db->update('contacts', $upd, 'id = :id', ['id' => $existing['id']]);
             return $db->one('SELECT * FROM {p}contacts WHERE id = :id', ['id' => $existing['id']]);
         }
@@ -89,6 +92,9 @@ final class Contacts
             'created_at' => $now, 'updated_at' => $now, 'last_activity_at' => $now];
         foreach ($fields as $f => $max) {
             $row[$f] = mb_substr((string) ($d[$f] ?? ''), 0, $max);
+        }
+        if (in_array($d['lang'] ?? null, ['ro', 'en'], true)) {
+            $row['lang'] = $d['lang'];
         }
         $id = $db->insert('contacts', $row);
         return $db->one('SELECT * FROM {p}contacts WHERE id = :id', ['id' => $id]);

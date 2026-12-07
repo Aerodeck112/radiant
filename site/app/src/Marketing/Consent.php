@@ -5,6 +5,7 @@ namespace Radiant\Marketing;
 
 use Radiant\App;
 use Radiant\Audit;
+use Radiant\Lang;
 use Radiant\Mail\Mailer;
 use Radiant\Security\Crypto;
 use Radiant\View;
@@ -19,15 +20,29 @@ use Radiant\View;
 final class Consent
 {
     public const PURPOSE = 'marketing_email';
+    /** Textul în engleză are propriile versiuni (pagina /en/subscribe și formularele în engleză). */
+    public const PURPOSE_EN = 'marketing_email_en';
     public const TOKEN_DAYS = 7;
 
-    public static function currentText(): array
+    public const DEFAULT_TEXT = [
+        'ro' => 'Vreau să primesc prin e-mail materiale, invitații și oferte de la Radiant Advanced Consulting. Pot renunța oricând, din linkul aflat în fiecare mesaj.',
+        'en' => 'I want to receive materials, invitations and offers from Radiant Advanced Consulting by email. I can unsubscribe at any time using the link in every message.',
+    ];
+
+    public static function purpose(?string $lang = null): string
     {
+        return ($lang ?? Lang::current()) === 'en' ? self::PURPOSE_EN : self::PURPOSE;
+    }
+
+    /** Versiunea activă a textului de consimțământ, în limba dată (implicit limba paginii). */
+    public static function currentText(?string $lang = null): array
+    {
+        $lang = ($lang ?? Lang::current()) === 'en' ? 'en' : 'ro';
         $db = App::instance()->db();
-        $t = $db->one('SELECT * FROM {p}consent_texts WHERE purpose = :p ORDER BY version DESC LIMIT 1', ['p' => self::PURPOSE]);
+        $purpose = self::purpose($lang);
+        $t = $db->one('SELECT * FROM {p}consent_texts WHERE purpose = :p ORDER BY version DESC LIMIT 1', ['p' => $purpose]);
         if (!$t) {
-            $body = 'Vreau să primesc prin e-mail materiale, invitații și oferte de la Radiant Advanced Consulting. Pot renunța oricând, din linkul aflat în fiecare mesaj.';
-            $id = $db->insert('consent_texts', ['purpose' => self::PURPOSE, 'version' => 1, 'body' => $body, 'created_at' => now_utc()]);
+            $id = $db->insert('consent_texts', ['purpose' => $purpose, 'version' => 1, 'body' => self::DEFAULT_TEXT[$lang], 'created_at' => now_utc()]);
             $t = $db->one('SELECT * FROM {p}consent_texts WHERE id = :id', ['id' => $id]);
         }
         return $t;
@@ -81,8 +96,10 @@ final class Consent
         if (empty($contact['email']) || $contact['marketing_status'] === 'subscribed') {
             return;
         }
+        // Limba: a paginii pe care s-a cerut abonarea; la import, limba contactului.
+        $lang = $withClient ? Lang::current() : (($contact['lang'] ?? 'ro') === 'en' ? 'en' : 'ro');
         $db = App::instance()->db();
-        $text = self::currentText();
+        $text = self::currentText($lang);
         $token = Crypto::token(24);
         $db->insert('optin_tokens', [
             'contact_id' => $contact['id'], 'token_hash' => hash('sha256', $token), 'text_id' => $text['id'],
@@ -91,16 +108,18 @@ final class Consent
         $db->update('contacts', ['marketing_status' => 'pending', 'updated_at' => now_utc()], 'id = :id AND marketing_status <> :s',
             ['id' => $contact['id'], 's' => 'subscribed']);
         self::record((int) $contact['id'], 'requested', (int) $text['id'], $source, $withClient);
-        $link = url('/abonare/confirmare/' . $token, true);
-        $html = View::render('email/layout', [
-            'title' => 'Confirmă abonarea',
-            'preheader' => 'Un singur clic pentru a confirma că vrei să primești materialele noastre.',
-            'content' => View::partial('email/optin', ['link' => $link, 'text' => $text['body'], 'days' => self::TOKEN_DAYS]),
-            'footer' => Mailer::footerText(false),
-        ]);
-        $msg = ['kind' => 'transactional', 'category' => 'optin', 'contact_id' => $contact['id'],
-            'to_email' => $contact['email'], 'to_name' => $contact['name'], 'subject' => 'Confirmă abonarea la materialele Radiant',
-            'template' => 'raw', 'body_html' => $html];
+        $msg = Lang::with($lang, static function () use ($token, $text, $contact): array {
+            $link = url('/abonare/confirmare/' . $token, true);
+            $html = View::render('email/layout', [
+                'title' => t('Confirmă abonarea'),
+                'preheader' => t('Un singur clic pentru a confirma că vrei să primești materialele noastre.'),
+                'content' => View::partial('email/optin', ['link' => $link, 'text' => $text['body'], 'days' => self::TOKEN_DAYS]),
+                'footer' => Mailer::footerText(false),
+            ]);
+            return ['kind' => 'transactional', 'category' => 'optin', 'contact_id' => $contact['id'],
+                'to_email' => $contact['email'], 'to_name' => $contact['name'], 'subject' => t('Confirmă abonarea la materialele Radiant'),
+                'template' => 'raw', 'body_html' => $html];
+        });
         $tryNow ? Mailer::queueAndTry($msg) : Mailer::queue($msg);
     }
 

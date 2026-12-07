@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Radiant\Content;
 
 use Radiant\App;
+use Radiant\Lang;
 
 /**
  * Date de site folosite de șabloane: societate, contact, meniuri, logo, SEO implicit.
@@ -54,10 +55,48 @@ final class Site
         return preg_match('~^https://([a-z0-9-]+\.)*linkedin\.com/~i', $u) ? $u : '';
     }
 
+    /** Meniul, cu etichetele în limba paginii (label_en / note_en; fără traducere rămâne eticheta românească). */
     public static function menu(string $name): array
     {
         $m = App::instance()->settings()->get('menu_' . $name, []);
-        return is_array($m) ? $m : [];
+        $m = is_array($m) ? $m : [];
+        if (Lang::isEn()) {
+            foreach ($m as &$it) {
+                $it['label'] = trim((string) ($it['label_en'] ?? '')) ?: ($it['label'] ?? '');
+                $it['note'] = trim((string) ($it['note_en'] ?? '')) ?: ($it['note'] ?? '');
+            }
+            unset($it);
+        }
+        return $m;
+    }
+
+    /** Cheia setărilor primei pagini pentru limba dată (home / home_en). */
+    public static function homeKey(?string $lang = null): string
+    {
+        return ($lang ?? Lang::current()) === 'en' ? 'home_en' : 'home';
+    }
+
+    /** Conținutul publicat al primei pagini în limba paginii (fără varianta engleză: cea românească). */
+    public static function home(): array
+    {
+        $st = App::instance()->settings();
+        $h = $st->get(self::homeKey(), []);
+        if (Lang::isEn() && !$h) {
+            $h = $st->get('home', []);
+        }
+        return is_array($h) ? $h : [];
+    }
+
+    /** O setare text cu variantă englezească în aceeași grupă (cheie_en). */
+    public static function sl(string $group, string $key, string $default = ''): string
+    {
+        if (Lang::isEn()) {
+            $en = trim((string) self::s($group, $key . '_en', ''));
+            if ($en !== '') {
+                return $en;
+            }
+        }
+        return (string) self::s($group, $key, $default);
     }
 
     /** Logo personalizat încărcat din administrare (sau null → logoul oficial inclus în site). */
@@ -90,10 +129,10 @@ final class Site
         $lines = [];
         $lines[] = $c['name'] ?? 'Radiant Advanced Consulting SRL';
         if (!empty($c['cui'])) {
-            $lines[] = 'CUI ' . $c['cui'];
+            $lines[] = Lang::t('CUI') . ' ' . $c['cui'];
         }
         if (!empty($c['reg_com'])) {
-            $lines[] = 'Nr. Reg. Com. ' . $c['reg_com'];
+            $lines[] = Lang::t('Nr. Reg. Com.') . ' ' . $c['reg_com'];
         }
         if (!empty($c['address'])) {
             $lines[] = $c['address'];

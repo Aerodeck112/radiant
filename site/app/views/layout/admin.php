@@ -44,6 +44,9 @@ $scripts = $scripts ?? [];
     <?php endforeach; ?>
   </nav>
   <main class="adm-main<?= !empty($wide) ? ' adm-main--wide' : '' ?>" id="adm-main" tabindex="-1">
+    <?php if (!empty($maintenanceOn)): ?>
+      <div class="adm-flash adm-flash--warn adm-maint">Site-ul public este în <strong>modul de mentenanță</strong>: vizitatorii văd pagina „Lucrăm la site”, iar tu vezi site-ul normal cât timp ești autentificat. <a href="<?= e(url('/admin/mentenanta')) ?>">Oprește mentenanța</a></div>
+    <?php endif; ?>
     <?php foreach ($flash as $f): ?>
       <div class="adm-flash adm-flash--<?= e($f['type']) ?>" role="<?= $f['type'] === 'err' ? 'alert' : 'status' ?>"><?= e($f['message']) ?></div>
     <?php endforeach; ?>
@@ -57,6 +60,9 @@ $scripts = $scripts ?? [];
       <?= \Radiant\View::partial('partials/logo', ['class' => 'adm-logo adm-logo--guest', 'tone' => 'original']) ?>
       <small>administrare</small>
     </a>
+    <?php if (!empty($maintenanceOn)): ?>
+      <div class="adm-flash adm-flash--warn adm-maint">Site-ul public este în <strong>modul de mentenanță</strong>: vizitatorii văd pagina „Lucrăm la site”, iar tu vezi site-ul normal cât timp ești autentificat. <a href="<?= e(url('/admin/mentenanta')) ?>">Oprește mentenanța</a></div>
+    <?php endif; ?>
     <?php foreach ($flash as $f): ?>
       <div class="adm-flash adm-flash--<?= e($f['type']) ?>" role="<?= $f['type'] === 'err' ? 'alert' : 'status' ?>"><?= e($f['message']) ?></div>
     <?php endforeach; ?>

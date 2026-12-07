@@ -9,7 +9,7 @@ use Radiant\View;
       <?= View::partial('partials/eyebrow', ['n' => $n ?? '', 'text' => $s['eyebrow'] ?? 'Radiant Consulting']) ?>
       <h2 id="cons-title"><?= title_lines((string) ($s['title'] ?? '')) ?></h2>
       <p class="lead"><?= e($s['text'] ?? '') ?></p>
-      <a class="btn btn--ghost" href="<?= e(url('/consultanta')) ?>"><?= e($s['cta'] ?? 'Descoperă serviciile noastre') ?> <span class="arr" aria-hidden="true"></span></a>
+      <a class="btn btn--ghost" href="<?= e(url('/consultanta')) ?>"><?= e($s['cta'] ?? t('Descoperă serviciile noastre')) ?> <span class="arr" aria-hidden="true"></span></a>
     </div>
     <ul class="svc-list svc-list--domains">
       <?php foreach ($services as $i => $svc): ?>

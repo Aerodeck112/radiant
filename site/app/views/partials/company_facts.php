@@ -15,6 +15,6 @@ $facts = [
 ?>
 <div class="facts">
   <?php foreach ($facts as $k => $v): ?>
-    <div class="fact"><b><?= e($k) ?></b><?= $v !== '' ? e($v) : '<span class="muted">În curs de completare</span>' ?></div>
+    <div class="fact"><b><?= e(t($k)) ?></b><?= $v !== '' ? e($v) : '<span class="muted">' . e(t('În curs de completare')) . '</span>' ?></div>
   <?php endforeach; ?>
 </div>

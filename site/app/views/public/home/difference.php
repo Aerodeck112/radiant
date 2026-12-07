@@ -17,9 +17,9 @@ use Radiant\View;
       <div class="diagram" data-diagram data-state="hub">
         <?php if (!empty($s['diagram_title'])): ?><h3 class="diagram-title"><?= e($s['diagram_title']) ?></h3><?php endif; ?>
         <?php if (!empty($s['diagram_text'])): ?><p class="muted"><?= e($s['diagram_text']) ?></p><?php endif; ?>
-        <div class="diagram-toggle" role="group" aria-label="Alege situația afișată în diagramă">
+        <div class="diagram-toggle" role="group" aria-label="<?= e(t('Alege situația afișată în diagramă')) ?>">
           <button type="button" aria-pressed="true" data-set="hub"><?= e($s['hub_label'] ?? 'Acum') ?></button>
-          <button type="button" aria-pressed="false" data-set="flow"><?= e($s['flow_label'] ?? 'După') ?></button>
+          <button type="button" aria-pressed="false" data-set="flow"><?= e($s['flow_label'] ?? t('După')) ?></button>
         </div>
         <?= View::partial('partials/diagram', []) ?>
         <p class="diagram-caption" aria-live="polite" data-caption-hub="<?= e($s['hub_caption'] ?? '') ?>" data-caption-flow="<?= e($s['flow_caption'] ?? '') ?>"><?= e($s['hub_caption'] ?? '') ?></p>

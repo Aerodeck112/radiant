@@ -7,6 +7,9 @@
   var store = (function () { try { var s = window.sessionStorage; s.setItem('_t', '1'); s.removeItem('_t'); return s; } catch (e) { return null; } })();
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  /* Texte în limba paginii (atributul lang al documentului). */
+  var EN = (doc.getAttribute('lang') || '').indexOf('en') === 0;
+  function L(ro, en) { return EN ? en : ro; }
 
   /* ---------- Apariții la derulare: elementele deja vizibile nu sunt ascunse niciodată ---------- */
   var reveals = $$('[data-reveal]');
@@ -265,7 +268,7 @@
     $$('.q-block', st).forEach(function (q) {
       if (!$('input:checked', q)) {
         ok = false;
-        var p = document.createElement('p'); p.className = 'err'; p.setAttribute('data-js', '1'); p.textContent = 'Alege un răspuns sau „Nu știu”.';
+        var p = document.createElement('p'); p.className = 'err'; p.setAttribute('data-js', '1'); p.textContent = L('Alege un răspuns sau „Nu știu”.', 'Choose an answer or “I don’t know”.');
         q.appendChild(p);
       }
     });
@@ -273,11 +276,11 @@
       var key = fs.getAttribute('data-fin');
       var mode = ($('input[name="' + key + '_mode"]:checked', fs) || {}).value;
       var msg = '';
-      if (mode === 'range' && !$('[name="' + key + '_range"]', fs).value) { msg = 'Alege un interval sau „Prefer să omit”.'; }
+      if (mode === 'range' && !$('[name="' + key + '_range"]', fs).value) { msg = L('Alege un interval sau „Prefer să omit”.', 'Choose a range or “Prefer not to say”.'); }
       if (mode === 'exact') {
         var v = $('[name="' + key + '_exact"]', fs).value.trim();
-        if (!/^-?[\d\s.,]+$/.test(v)) { msg = 'Scrie doar cifre (poți folosi punct pentru mii).'; }
-        else if (key !== 'prof' && v.charAt(0) === '-') { msg = 'Valoarea nu poate fi negativă.'; }
+        if (!/^-?[\d\s.,]+$/.test(v)) { msg = L('Scrie doar cifre (poți folosi punct pentru mii).', 'Use digits only (you can use a comma or a dot for thousands).'); }
+        else if (key !== 'prof' && v.charAt(0) === '-') { msg = L('Valoarea nu poate fi negativă.', 'The value cannot be negative.'); }
       }
       if (msg) {
         ok = false;
@@ -294,7 +297,7 @@
     btnBack.hidden = i === 0;
     btnNext.hidden = i === steps.length - 1;
     btnSubmit.hidden = i !== steps.length - 1;
-    btnNext.firstChild.nodeValue = i === 0 ? 'Începe ' : 'Continuă ';
+    btnNext.firstChild.nodeValue = i === 0 ? L('Începe ', 'Start ') : L('Continuă ', 'Continue ');
     prog.hidden = i === 0;
     var total = steps.length - 1;
     bar.style.setProperty('--p', (i / total).toFixed(3));
@@ -349,7 +352,7 @@
   }
   function post(url, fd) {
     return fetch(url, { method: 'POST', body: fd, headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
-      .then(function (r) { return r.json().catch(function () { return { ok: false, message: 'Răspuns neașteptat de la server.' }; }); });
+      .then(function (r) { return r.json().catch(function () { return { ok: false, message: L('Răspuns neașteptat de la server.', 'Unexpected response from the server.') }; }); });
   }
   function bindAction(f) {
     f.addEventListener('submit', function (e) {
@@ -358,8 +361,8 @@
       post(f.action, new FormData(f)).then(function (d) {
         btn.disabled = false; btn.removeAttribute('aria-busy');
         if (d.html) { renderResult(d.html); }
-        else { alertMsg(f, d.message || 'Nu am putut trimite cererea. Încearcă din nou.'); }
-      }).catch(function () { btn.disabled = false; alertMsg(f, 'Conexiunea a eșuat. Verifică internetul și încearcă din nou.'); });
+        else { alertMsg(f, d.message || L('Nu am putut trimite cererea. Încearcă din nou.', 'We could not send the request. Please try again.')); }
+      }).catch(function () { btn.disabled = false; alertMsg(f, L('Conexiunea a eșuat. Verifică internetul și încearcă din nou.', 'The connection failed. Check your internet connection and try again.')); });
     });
   }
   function alertMsg(where, msg) {
@@ -381,8 +384,8 @@
         var keys = Object.keys(d.errors);
         var idx = steps.findIndex(function (s) { return keys.some(function (k) { return k.indexOf('q_') === 0 ? !!$('#f-' + k, s) : !!$('[data-fin="' + k + '"]', s); }); });
         show(idx < 0 ? cur : idx, true); stepValid(idx < 0 ? cur : idx);
-      } else { alertMsg(form, d.message || 'Nu am putut calcula rezultatul. Încearcă din nou.'); }
-    }).catch(function () { btnSubmit.disabled = false; alertMsg(form, 'Conexiunea a eșuat. Răspunsurile tale sunt păstrate; încearcă din nou.'); });
+      } else { alertMsg(form, d.message || L('Nu am putut calcula rezultatul. Încearcă din nou.', 'We could not calculate the result. Please try again.')); }
+    }).catch(function () { btnSubmit.disabled = false; alertMsg(form, L('Conexiunea a eșuat. Răspunsurile tale sunt păstrate; încearcă din nou.', 'The connection failed. Your answers are kept; please try again.')); });
   });
 
   // Rezultat randat de server (fără JS inițial sau după erori)

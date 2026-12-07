@@ -109,6 +109,7 @@ final class Kernel
         $r->any('/admin/setari', [Admin\SettingsController::class, 'index']);
         $r->any('/admin/setari/email', [Admin\SettingsController::class, 'email']);
         $r->any('/admin/setari/confidentialitate', [Admin\SettingsController::class, 'privacy']);
+        $r->any('/admin/mentenanta', [Admin\SettingsController::class, 'maintenance']);
         $r->get('/admin/stare-sistem', [Admin\SettingsController::class, 'status']);
         $r->post('/admin/stare-sistem', [Admin\SettingsController::class, 'status']);
         $r->get('/admin/audit', [Admin\SettingsController::class, 'auditLog']);
@@ -126,8 +127,27 @@ final class Kernel
     {
         try {
             $isAdmin = str_starts_with($req->path, '/admin');
+            // Limba: adresele /en/… sunt servite de aceleași rute, cu adresa internă românească.
+            Lang::set('ro');
+            if (Lang::isEnPath($req->path)) {
+                Lang::set('en');
+                $ro = Lang::fromEn($req->path);
+                // O singură adresă pentru fiecare pagină (ex. /en/consultanta → /en/consulting).
+                $canon = Lang::toEn($ro);
+                if ($req->method === 'GET' && $canon !== null && rtrim($canon, '/') !== rtrim($req->path, '/')) {
+                    $qs = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_QUERY);
+                    return $this->secure(Response::redirect($this->app->basePath() . $canon . ($qs !== '' ? '?' . $qs : ''), 301), false);
+                }
+                $req = new Request($req->method, $ro, $req->query, $req->post, $req->files, $req->server);
+                $this->app->request = $req;
+            }
             if ($this->app->isMaintenance() && !$isAdmin && !str_starts_with($req->path, '/__radiant')) {
                 return $this->secure(Response::html(View::render('public/maintenance', []), 503)->header('Retry-After', '600'), $isAdmin);
+            }
+            // Modul de mentenanță pornit din administrare: vizitatorii văd pagina de mentenanță,
+            // utilizatorii autentificați în administrare văd site-ul normal.
+            if (!$isAdmin && Maintenance::blocks($req)) {
+                return $this->secure(Maintenance::response(), false);
             }
             $match = $this->routes()->match($req->method, $req->path);
             if ($match === false) {

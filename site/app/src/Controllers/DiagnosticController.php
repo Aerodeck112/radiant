@@ -180,6 +180,7 @@ final class DiagnosticController extends Controller
             'email' => $email, 'phone' => $phone, 'name' => $name, 'source' => 'diagnostic',
             'industry' => $ctx['industry'], 'job_title' => Engine::ROLES[$ctx['role']] ?? '',
             'company_size' => Contacts::sizeFromEmployees($norm['answers']['finance']['employees']), 'interests' => ['diagnostic'],
+            'lang' => \Radiant\Lang::current(),
         ]);
         $resultId = $this->app->db()->insert('diagnostic_results', [
             'version_id' => $v['id'], 'contact_id' => $contact['id'],

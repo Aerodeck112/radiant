@@ -376,7 +376,7 @@ $company = [
     ],
 ];
 
-return [
+$seed = [
     'settings' => [
         'company' => ['name' => 'Radiant Advanced Consulting SRL', 'representative' => 'Angelo Daniel Mitache', 'cta_name' => 'Angelo',
             'cui' => '', 'reg_com' => '', 'address' => '', 'capital' => ''],
@@ -387,7 +387,7 @@ return [
             'home_title' => 'Consultanță strategică și transformare organizațională',
             'home_description' => 'Consultanță strategică, sistematizare și transformare organizațională pentru companiile care își propun să evolueze: strategie, organizare, procese, performanță, calitate, vânzări, digitalizare și resurse umane.',
         ],
-        'about' => ['bio_enabled' => false, 'bio_title' => 'Angelo Daniel Mitache', 'bio' => '', 'photo_enabled' => false, 'photo_media_id' => 0],
+        'about' => ['bio_enabled' => false, 'bio_title' => 'Angelo Daniel Mitache', 'bio' => '', 'bio_en' => '', 'photo_enabled' => false, 'photo_media_id' => 0],
         'notify' => ['emails' => []],
         'mail' => ['from_email' => '', 'from_name' => 'Radiant Advanced Consulting', 'reply_to' => '', 'batch_limit' => 40, 'webhook_token' => ''],
         'smtp' => ['transport' => 'smtp', 'host' => '', 'port' => 587, 'encryption' => 'tls', 'user' => '', 'pass_enc' => '', 'verify_peer' => true],
@@ -566,3 +566,39 @@ return [
         ['Nou', 'open'], ['Contactat', 'open'], ['Discuție programată', 'open'], ['Ofertă trimisă', 'open'], ['Câștigat', 'won'], ['Închis', 'closed'],
     ],
 ];
+
+// Versiunea în engleză (seed/content_en.php): se atașează fiecărei pagini sub cheia „en”, marcată „de verificat”.
+$en = require __DIR__ . '/content_en.php';
+$attach = static function (array $c, string $key) use ($en): array {
+    if (isset($en['pages'][$key])) {
+        $c['en'] = $en['pages'][$key] + ['review' => true];
+    }
+    return $c;
+};
+foreach ($seed['system_pages'] as $k => &$sp) {
+    $sp['c'] = $attach($sp['c'], 'system:' . $k);
+}
+unset($sp);
+foreach (['services' => 'service', 'courses' => 'course', 'articles' => 'article', 'article_drafts' => 'article'] as $list => $type) {
+    foreach ($seed[$list] as &$item) {
+        $item = $attach($item, $type . ':' . $item['slug']);
+    }
+    unset($item);
+}
+foreach ($seed['legal'] as &$l) {
+    $l['c'] = $attach($l['c'], 'legal:' . $l['slug']);
+}
+unset($l);
+$seed['settings']['seo'] += $en['settings']['seo'];
+foreach (['menu_main', 'menu_footer'] as $m) {
+    foreach ($seed['settings'][$m] as &$it) {
+        if (isset($en['settings']['menu_labels'][$it['url']])) {
+            $it['label_en'] = $en['settings']['menu_labels'][$it['url']];
+        }
+    }
+    unset($it);
+}
+$seed['settings']['home_en'] = $en['settings']['home_en'];
+$seed['menu_labels_en'] = $en['settings']['menu_labels'];
+
+return $seed;

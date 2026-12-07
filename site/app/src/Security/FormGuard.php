@@ -23,7 +23,7 @@ final class FormGuard
         $token = $ts . '.' . $nonce . '.' . $sig;
         // Câmpul „website” este ascuns vizual și pentru cititoarele de ecran; oamenii nu îl completează.
         return '<input type="hidden" name="_ft" value="' . e($token) . '">'
-            . '<div class="hp" aria-hidden="true"><label>Lasă acest câmp gol <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>';
+            . '<div class="hp" aria-hidden="true"><label>' . e(t('Lasă acest câmp gol')) . ' <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>';
     }
 
     /** @return string|null mesaj de eroare sau null dacă e valid */

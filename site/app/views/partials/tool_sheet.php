@@ -9,32 +9,42 @@ $demo = [
     ['Client demo 5 · rețea de magazine', 'Extindere în 4 locații', '140.000 RON', 'Director vânzări', 'Decizie: acceptăm 5% discount pentru plata în avans?', 'Vineri', 'ok', 'Decizie programată'],
 ];
 $cols = ['Client', 'Ofertă', 'Valoare', 'Responsabil', 'Următoarea acțiune', 'Termen', 'Stare'];
+if (\Radiant\Lang::isEn()) {
+    $demo = [
+        ['Demo client 1 · furniture manufacturer', 'Packaging line', 'RON 86,000', 'Salesperson A', 'Call: confirm the budget and the installation date', 'Tomorrow, 10:00', 'ok', 'Scheduled'],
+        ['Demo client 2 · distributor', 'Annual service contract', 'RON 24,500', 'Salesperson B', 'Send the option with payment in three instalments', 'Thursday', 'ok', 'On time'],
+        ['Demo client 3 · private clinic', 'Consumables package', 'RON 12,300', '—', '—', '—', 'warn', 'No owner'],
+        ['Demo client 4 · construction company', 'Equipment rental, Q3', 'RON 61,000', 'Salesperson A', 'Meeting with the technical director', 'Overdue by 3 days', 'warn', 'Late'],
+        ['Demo client 5 · retail chain', 'Expansion to 4 locations', 'RON 140,000', 'Sales director', 'Decision: do we accept a 5% discount for payment in advance?', 'Friday', 'ok', 'Decision scheduled'],
+    ];
+    $cols = ['Client', 'Proposal', 'Value', 'Owner', 'Next action', 'Deadline', 'Status'];
+}
 ?>
 <div class="sheet" data-reveal>
   <div class="sheet-head">
-    <p class="sheet-title">Fișa de urmărire a ofertelor</p>
-    <span class="muted small">O ofertă = un rând. Fără responsabil, acțiune și termen, rândul e incomplet.</span>
+    <p class="sheet-title"><?= e(t('Fișa de urmărire a ofertelor')) ?></p>
+    <span class="muted small"><?= e(t('O ofertă = un rând. Fără responsabil, acțiune și termen, rândul e incomplet.')) ?></span>
   </div>
-  <div class="sheet-scroll" tabindex="0" role="region" aria-label="Șablon gol al fișei de urmărire a ofertelor">
+  <div class="sheet-scroll" tabindex="0" role="region" aria-label="<?= e(t('Șablon gol al fișei de urmărire a ofertelor')) ?>">
     <table>
-      <caption class="sr-only">Șablonul fișei, necompletat</caption>
+      <caption class="sr-only"><?= e(t('Șablonul fișei, necompletat')) ?></caption>
       <thead><tr><?php foreach ($cols as $c): ?><th scope="col"><?= e($c) ?></th><?php endforeach; ?></tr></thead>
       <tbody>
-        <tr class="is-empty"><td>Numele clientului</td><td>Ce s-a ofertat</td><td>Valoarea fără TVA</td><td>O singură persoană</td><td>Verb + rezultat așteptat</td><td>Dată și oră</td><td>În termen / Întârziat</td></tr>
+        <tr class="is-empty"><td><?= e(t('Numele clientului')) ?></td><td><?= e(t('Ce s-a ofertat')) ?></td><td><?= e(t('Valoarea fără TVA')) ?></td><td><?= e(t('O singură persoană')) ?></td><td><?= e(t('Verb + rezultat așteptat')) ?></td><td><?= e(t('Dată și oră')) ?></td><td><?= e(t('În termen / Întârziat')) ?></td></tr>
       </tbody>
     </table>
   </div>
   <details class="sheet-demo" data-sheet-demo>
-    <summary class="sheet-foot"><span class="btn btn--small">Deschide exemplul completat</span><span class="demo-badge">Date demonstrative · firme fictive</span></summary>
-    <div class="sheet-scroll" tabindex="0" role="region" aria-label="Exemplu completat cu date demonstrative">
+    <summary class="sheet-foot"><span class="btn btn--small"><?= e(t('Deschide exemplul completat')) ?></span><span class="demo-badge"><?= e(t('Date demonstrative · firme fictive')) ?></span></summary>
+    <div class="sheet-scroll" tabindex="0" role="region" aria-label="<?= e(t('Exemplu completat cu date demonstrative')) ?>">
       <table>
-        <caption class="sr-only">Exemplu completat cu date demonstrative. Firmele și valorile sunt fictive.</caption>
+        <caption class="sr-only"><?= e(t('Exemplu completat cu date demonstrative. Firmele și valorile sunt fictive.')) ?></caption>
         <thead><tr><?php foreach ($cols as $c): ?><th scope="col"><?= e($c) ?></th><?php endforeach; ?></tr></thead>
         <tbody>
           <?php foreach ($demo as $r): ?>
           <tr>
             <td><?= e($r[0]) ?></td><td><?= e($r[1]) ?></td><td><?= e($r[2]) ?></td><td><?= e($r[3]) ?></td><td><?= e($r[4]) ?></td>
-            <td<?= str_starts_with($r[5], 'Depășit') ? ' class="due-late"' : '' ?>><?= e($r[5]) ?></td>
+            <td<?= (str_starts_with($r[5], 'Depășit') || str_starts_with($r[5], 'Overdue')) ? ' class="due-late"' : '' ?>><?= e($r[5]) ?></td>
             <td><span class="chip chip--<?= e($r[6]) ?>"><?= e($r[7]) ?></span></td>
           </tr>
           <?php endforeach; ?>
@@ -43,9 +53,9 @@ $cols = ['Client', 'Ofertă', 'Valoare', 'Responsabil', 'Următoarea acțiune', 
     </div>
     <div class="sheet-foot">
       <ul class="sheet-rules">
-        <li>Rândurile marcate cu roșu se discută primele în ședința de vineri.</li>
-        <li>O ofertă fără responsabil primește unul în aceeași zi.</li>
-        <li>Termenul depășit nu se mută fără un motiv notat.</li>
+        <li><?= e(t('Rândurile marcate cu roșu se discută primele în ședința de vineri.')) ?></li>
+        <li><?= e(t('O ofertă fără responsabil primește unul în aceeași zi.')) ?></li>
+        <li><?= e(t('Termenul depășit nu se mută fără un motiv notat.')) ?></li>
       </ul>
     </div>
   </details>

@@ -8,7 +8,7 @@ $lines = static fn(string $t, string $fallback): string => $t !== ''
 ?>
 <section class="page-hero theme-dark">
   <div class="wrap">
-    <nav class="breadcrumbs" aria-label="Fir de navigare"><ol><li><a href="<?= e(url('/')) ?>">Acasă</a></li><li aria-current="page"><?= e($c['title']) ?></li></ol></nav>
+    <nav class="breadcrumbs" aria-label="<?= e(t('Fir de navigare')) ?>"><ol><li><a href="<?= e(url('/')) ?>"><?= e(t('Acasă')) ?></a></li><li aria-current="page"><?= e($c['title']) ?></li></ol></nav>
     <h1><?= $lines((string) ($c['title_lines'] ?? ''), $c['title']) ?></h1>
     <?php if ($c['lead'] !== ''): ?><p class="lead"><?= e($c['lead']) ?></p><?php endif; ?>
   </div>
@@ -16,12 +16,12 @@ $lines = static fn(string $t, string $fallback): string => $t !== ''
 <section class="section theme-ivory">
   <div class="wrap">
     <?php if (!$items): ?>
-      <p class="lead">Conținutul acestei secțiuni este în pregătire.</p>
+      <p class="lead"><?= e(t('Conținutul acestei secțiuni este în pregătire.')) ?></p>
     <?php elseif ($kind === 'article'): ?>
       <ul class="articles">
         <?php foreach ($items as $a): ?>
         <li class="article-item" data-reveal>
-          <p class="meta"><?= e($a['c']['meta']['category'] ?? 'Perspectivă') ?> · <?= Pages::readingMinutes($a['c']) ?> min de citit</p>
+          <p class="meta"><?= e($a['c']['meta']['category'] ?? t('Perspectivă')) ?> · <?= Pages::readingMinutes($a['c']) ?> <?= e(t('min de citit')) ?></p>
           <a href="<?= e(url(Pages::path($a))) ?>"><h2 class="h3"><?= e($a['c']['title']) ?></h2></a>
           <p class="muted"><?= e($a['c']['excerpt'] ?: $a['c']['lead']) ?></p>
         </li>

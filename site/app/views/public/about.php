@@ -12,7 +12,7 @@ $lines = static fn(string $t, string $fallback): string => $t !== ''
 ?>
 <section class="page-hero theme-dark">
   <div class="wrap">
-    <nav class="breadcrumbs" aria-label="Fir de navigare"><ol><li><a href="<?= e(url('/')) ?>">Acasă</a></li><li aria-current="page"><?= e($c['title']) ?></li></ol></nav>
+    <nav class="breadcrumbs" aria-label="<?= e(t('Fir de navigare')) ?>"><ol><li><a href="<?= e(url('/')) ?>"><?= e(t('Acasă')) ?></a></li><li aria-current="page"><?= e($c['title']) ?></li></ol></nav>
     <h1><?= $lines((string) ($c['title_lines'] ?? ''), $c['title']) ?></h1>
     <?php if ($c['lead'] !== ''): ?><p class="lead"><?= e($c['lead']) ?></p><?php endif; ?>
   </div>
@@ -29,7 +29,7 @@ $lines = static fn(string $t, string $fallback): string => $t !== ''
     </div>
     <div>
       <p class="eyebrow"><?= e(Site::representative()) ?></p>
-      <h2 id="bio-title"><?= e($about['bio_title'] ?? 'Cine lucrează cu tine') ?></h2>
+      <h2 id="bio-title"><?= e(($about['bio_title'] ?? '') ?: t('Cine lucrează cu tine')) ?></h2>
       <?php if ($bioOn): ?><div class="prose"><?= \Radiant\Security\Sanitizer::html((string) $about['bio']) ?></div><?php endif; ?>
     </div>
   </div>

@@ -31,9 +31,9 @@ $zona = in_array($zona ?? '', array_column($choices, 'key'), true) ? $zona : '';
                 <span><?= e($c['label']) ?></span><span class="dot" aria-hidden="true"></span>
               </button>
               <div class="choice-answer" id="raspuns-<?= e($c['key']) ?>" <?= $open ? '' : 'hidden' ?> aria-live="polite">
-                <span class="label"><?= e($s['answer_label'] ?? 'Ce merită verificat prima dată') ?></span>
+                <span class="label"><?= e($s['answer_label'] ?? t('Ce merită verificat prima dată')) ?></span>
                 <p><?= e($c['answer']) ?></p>
-                <a class="btn btn--gold btn--small" href="<?= e(url('/radar?alegere=' . $c['key'])) ?>"><?= e($s['continue_label'] ?? 'Continuă diagnosticul') ?> <span class="arr" aria-hidden="true"></span></a>
+                <a class="btn btn--gold btn--small" href="<?= e(url('/radar?alegere=' . $c['key'])) ?>"><?= e($s['continue_label'] ?? t('Continuă diagnosticul')) ?> <span class="arr" aria-hidden="true"></span></a>
               </div>
             </li>
             <?php endforeach; ?>

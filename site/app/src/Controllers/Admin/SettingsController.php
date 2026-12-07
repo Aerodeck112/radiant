@@ -267,6 +267,58 @@ final class SettingsController extends AdminController
 
     // ---------------------------------------------------------------- Stare sistem
 
+    /** Mod de mentenanță pornit manual: vizitatorii văd o pagină „Lucrăm la site”, echipa autentificată vede site-ul. */
+    public function maintenance(): Response
+    {
+        $this->guard('settings');
+        $s = $this->settings();
+        $values = \Radiant\Maintenance::settings();
+        $errors = [];
+        if ($this->req->isPost()) {
+            $action = $this->in('action', 10);
+            $values['title'] = trim($this->in('title', 120));
+            $values['message'] = trim(preg_replace('~[ \t]+~u', ' ', $this->in('message', 600)) ?? '');
+            $values['title_en'] = trim($this->in('title_en', 120));
+            $values['message_en'] = trim(preg_replace('~[ \t]+~u', ' ', $this->in('message_en', 600)) ?? '');
+            $values['retry_minutes'] = $this->req->int('retry_minutes', 60);
+            $values['show_contact'] = $this->req->bool('show_contact');
+            if ($values['title'] === '') {
+                $errors['title'] = 'Scrie un titlu scurt pentru pagina de mentenanță.';
+            }
+            if ($values['message'] === '') {
+                $errors['message'] = 'Scrie mesajul pentru vizitatori.';
+            }
+            if ($values['retry_minutes'] < 5 || $values['retry_minutes'] > 1440) {
+                $errors['retry_minutes'] = 'Alege între 5 și 1440 de minute.';
+            }
+            if (!$errors) {
+                $was = (bool) $values['enabled'];
+                if ($action === 'on') {
+                    $values['enabled'] = true;
+                    $values['since'] = now_utc();
+                    $values['by'] = (int) $this->user['id'];
+                } elseif ($action === 'off') {
+                    $values['enabled'] = false;
+                }
+                $s->set('maintenance', $values);
+                if ($action === 'on' && !$was) {
+                    $this->audit('maintenance.on', 'settings', 'maintenance');
+                    return $this->back('/admin/mentenanta', 'Modul de mentenanță este pornit. Vizitatorii văd pagina de mentenanță; tu vezi site-ul normal cât timp ești autentificat.');
+                }
+                if ($action === 'off' && $was) {
+                    $this->audit('maintenance.off', 'settings', 'maintenance');
+                    return $this->back('/admin/mentenanta', 'Modul de mentenanță este oprit. Site-ul este din nou public.');
+                }
+                $this->audit('maintenance.updated', 'settings', 'maintenance');
+                return $this->back('/admin/mentenanta', 'Textele paginii de mentenanță au fost salvate.');
+            }
+        }
+        $by = $values['by'] ? $this->app->db()->value('SELECT name FROM {p}users WHERE id = :id', ['id' => (int) $values['by']]) : null;
+        return $this->view('admin/settings/maintenance', [
+            'values' => $values, 'errors' => $errors, 'by' => $by, 'updating' => $this->app->isMaintenance(),
+        ], 'Mod de mentenanță', 'maintenance');
+    }
+
     public function status(): Response
     {
         $this->guard('settings');

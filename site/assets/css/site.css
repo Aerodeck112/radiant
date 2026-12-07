@@ -880,3 +880,25 @@ html, body { overflow-x: clip; }
 .cta-band h2 + .lead { margin-top: 1.2rem; }
 /* Pe telefon, primul ecran rămâne doar manifestul: marca decorativă (14% opacitate) nu se mai descarcă acolo */
 @media (max-width: 959px) { .hero--manifesto .hero-mark { display: none; } }
+
+/* ---------- Mentenanță ---------- */
+.maint-page .error-page { min-height: 100svh; }
+.maint-mark { display: block; width: 88px; height: 88px; margin-bottom: 1.5rem; }
+.maint-contact { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin-top: 1.5rem; }
+.maint-contact a { color: var(--gold, #c9a45c); }
+.staff-bar { position: sticky; top: 0; z-index: 60; background: #6b4e12; color: #fff; font-size: .875rem; text-align: center; padding: .4rem 1rem; }
+.staff-bar a { color: #fff; text-decoration: underline; }
+
+/* ---------- Comutator de limbă ---------- */
+.lang-switch { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; margin-left: auto; margin-right: -.25rem;
+  color: var(--silver); text-decoration: none; font-weight: 600; font-size: .88rem; letter-spacing: .08em; border-radius: 999px; transition: color var(--fast) var(--ease); }
+.lang-switch span[aria-hidden] { border-bottom: 1px solid transparent; padding-bottom: 1px; transition: border-color var(--fast) var(--ease); }
+.lang-switch:hover, .lang-switch:focus-visible { color: var(--ivory); }
+.lang-switch:hover span[aria-hidden], .lang-switch:focus-visible span[aria-hidden] { border-color: var(--gold); }
+.nav-mobile-lang { margin: 1rem 0 0; text-align: center; }
+.nav-mobile-lang a { color: var(--silver); }
+.footer-lang a { color: inherit; }
+@media (min-width: 1100px) {
+  .nav-main { margin-inline: auto; }
+  .lang-switch { margin-left: 0; margin-right: 0; }
+}

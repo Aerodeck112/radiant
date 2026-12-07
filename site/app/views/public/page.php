@@ -9,7 +9,7 @@ $legal = $legal ?? false;
 ?>
 <section class="page-hero theme-dark">
   <div class="wrap">
-    <nav class="breadcrumbs" aria-label="Fir de navigare"><ol><li><a href="<?= e(url('/')) ?>">Acasă</a></li><li aria-current="page"><?= e($c['title']) ?></li></ol></nav>
+    <nav class="breadcrumbs" aria-label="<?= e(t('Fir de navigare')) ?>"><ol><li><a href="<?= e(url('/')) ?>"><?= e(t('Acasă')) ?></a></li><li aria-current="page"><?= e($c['title']) ?></li></ol></nav>
     <h1><?= $lines((string) ($c['title_lines'] ?? ''), $c['title']) ?></h1>
     <?php if ($c['lead'] !== ''): ?><p class="lead"><?= e($c['lead']) ?></p><?php endif; ?>
   </div>
@@ -17,7 +17,7 @@ $legal = $legal ?? false;
 <section class="section theme-ivory">
   <div class="wrap">
     <?php if ($legal && !(int) $p['validated']): ?>
-      <p class="placeholder-note">Acest text este un model de lucru și urmează să fie validat înainte de publicarea finală a site-ului.</p>
+      <p class="placeholder-note"><?= e(t('Acest text este un model de lucru și urmează să fie validat înainte de publicarea finală a site-ului.')) ?></p>
     <?php endif; ?>
     <?php if ($legal && $p['slug'] === 'date-societate'): ?>
       <?= View::partial('partials/company_facts', []) ?>

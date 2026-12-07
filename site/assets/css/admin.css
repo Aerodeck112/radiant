@@ -520,3 +520,7 @@ a.chip { text-decoration: none; }
 .upd-restore { display: flex; flex-wrap: wrap; gap: .4rem .8rem; align-items: center; }
 .upd-restore .check { margin: 0; }
 .upd-code summary { cursor: pointer; font-weight: 600; margin-bottom: .5rem; }
+
+/* Mod de mentenanță */
+.adm-maint { border-left: 4px solid var(--warn); }
+.adm-maint a { color: inherit; font-weight: 600; }

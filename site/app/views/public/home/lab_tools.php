@@ -20,7 +20,7 @@ $icons = ['radar', 'maturity', 'sim', 'bench'];
     </svg>
     <h3 lang="en"><?php if ($live): ?><a href="<?= e(url($t['url'])) ?>"><?= e($t['name'] ?? '') ?></a><?php else: ?><?= e($t['name'] ?? '') ?><?php endif; ?></h3>
     <p><?= e($t['text'] ?? '') ?></p>
-    <span class="lab-status"><?= $live ? 'Disponibil acum' : 'În dezvoltare' ?></span>
+    <span class="lab-status"><?= e(t($live ? 'Disponibil acum' : 'În dezvoltare')) ?></span>
   </li>
   <?php endforeach; ?>
 </ul>

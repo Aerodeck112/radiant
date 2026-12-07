@@ -114,8 +114,12 @@ final class Seeder
         $json = json_enc($c);
         $now = now_utc();
         $live = $status === 'published';
+        $slugEn = $systemKey ? null : (($c['en']['slug'] ?? '') ?: null);
+        if ($slugEn !== null && $this->db->value('SELECT id FROM {p}pages WHERE type = :t AND slug_en = :s', ['t' => $type, 's' => $slugEn])) {
+            $slugEn = null;
+        }
         $this->db->insert('pages', [
-            'type' => $type, 'system_key' => $systemKey, 'slug' => $slug, 'status' => $status,
+            'type' => $type, 'system_key' => $systemKey, 'slug' => $slug, 'slug_en' => $slugEn, 'status' => $status,
             'draft_json' => $json, 'published_json' => $live ? $json : null, 'sort' => $sort, 'noindex' => 0,
             'validated' => $validated, 'created_at' => $now, 'updated_at' => $now, 'published_at' => $live ? $now : null,
         ]);

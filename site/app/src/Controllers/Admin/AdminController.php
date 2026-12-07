@@ -43,6 +43,7 @@ abstract class AdminController
         ['/admin/setari', 'Setări', 'settings', 'settings', 'Sistem'],
         ['/admin/utilizatori', 'Utilizatori', 'users', 'users', 'Sistem'],
         ['/admin/stare-sistem', 'Stare sistem', 'settings', 'status', 'Sistem'],
+        ['/admin/mentenanta', 'Mod de mentenanță', 'settings', 'maintenance', 'Sistem'],
         ['/admin/actualizari', 'Actualizări', 'updates', 'updates', 'Sistem'],
         ['/admin/audit', 'Jurnal de audit', 'audit', 'audit', 'Sistem'],
     ];
@@ -106,6 +107,7 @@ abstract class AdminController
             'title' => $title, 'active' => $active, 'nav' => $nav, 'user' => $this->user,
             'flash' => Session::takeFlash(), 'content' => View::partial($tpl, $data + ['user' => $this->user, 'ctl' => $this]),
             'scripts' => $opts['scripts'] ?? [], 'wide' => $opts['wide'] ?? false,
+            'maintenanceOn' => $this->user ? \Radiant\Maintenance::enabled() : false,
         ]);
         return Response::html($html);
     }

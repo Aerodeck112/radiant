@@ -7,7 +7,7 @@ $sec = static fn(string $k): array => ($home[$k] ?? []) + ['enabled' => false];
 ?>
 <section class="page-hero theme-dark">
   <div class="wrap">
-    <nav class="breadcrumbs" aria-label="Fir de navigare"><ol><li><a href="<?= e(url('/')) ?>">Acasă</a></li><li aria-current="page"><?= e($c['title']) ?></li></ol></nav>
+    <nav class="breadcrumbs" aria-label="<?= e(t('Fir de navigare')) ?>"><ol><li><a href="<?= e(url('/')) ?>"><?= e(t('Acasă')) ?></a></li><li aria-current="page"><?= e($c['title']) ?></li></ol></nav>
     <h1 lang="en"><?= title_lines((string) (($c['title_lines'] ?? '') ?: $c['title'])) ?></h1>
     <?php if ($c['lead'] !== ''): ?><p class="lead"><?= e($c['lead']) ?></p><?php endif; ?>
   </div>

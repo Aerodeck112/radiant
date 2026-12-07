@@ -141,7 +141,7 @@ final class FormsController extends Controller
         if ($errors) {
             return $this->newsletterForm($v, $errors);
         }
-        $c = Contacts::upsert(['email' => $v['email'], 'name' => $v['name'], 'source' => 'abonare', 'interests' => $v['interests']]);
+        $c = Contacts::upsert(['email' => $v['email'], 'name' => $v['name'], 'source' => 'abonare', 'interests' => $v['interests'], 'lang' => \Radiant\Lang::current()]);
         Contacts::note((int) $c['id'], 'system', 'A cerut abonarea la materiale (în așteptarea confirmării prin e-mail).');
         Consent::request($c, 'formular abonare');
         // Răspuns identic indiferent dacă adresa exista deja (nu dezvăluim cine e în bază).
@@ -152,7 +152,7 @@ final class FormsController extends Controller
     {
         return $this->page('public/message', ['title' => 'Confirmă abonarea', 'text' => 'Apasă butonul de mai jos pentru a confirma că vrei să primești materialele Radiant prin e-mail.',
             'form' => ['action' => url('/abonare/confirmare/' . $this->req->param('token')), 'label' => 'Confirm abonarea'], 'nav' => ''],
-            ['title' => 'Confirmă abonarea' . Site::titleSuffix(), 'robots' => 'noindex, nofollow']);
+            ['title' => t('Confirmă abonarea') . Site::titleSuffix(), 'robots' => 'noindex, nofollow']);
     }
 
     public function newsletterConfirmPost(): Response
@@ -160,11 +160,11 @@ final class FormsController extends Controller
         $c = Consent::confirm($this->req->param('token'));
         if (!$c) {
             return $this->page('public/message', ['title' => 'Linkul nu mai este valid', 'text' => 'Linkul de confirmare a expirat sau a fost deja folosit. Poți cere unul nou din pagina de abonare.',
-                'link' => ['/abonare', 'Pagina de abonare'], 'nav' => ''], ['title' => 'Link expirat' . Site::titleSuffix(), 'robots' => 'noindex, nofollow']);
+                'link' => ['/abonare', 'Pagina de abonare'], 'nav' => ''], ['title' => t('Link expirat') . Site::titleSuffix(), 'robots' => 'noindex, nofollow']);
         }
         Contacts::note((int) $c['id'], 'system', 'Abonarea la materiale a fost confirmată prin e-mail.');
         return $this->page('public/message', ['title' => 'Abonarea este confirmată', 'text' => 'Mulțumim. Vei primi materialele noastre la această adresă. Fiecare mesaj conține un link de dezabonare.',
-            'link' => ['/perspective', 'Vezi articolele publicate'], 'nav' => ''], ['title' => 'Abonare confirmată' . Site::titleSuffix(), 'robots' => 'noindex, nofollow']);
+            'link' => ['/perspective', 'Vezi articolele publicate'], 'nav' => ''], ['title' => t('Abonare confirmată') . Site::titleSuffix(), 'robots' => 'noindex, nofollow']);
     }
 
     // ---------- Dezabonare ----------
@@ -181,7 +181,7 @@ final class FormsController extends Controller
     public function unsubscribeForm(): Response
     {
         $c = $this->unsubContact();
-        $meta = ['title' => 'Dezabonare' . Site::titleSuffix(), 'robots' => 'noindex, nofollow'];
+        $meta = ['title' => t('Dezabonare') . Site::titleSuffix(), 'robots' => 'noindex, nofollow'];
         if (!$c) {
             return $this->page('public/message', ['title' => 'Link invalid', 'text' => 'Linkul de dezabonare nu este valid. Dacă vrei să nu mai primești mesaje, scrie-ne din pagina de contact.', 'link' => ['/contact', 'Contact'], 'nav' => ''], $meta);
         }
@@ -207,7 +207,7 @@ final class FormsController extends Controller
             return Response::text('OK');
         }
         return $this->page('public/message', ['title' => 'Te-ai dezabonat', 'text' => 'Nu vei mai primi comunicări de marketing. Dacă te răzgândești, te poți abona din nou oricând.', 'nav' => ''],
-            ['title' => 'Dezabonare confirmată' . Site::titleSuffix(), 'robots' => 'noindex, nofollow']);
+            ['title' => t('Dezabonare confirmată') . Site::titleSuffix(), 'robots' => 'noindex, nofollow']);
     }
 
     // ---------- Confirmări de livrare de la furnizorul de e-mail ----------
@@ -263,7 +263,7 @@ final class FormsController extends Controller
     {
         $ip = client_ip();
         if (RateLimiter::tooMany('form_' . $form, $ip, self::LIMIT, self::WINDOW)) {
-            return 'Ai trimis mai multe formulare într-un timp scurt. Încearcă din nou peste câteva minute.';
+            return 'Ai trimis mai multe formulare într-un timp scurt. Încearcă din nou peste câteva minute.'; // tradus la afișare
         }
         RateLimiter::hit('form_' . $form, $ip);
         $err = FormGuard::check($form, $this->req->post);
@@ -297,7 +297,7 @@ final class FormsController extends Controller
         $c = Contacts::upsert([
             'email' => $v['email'], 'phone' => $v['phone'], 'name' => $v['name'], 'company' => $v['company'] ?? '',
             'job_title' => $v['job_title'] ?? '', 'company_size' => $v['company_size'] ?? '', 'source' => $type,
-            'interests' => $req['interests'] ?? [],
+            'interests' => $req['interests'] ?? [], 'lang' => \Radiant\Lang::current(),
         ]);
         $rid = Contacts::addRequest((int) $c['id'], $type, $req + ['source_page' => $this->req->str('source_page', 190)]);
         Contacts::notifyNewRequest($c, $type, $rid);

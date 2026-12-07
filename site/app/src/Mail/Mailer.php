@@ -77,7 +77,7 @@ final class Mailer
     {
         $s = App::instance()->settings();
         $c = $s->get('company', []);
-        $parts = array_filter([$c['name'] ?? '', $c['address'] ?? '', !empty($c['cui']) ? 'CUI ' . $c['cui'] : '']);
+        $parts = array_filter([$c['name'] ?? '', $c['address'] ?? '', !empty($c['cui']) ? t('CUI') . ' ' . $c['cui'] : '']);
         return implode(' · ', $parts);
     }
 
@@ -181,11 +181,13 @@ final class Mailer
                 if (!$r) {
                     throw new RuntimeException('Rezultatul diagnosticului nu mai există.');
                 }
-                $html = View::render('email/layout', [
-                    'title' => 'Raportul tău Radarul Radiant', 'preheader' => 'Observația principală și pasul pentru următoarele 7 zile.',
-                    'content' => View::partial('email/report', ['result' => json_dec($r['result'], []), 'created' => $r['created_at']]),
+                $res = json_dec($r['result'], []);
+                // Raportul se scrie în limba în care a fost completat diagnosticul.
+                $html = \Radiant\Lang::with(($res['lang'] ?? 'ro') === 'en' ? 'en' : 'ro', static fn() => View::render('email/layout', [
+                    'title' => t('Raportul tău Radarul Radiant'), 'preheader' => t('Observația principală și pasul pentru următoarele 7 zile.'),
+                    'content' => View::partial('email/report', ['result' => $res, 'created' => $r['created_at']]),
                     'footer' => self::footerText(false),
-                ]);
+                ]));
                 return [$row['subject'], $html, $headers];
             case 'campaign':
                 $camp = App::instance()->db()->one('SELECT * FROM {p}campaigns WHERE id = :id', ['id' => $row['campaign_id']]);

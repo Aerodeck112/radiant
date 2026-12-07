@@ -24,10 +24,14 @@ function ro_norm(string $s): string
 }
 
 /** URL absolut sau relativ față de rădăcina site-ului. */
-function url(string $path = '/', bool $absolute = false): string
+function url(string $path = '/', bool $absolute = false, ?string $lang = null): string
 {
     $base = App::hasInstance() ? app()->basePath() : '';
     $path = '/' . ltrim($path, '/');
+    // Pe paginile în engleză, adresele publice românești devin /en/… (adresele /en/… rămân neschimbate).
+    if (($lang ?? Radiant\Lang::current()) === 'en' && !Radiant\Lang::isEnPath(strtok($path, '?#') ?: '/')) {
+        $path = Radiant\Lang::toEn($path) ?? $path;
+    }
     if ($absolute && App::hasInstance()) {
         return app()->baseUrl() . $path;
     }
@@ -38,7 +42,13 @@ function asset(string $path): string
 {
     $file = RADIANT_ROOT . '/assets/' . ltrim($path, '/');
     $v = is_file($file) ? substr(md5((string) filemtime($file) . RADIANT_VERSION_CACHE), 0, 8) : '0';
-    return url('/assets/' . ltrim($path, '/')) . '?v=' . $v;
+    return url('/assets/' . ltrim($path, '/'), false, 'ro') . '?v=' . $v;
+}
+
+/** Text de interfață în limba paginii (cheia este textul românesc). */
+function t(string $ro, array $vars = []): string
+{
+    return Radiant\Lang::t($ro, $vars);
 }
 
 function now_utc(): string

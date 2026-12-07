@@ -11,7 +11,7 @@ use Radiant\View;
     </div>
     <?= View::partial('public/home/lab_tools', ['tools' => $s['tools'] ?? []]) ?>
     <div class="section-foot" data-reveal>
-      <a class="btn btn--ghost" href="<?= e(url('/business-lab')) ?>"><?= e($s['cta'] ?? 'Explorează Radiant Business Lab') ?> <span class="arr" aria-hidden="true"></span></a>
+      <a class="btn btn--ghost" href="<?= e(url('/business-lab')) ?>"><?= e($s['cta'] ?? t('Explorează Radiant Business Lab')) ?> <span class="arr" aria-hidden="true"></span></a>
       <?php if (!empty($s['note'])): ?><p class="muted small-note"><?= e($s['note']) ?></p><?php endif; ?>
     </div>
   </div>
