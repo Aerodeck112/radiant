@@ -6,7 +6,9 @@ Site de prezentare pentru Radiant Advanced Consulting SRL (Angelo Daniel Mitache
 - versiuni ale diagnosticului;
 - e-mail marketing cu dublă confirmare;
 - roluri;
-- actualizări semnate.
+- actualizări semnate;
+- site în română și engleză (`/en/…`), cu Radarul în ambele limbi;
+- mod de mentenanță.
 
 PHP 8.2+ fără framework și fără dependențe Composer, MariaDB / MySQL, Apache cu `mod_rewrite`. Este gândit pentru hosting partajat cu cPanel.
 
@@ -14,8 +16,8 @@ PHP 8.2+ fără framework și fără dependențe Composer, MariaDB / MySQL, Apac
 
 | Fișier | Pentru ce |
 |---|---|
-| `releases/radiant-consulting-install-v1.0.0.zip` | Prima instalare: se încarcă prin **cPanel → File Manager** și se rulează `/install/` |
-| `releases/radiant-consulting-update-v1.0.1.zip` | Actualizare semnată de test: se încarcă **din administrare → Actualizări** |
+| `releases/radiant-consulting-install-v1.1.0.zip` | **Doar pentru un site nou**: se încarcă prin **cPanel → File Manager** și se rulează `/install/` |
+| `releases/radiant-consulting-update-v1.1.0.zip` | **Pentru site-ul deja instalat** (1.0.0 sau 1.0.1): se încarcă **din administrare → Actualizări**; datele rămân |
 
 Arhivele nu sunt în git; se construiesc cu instrumentele de mai jos.
 
@@ -67,7 +69,7 @@ php tools/keygen.php
 ```
 
 ```bash
-php tools/build-update.php --from=<versiunea-veche> --to=site --version=1.0.1
+php tools/build-update.php --from=03a503c --version=1.1.0 --min-version=1.0.0 --changelog=tools/changelogs/1.1.0.txt
 ```
 
 ```bash
@@ -87,8 +89,8 @@ sh tests/e2e/run-all.sh
 ```
 
 - `php tests/run.php` rulează testele unitare.
-- `sh tests/e2e/pregatire-pachete.sh` construiește arhiva de instalare, actualizarea 1.0.1 și pachetele de test (invalide sau care eșuează intenționat).
-- `sh tests/e2e/run-all.sh` rulează cele 9 trasee E2E (Playwright). Mediul de test este descris în [raportul de testare](docs/TEST-REPORT.md). Traseul 7 **șterge complet** instalarea și baza de date de test de pe `:8081`.
+- `sh tests/e2e/pregatire-pachete.sh` construiește arhiva de instalare, actualizarea semnată 1.1.0, versiunile 1.0.0 livrate (refăcute din git, pentru testele de actualizare), actualizarea de test 1.0.1 și pachetele de test (invalide sau care eșuează intenționat).
+- `sh tests/e2e/run-all.sh` rulează cele 13 trasee E2E (Playwright; traseul 12 de patru ori, câte o dată pentru fiecare variantă livrată). Mediul de test este descris în [raportul de testare](docs/TEST-REPORT.md). Traseele 7, 12 și 13 **șterg complet** instalarea și baza de date de test de pe `:8081`.
 - `php tools/build.php` construiește arhiva de instalare.
 - `php tools/keygen.php` generează cheia de semnare, o singură dată. Cheia privată rămâne în `keys/`, care nu intră în git.
 - `php tools/build-update.php` construiește și semnează o actualizare. Detalii în [ghidul de actualizări](docs/UPDATES-DEVELOPER.md).

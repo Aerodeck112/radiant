@@ -40,6 +40,19 @@ Conceptul spune că meniurile, serviciile și etapele metodologice sunt propuner
 - [ ] Conceptul menționează „studii de caz” la Perspective; site-ul nu le promite până nu există.
 - [ ] Textele în engleză (manifestul, denumirile secțiunilor, motto-ul) verificate de client.
 
+## Varianta în engleză (versiunea 1.1.0)
+Traducerile sunt făcute de dezvoltator și sunt marcate „de verificat”. Panoul principal arată câte au rămas.
+- [ ] Prima pagină în engleză citită și bifată *Traducerea a fost verificată* (*Conținut → Prima pagină → English*)
+- [ ] Fiecare pagină cu „EN de verificat” citită și bifată (*Conținut*, filtrul *Stare → Engleza de verificat*)
+- [ ] Radarul în engleză: întrebările, observațiile și acțiunile citite (*Radarul → versiunea publicată → English*), apoi bifat
+- [ ] Etichetele în engleză din meniuri (*Conținut → Meniuri*)
+- [ ] Titlul și descrierea SEO în engleză, textul „Despre” în engleză (*Setări*)
+- [ ] Textul de consimțământ în engleză (*Setări → Confidențialitate*)
+- [ ] Paginile juridice în engleză: dacă nu au o traducere validată juridic, lasă-le fără variantă în engleză (*Șterge versiunea în engleză*); varianta în română rămâne cea valabilă
+- [ ] Comutatorul RO / EN încercat pe telefon pe câteva pagini; `https://domeniu/en/` răspunde
+- [ ] Un Radar complet la `/en/radar`, cu raportul cerut pe e-mail: e-mailul ajunge în engleză
+- [ ] Modul de mentenanță este **oprit** (*Sistem → Mod de mentenanță*)
+
 ## Funcțional (5 minute, pe telefon și pe calculator)
 - [ ] Radarul: parcurgere completă, rezultatul apare fără e-mail
 - [ ] Radarul: „Trimite-mi raportul” → e-mailul ajunge; contactul apare în CRM

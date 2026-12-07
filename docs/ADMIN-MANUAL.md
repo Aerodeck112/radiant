@@ -103,6 +103,18 @@ Fiecare solicitare are o stare: *Nouă*, *În lucru*, *Rezolvată* sau *Spam*. S
 - Schimbarea adresei unei pagini publicate creează automat o redirecționare 301 de la adresa veche.
 - Câmpurile SEO (titlu, descriere, imagine de partajare) sunt opționale. Dacă lipsesc, se folosesc titlul și primul paragraf.
 
+**Varianta în engleză** (din versiunea 1.1.0):
+
+- Site-ul are aceleași pagini și în engleză, la adresele `/en/…`: `/en/philosophy`, `/en/consulting`, `/en/methodology`, `/en/request-a-proposal` etc. Comutatorul **RO / EN** din meniu deschide aceeași pagină în cealaltă limbă.
+- Administrarea rămâne în română. Fiecare pagină, articol și prima pagină au două file: **Română** și **English**.
+- În fila English editezi textele, titlul SEO și adresa în engleză (*Adresă în engleză*, de exemplu `strategic-management`). Paginile fixe (Filosofie, Contact…) au adresa deja tradusă.
+- **Traducerile au fost făcute de dezvoltator și trebuie verificate de tine.** Până atunci, lista de conținut arată „EN de verificat”, iar panoul principal amintește câte pagini mai sunt. După ce citești și corectezi o pagină, bifează **Traducerea a fost verificată** și publică.
+- O pagină fără text în engleză („EN lipsă”) nu apare pe varianta în engleză: nu are link în comutator, iar adresa ei sub `/en/` dă 404.
+- *Șterge versiunea în engleză* scoate pagina de pe varianta în engleză, fără să atingă textul în română.
+- Prima pagină în engleză se publică separat de cea în română și are propriul istoric.
+- În **Meniuri**, coloana *Etichetă în engleză* dă textul afișat pe paginile `/en/`. Un element fără etichetă în engleză folosește eticheta în română.
+- În **Setări → Firma / SEO / Despre** sunt câmpuri separate pentru engleză (titlul și descrierea primei pagini, textul despre Angelo).
+
 **Meniuri**: meniul principal și cel din subsol; ordinea se stabilește prin numărul din coloana „Ordine”. Adresele din prima versiune a site-ului (`/servicii`, `/cum-lucram`, `/resurse` și paginile lor) trimit automat, permanent (301), la cele noi (`/consultanta`, `/metodologie`, `/perspective`); nu trebuie create redirecționări pentru ele.
 
 **Imagini și logo**:
@@ -125,6 +137,15 @@ Regulile de calcul sunt descrise în [REGULI-DIAGNOSTIC.md](REGULI-DIAGNOSTIC.md
   4. *Publică versiunea*, după ce lista de probleme este goală.
 - Rezultatele vechi rămân legate de versiunea cu care au fost obținute.
 - Pentru fiecare versiune se vede câte rezultate au fost obținute cu ea.
+
+**Radarul în engleză** (din versiunea 1.1.0):
+
+- Radarul funcționează și la `/en/radar`: întrebările, rezultatul și raportul trimis pe e-mail sunt în engleză. Contactul primește e-mailurile în limba în care a completat formularul (vezi coloana *Limbă* din fișa contactului).
+- Textele în engleză fac parte din aceeași versiune a Radarului. În editorul unei versiuni, fila **English** arată deasupra fiecărui câmp textul în română și numără textele netraduse.
+- Regulile de calcul (zone, niveluri, ordinea priorităților) sunt comune celor două limbi: le schimbi doar în fila Română.
+- Textele în engleză ale versiunii publicate se pot corecta direct (fără versiune nouă), pentru că nu schimbă rezultatele. Rezultatele deja obținute își păstrează textul de atunci.
+- Și aici, după verificare, bifează **Traducerea a fost verificată**.
+- Sumele se pot scrie în ambele formate: `1.250.000` sau `1,250,000`.
 
 ## 6. E-mail marketing
 
@@ -152,7 +173,7 @@ Regulile de calcul sunt descrise în [REGULI-DIAGNOSTIC.md](REGULI-DIAGNOSTIC.md
 - **E-mail (SMTP)**: server, port, criptare, utilizator, parolă (păstrată criptat), expeditor. **Trimite e-mail de test** arată eroarea exactă dacă nu merge.
 - **Notificări**: cine primește e-mail la o solicitare nouă.
 - **Confidențialitate**:
-  - textul de consimțământ pentru marketing; fiecare modificare creează o versiune nouă, iar acordurile vechi păstrează textul acceptat atunci;
+  - textul de consimțământ pentru marketing, în română și în engleză (pentru formularele de pe `/en/`); fiecare modificare creează o versiune nouă, separat pe limbă, iar acordurile vechi păstrează textul acceptat atunci;
   - perioadele de păstrare a datelor (de exemplu rezultatele Radarului 24 de luni, jurnalul de e-mailuri 12 luni). Curățarea rulează zilnic prin cron.
 - **Stare sistem**:
   - PHP, baza de date, spațiu liber, ultima rulare cron (cu comanda de copiat);
@@ -190,3 +211,14 @@ Comanda din *Stare sistem* trebuie să ruleze la 5 minute. La fiecare rulare, cr
 - o dată pe zi, șterge datele expirate conform perioadelor de păstrare.
 
 Dacă cron nu a rulat de peste 30 de minute, panoul principal afișează un avertisment.
+
+## 10. Mod de mentenanță (administrator)
+
+*Sistem → Mod de mentenanță* închide temporar site-ul public, de exemplu cât timp schimbi mai multe texte sau verifici traducerile.
+
+- **Pornește mentenanța** (cu confirmare): vizitatorii văd pagina „Lucrăm la site”, în română sau în engleză după adresa deschisă. Titlul și mesajul se scriu în același ecran; **Salvează textele** le păstrează fără să schimbe starea.
+- Tu și ceilalți utilizatori autentificați vedeți site-ul normal, cu o bandă care amintește că mentenanța e pornită. Pentru a vedea ce văd vizitatorii, deschide site-ul într-o fereastră privată.
+- Pagina de mentenanță răspunde cu codul 503 („indisponibil temporar”) și cu durata estimată, așa că motoarele de căutare nu scot paginile din index la o oprire scurtă. Pentru opriri de mai multe zile, alege o durată realistă.
+- Rămân disponibile: administrarea și autentificarea, cron, linkurile de dezabonare, `robots.txt`.
+- **Oprește mentenanța și redeschide site-ul** îl face din nou public. Pornirea și oprirea apar în *Jurnal de audit*.
+- În timpul unei actualizări, site-ul intră singur, câteva secunde, în mentenanță; asta nu depinde de această setare.

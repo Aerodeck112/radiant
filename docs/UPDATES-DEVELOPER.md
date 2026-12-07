@@ -19,7 +19,7 @@ php tools/keygen.php
 ## 2. Construirea unui pachet
 
 ```bash
-php tools/build-update.php --from=<versiunea instalată> --to=site --overlay=<director> --version=1.0.1
+php tools/build-update.php --from=<versiunea instalată> --to=site --overlay=<director> --version=1.1.0
 ```
 
 Opțiunile:
@@ -50,22 +50,35 @@ Pentru a semna din nou un manifest editat manual (rar):
 php tools/sign-update.php cale/manifest.json
 ```
 
-### Pachetul de test v1.0.1 (livrat cu proiectul)
+### Actualizarea 1.1.0 (site bilingv, mentenanță)
 
-Conținutul se află în `dev/update-1.0.1/` (overlay):
+Clientul poate avea instalată oricare dintre versiunile 1.0.0 livrate: cea dinaintea primei pagini v2 (`03a503c`, apoi `cfebe78` cu logoul) sau cea cu prima pagină v2 (`86203be`), eventual cu actualizarea de test 1.0.1. Pachetul se construiește de la **cea mai veche** (`03a503c`). Astfel cuprinde toate fișierele schimbate de atunci, iar peste o versiune mai nouă fișierele deja identice se rescriu fără efect:
+
+```bash
+php tools/build-update.php --from=03a503c --version=1.1.0 --min-version=1.0.0 --changelog=tools/changelogs/1.1.0.txt
+```
+
+Rezultatul este `releases/radiant-consulting-update-v1.1.0.zip`: 107 fișiere, 2 ștergeri (`favicon.svg` și `og-default.png` din prima versiune; ștergerea unui fișier care lipsește este ignorată), migrația `0003_bilingv`.
+
+Migrația `0003_bilingv` este idempotentă. Ea:
+- adaugă `pages.slug_en` și `contacts.lang`;
+- apelează `Radiant\Upgrade::toV110()`, care:
+  - completează conținutul care lipsește;
+  - adaugă traducerile în engleză paginilor (paginile editate de client își păstrează textul și primesc doar engleza);
+  - aduce prima pagină la structura v2 pe site-urile vechi (cea veche rămâne în istoric);
+  - adaugă etichetele în engleză în meniuri;
+  - adaugă textele în engleză ale Radarului. Ele intră direct în versiunea publicată dacă aceasta e neschimbată; altfel, într-o ciornă nouă.
+
+Traseul E2E 12 aplică pachetul peste fiecare variantă livrată (`tests/e2e/run-all.sh`).
+
+### Pachetul de test v1.0.1
+
+Conținutul se află în `tests/e2e/fixtures/update-1.0.1/` (overlay):
 - `app/version.php` = 1.0.1;
 - migrația `0002_release_101`: index pe `requests.created_at` și setarea implicită `updates.keep_backups`;
 - `app/release-notes.php`: schimbarea vizibilă, adică „Ce este nou în versiunea 1.0.1” în pagina Actualizări.
 
-Pașii:
-
-```bash
-php tools/build.php                                            # arhiva de instalare v1.0.0
-mkdir -p build/base && cd build/base && unzip -q ../../releases/radiant-consulting-install-v1.0.0.zip && cd ../..
-php tools/build-update.php --from=build/base --overlay=dev/update-1.0.1 --version=1.0.1
-```
-
-Rezultatul este `releases/radiant-consulting-update-v1.0.1.zip`.
+`sh tests/e2e/pregatire-pachete.sh` îl construiește peste versiunea 1.0.0 cu prima pagină v2, refăcută din git, în `tests/e2e/.packages/update-1.0.1.zip`.
 
 ## 3. Formatul pachetului
 

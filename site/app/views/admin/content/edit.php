@@ -53,7 +53,7 @@ $enPath = $system ? \Radiant\Lang::toEn($path) : (($row['slug_en'] ?? '') !== ''
 <?php if ($isEn && !$hasEn): ?>
   <div class="alert alert--warn">Pagina nu are încă versiune în engleză. Câmpurile de mai jos pornesc de la textul în română; traduce-le și salvează. Până atunci, pagina nu apare pe varianta în engleză a site-ului.</div>
 <?php elseif ($isEn && $enReview): ?>
-  <div class="alert alert--warn">Traducerea a fost făcută automat la lansare și trebuie verificată. După ce o citești și o corectezi, bifează „Traducerea a fost verificată” și publică.</div>
+  <div class="alert alert--warn">Traducerea a fost făcută de dezvoltator la lansare și trebuie verificată. După ce o citești și o corectezi, bifează „Traducerea a fost verificată” și publică.</div>
 <?php endif; ?>
 
 <?= Form::errorSummary(array_filter($errors, 'is_string')) ?>
