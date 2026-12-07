@@ -48,9 +48,13 @@ final class ContentController extends AdminController
     /** Primele segmente de adresă ocupate de site; paginile simple nu le pot folosi. */
     private const RESERVED = ['admin', 'abonare', 'business-lab', 'consultanta', 'contact', 'cron', 'cum-lucram', 'despre', 'filosofie', 'metodologie', 'perspective', 'dezabonare', 'instrumente', 'programe',
         'radar', 'resurse', 'servicii', 'solicita-oferta', 'webhook', 'app', 'assets', 'install', 'recover', 'uploads', 'acasa',
-        'robots-txt', 'sitemap-xml', 'radiant', 'confirmare', 'api'];
+        'robots-txt', 'sitemap-xml', 'radiant', 'confirmare', 'api', 'en'];
 
-    private const STATUS = ['published' => 'Publicate', 'draft' => 'Ciorne', 'changed' => 'Cu modificări nepublicate', 'todo' => 'De completat'];
+    private const STATUS = ['published' => 'Publicate', 'draft' => 'Ciorne', 'changed' => 'Cu modificări nepublicate', 'todo' => 'De completat',
+        'en_review' => 'Engleza de verificat', 'en_missing' => 'Fără versiune în engleză'];
+
+    /** Traducerea în engleză este propusă și încă neconfirmată (en.review = true). */
+    public const EN_REVIEW_SQL = "draft_json LIKE '%\"review\":true%'";
 
     /** Condiția SQL pentru conținutul cu notă internă „de completat” (meta.todo nevid). */
     public const TODO_SQL = "draft_json LIKE '%\"todo\":\"_%'";
@@ -79,6 +83,10 @@ final class ContentController extends AdminController
             $where[] = "status = 'published' AND (published_json IS NULL OR draft_json <> published_json)";
         } elseif ($status === 'todo') {
             $where[] = self::TODO_SQL;
+        } elseif ($status === 'en_review') {
+            $where[] = self::EN_REVIEW_SQL;
+        } elseif ($status === 'en_missing') {
+            $where[] = "draft_json NOT LIKE '%\"en\":{%'";
         } else {
             $status = '';
         }
@@ -155,6 +163,15 @@ final class ContentController extends AdminController
         $errors = [];
         $isAdmin = $u['role'] === 'admin';
         $system = !empty($row['system_key']);
+        // Fila „English”: aceeași pagină, conținutul de sub cheia „en”. Fără traducere, câmpurile pornesc de la textul românesc.
+        $en = ($this->req->query['limba'] ?? '') === 'en';
+        $full = json_dec($row['draft_json'], []);
+        $full = is_array($full) ? $full : [];
+        $hasEn = Pages::hasEn($full);
+        if ($en) {
+            $c = ($hasEn ? $full['en'] : $c) + ['title' => '', 'title_lines' => '', 'lead' => '', 'excerpt' => '', 'seo_title' => '', 'seo_description' => '', 'meta' => [], 'blocks' => []];
+        }
+        $self = '/admin/continut/' . $id . ($en ? '?limba=en' : '');
 
         if ($this->req->isPost()) {
             $do = $this->in('do', 40);
@@ -178,6 +195,14 @@ final class ContentController extends AdminController
                 $db->update('pages', ['status' => 'draft', 'updated_at' => now_utc(), 'updated_by' => $u['id']], 'id = :id', ['id' => $id]);
                 $this->audit('page.unpublish', 'page', (string) $id);
                 return $this->back('/admin/continut/' . $id, 'Pagina a fost retrasă de pe site. Rămâne salvată ca ciornă.', 'warn');
+            }
+            if ($do === 'delete_en') {
+                unset($full['en']);
+                $db->update('pages', ['draft_json' => json_enc($full), 'slug_en' => null, 'updated_at' => now_utc(), 'updated_by' => $u['id']], 'id = :id', ['id' => $id]);
+                $this->revision($id, 'save', $full);
+                $this->audit('page.delete_en', 'page', (string) $id);
+                \Radiant\Lang::flush();
+                return $this->back('/admin/continut/' . $id, 'Versiunea în engleză a fost scoasă din ciornă. Apasă „Publică” ca să dispară și de pe site.', 'warn');
             }
             if ($do === 'discard') {
                 if ($row['published_json'] === null) {
@@ -208,14 +233,37 @@ final class ContentController extends AdminController
             if ($op !== '') {
                 [$posted, $anchor] = $this->blockOp($posted, $op);
             }
-            $content = Pages::sanitizeContent($posted);
+            $slugEn = null;
+            if ($en) {
+                // Se salvează doar partea în engleză; textul românesc rămâne cum era.
+                $ro = $full;
+                unset($ro['en']);
+                $slugEn = $system ? '' : strtolower(trim($this->in('slug_en', 160)));
+                if (!$system && $slugEn === '') {
+                    $slugEn = slugify((string) ($posted['title'] ?? ''));
+                }
+                if (!$system && ($e = $this->slugEnProblem($row['type'], $slugEn, $id))) {
+                    $errors['slug_en'] = $e;
+                    $slugEn = (string) ($row['slug_en'] ?? '');
+                }
+                $posted['slug'] = $slugEn;
+                $posted['review'] = !$this->req->bool('reviewed');
+                $content = Pages::sanitizeContent($ro + ['en' => $posted]);
+                $part = $content['en'] ?? Pages::sanitizeContent($posted);
+            } else {
+                $content = Pages::sanitizeContent($posted + (isset($full['en']) ? ['en' => $full['en']] : []));
+                $part = $content;
+            }
             $fields = ['draft_json' => json_enc($content), 'updated_at' => now_utc(), 'updated_by' => $u['id'],
                 'noindex' => $this->req->bool('noindex') ? 1 : 0];
+            if ($en && !$system) {
+                $fields['slug_en'] = $slugEn !== '' ? $slugEn : null;
+            }
             if ($isAdmin && $row['type'] === 'legal') {
                 $fields['validated'] = $this->req->bool('validated') ? 1 : 0;
             }
             $newSlug = $row['slug'];
-            if (!$system) {
+            if (!$system && !$en) {
                 $newSlug = $this->in('slug', 160);
                 if ($e = $this->slugProblem($row['type'], $newSlug, $id)) {
                     $errors['slug'] = $e;
@@ -223,10 +271,10 @@ final class ContentController extends AdminController
                 }
                 $fields['slug'] = $newSlug;
             }
-            if (mb_strlen($content['title']) < 3) {
-                $errors['title'] = 'Titlul trebuie să aibă cel puțin 3 caractere.';
+            if (mb_strlen($part['title']) < 3) {
+                $errors['title'] = $en ? 'Titlul în engleză trebuie să aibă cel puțin 3 caractere.' : 'Titlul trebuie să aibă cel puțin 3 caractere.';
             }
-            if ($content['seo_description'] !== '' && mb_strlen($content['seo_description']) > 170) {
+            if ($part['seo_description'] !== '' && mb_strlen($part['seo_description']) > 170) {
                 $errors['seo_description'] = 'Descrierea are peste 170 de caractere; motoarele de căutare o vor tăia.';
             }
             if ($errors && $do === 'publish') {
@@ -237,6 +285,7 @@ final class ContentController extends AdminController
                 if ($op === '' && $do !== 'autosave') {
                     $this->revision($id, $do === 'publish' ? 'publish' : 'save', $content);
                 }
+                \Radiant\Lang::flush();
             }
             if ($do === 'publish' && !$errors) {
                 $oldPath = $row['status'] === 'published' ? Pages::path($row) : null;
@@ -249,20 +298,24 @@ final class ContentController extends AdminController
                     $note = ' Adresa veche redirecționează automat către cea nouă.';
                 }
                 $this->audit('page.publish', 'page', (string) $id, ['path' => $newPath]);
-                return $this->back('/admin/continut/' . $id, 'Pagina a fost publicată.' . $note);
+                return $this->back($self, 'Pagina a fost publicată' . (isset($content['en']) ? ', în română și în engleză.' : '.') . $note);
             }
             if (!$errors) {
                 if ($op !== '') {
                     $this->audit('page.edit_blocks', 'page', (string) $id, ['op' => $op]);
-                    return Response::redirect(url('/admin/continut/' . $id) . ($anchor ? '#' . $anchor : ''));
+                    return Response::redirect(url($self) . ($anchor ? '#' . $anchor : ''));
                 }
-                $this->audit('page.save_draft', 'page', (string) $id);
-                return $this->back('/admin/continut/' . $id, $row['status'] === 'published'
+                $this->audit('page.save_draft', 'page', (string) $id, $en ? ['lang' => 'en'] : []);
+                return $this->back($self, $row['status'] === 'published'
                     ? 'Ciorna a fost salvată. Pe site rămâne versiunea publicată până apeși „Publică”.' : 'Ciorna a fost salvată.');
             }
             // Erori: reafișăm formularul cu ce s-a trimis
-            $c = $content;
-            $row['slug'] = $this->in('slug', 160) ?: $row['slug'];
+            $c = $en ? Pages::sanitizeContent($posted) : $content;
+            if ($en) {
+                $row['slug_en'] = $this->in('slug_en', 160);
+            } else {
+                $row['slug'] = $this->in('slug', 160) ?: $row['slug'];
+            }
         }
 
         $revisions = $db->all('SELECT r.id, r.action, r.created_at, u.name FROM {p}page_revisions r LEFT JOIN {p}users u ON u.id = r.user_id
@@ -272,7 +325,8 @@ final class ContentController extends AdminController
         return $this->view('admin/content/edit', [
             'row' => $row, 'c' => $c, 'errors' => $errors, 'revisions' => $revisions, 'media' => $media, 'changed' => $changed,
             'isAdmin' => $isAdmin, 'system' => $system, 'blockTypes' => self::BLOCKS, 'meta' => self::META[$row['type']] ?? [],
-            'path' => Pages::path($row),
+            'path' => Pages::path($row), 'lang' => $en ? 'en' : 'ro', 'hasEn' => $hasEn,
+            'enReview' => $hasEn && !empty($full['en']['review']), 'roTitle' => (string) ($full['title'] ?? ''),
         ], 'Editează: ' . ($c['title'] ?: 'pagină'), 'content', ['scripts' => ['admin-content.js'], 'wide' => true])->withStatus($errors ? 422 : 200);
     }
 
@@ -283,7 +337,8 @@ final class ContentController extends AdminController
         if ($row['system_key'] === 'home') {
             return Response::redirect(url('/admin/acasa/previzualizare'));
         }
-        return Response::redirect(url(Pages::path($row)) . '?previzualizare=1');
+        $lang = ($this->req->query['limba'] ?? '') === 'en' ? 'en' : 'ro';
+        return Response::redirect(url(Pages::path($row), false, $lang) . '?previzualizare=1');
     }
 
     /** Construiește conținutul din formularul trimis (structura brută, sanitizată ulterior). */
@@ -397,6 +452,24 @@ final class ContentController extends AdminController
         return null;
     }
 
+    /** Adresa în engleză: aceleași reguli, unică în tipul ei, fără să ocupe o adresă fixă a site-ului englezesc. */
+    private function slugEnProblem(string $type, string $slug, int $exceptId): ?string
+    {
+        if (!preg_match('~^[a-z0-9]+(?:-[a-z0-9]+)*$~', $slug) || strlen($slug) > 160) {
+            return 'Adresa în engleză poate conține doar litere mici, cifre și cratime (ex.: the-discovery-conversation).';
+        }
+        $types = in_array($type, ['page', 'legal'], true) ? ['page', 'legal'] : [$type];
+        if (count($types) === 2 && (in_array($slug, array_values(\Radiant\Lang::SEGMENTS), true) || in_array($slug, self::RESERVED, true))) {
+            return 'Adresa „/en/' . $slug . '” este folosită deja de site. Alege alta.';
+        }
+        $params = ['s' => $slug, 'id' => $exceptId];
+        $in = \Radiant\Db::inList($types, 't', $params);
+        if ((int) $this->app->db()->value("SELECT COUNT(*) FROM {p}pages WHERE slug_en = :s AND id <> :id AND type IN ($in)", $params)) {
+            return 'Există deja o pagină cu această adresă în engleză.';
+        }
+        return null;
+    }
+
     private function autoRedirect(string $from, string $to): void
     {
         $db = $this->app->db();
@@ -454,47 +527,60 @@ final class ContentController extends AdminController
     {
         $u = $this->guard('content');
         $s = $this->app->settings();
-        $live = $s->get('home', []);
-        $draft = $s->get('home_draft');
+        // Fila „English” lucrează pe home_en (cu ciorna și istoricul ei); dacă nu există încă, pornește de la textul românesc.
+        $en = ($this->req->query['limba'] ?? '') === 'en';
+        $k = $en ? 'home_en' : 'home';
+        $self = '/admin/acasa' . ($en ? '?limba=en' : '');
+        $live = $s->get($k, []);
+        $live = is_array($live) && $live ? $live : ($en ? (array) $s->get('home', []) : []);
+        $hasEn = (bool) $s->get('home_en', []);
+        $draft = $s->get($k . '_draft');
         $errors = [];
         if ($this->req->isPost()) {
             $do = $this->in('do', 20);
             if ($do === 'discard') {
-                $s->set('home_draft', null);
-                $this->audit('home.discard_draft', 'settings', 'home');
-                return $this->back('/admin/acasa', 'Ciorna primei pagini a fost anulată.');
+                $s->set($k . '_draft', null);
+                $this->audit('home.discard_draft', 'settings', $k);
+                return $this->back($self, 'Ciorna primei pagini a fost anulată.');
             }
             if ($do === 'restore') {
-                $hist = (array) $s->get('home_history', []);
+                $hist = (array) $s->get($k . '_history', []);
                 $i = $this->req->int('h', -1);
                 if (!isset($hist[$i]['data'])) {
                     $this->notFound();
                 }
-                $s->set('home_draft', $hist[$i]['data']);
-                $this->audit('home.restore', 'settings', 'home', ['from' => $hist[$i]['at'] ?? '']);
-                return $this->back('/admin/acasa', 'Versiunea din ' . fmt_dt($hist[$i]['at'] ?? null) . ' a fost încărcată în ciornă.');
+                $s->set($k . '_draft', $hist[$i]['data']);
+                $this->audit('home.restore', 'settings', $k, ['from' => $hist[$i]['at'] ?? '']);
+                return $this->back($self, 'Versiunea din ' . fmt_dt($hist[$i]['at'] ?? null) . ' a fost încărcată în ciornă.');
             }
             [$data, $errors] = $this->postedHome($live, $draft ?? $live);
-            $s->set('home_draft', $data);
+            if ($en) {
+                $data['review'] = !$this->req->bool('reviewed');
+            }
+            $s->set($k . '_draft', $data);
             if ($do === 'publish' && !$errors) {
-                $hist = (array) $s->get('home_history', []);
-                array_unshift($hist, ['at' => now_utc(), 'by' => $u['name'], 'data' => $live]);
-                $s->set('home_history', array_slice($hist, 0, 10));
-                $s->set('home', $data);
-                $s->set('home_draft', null);
-                $this->audit('home.publish', 'settings', 'home');
-                return $this->back('/admin/acasa', 'Prima pagină a fost publicată.');
+                $hist = (array) $s->get($k . '_history', []);
+                if ($s->get($k, [])) {
+                    array_unshift($hist, ['at' => now_utc(), 'by' => $u['name'], 'data' => $live]);
+                }
+                $s->set($k . '_history', array_slice($hist, 0, 10));
+                $s->set($k, $data);
+                $s->set($k . '_draft', null);
+                $this->audit('home.publish', 'settings', $k);
+                return $this->back($self, $en ? 'Prima pagină în engleză a fost publicată.' : 'Prima pagină a fost publicată.');
             }
             if (!$errors) {
-                $this->audit('home.save_draft', 'settings', 'home');
-                return $this->back('/admin/acasa' . ($this->in('open', 20) ? '#sec-' . $this->in('open', 20) : ''),
+                $this->audit('home.save_draft', 'settings', $k);
+                return $this->back($self . ($this->in('open', 20) ? '#sec-' . $this->in('open', 20) : ''),
                     'Ciorna a fost salvată. Vizitatorii văd în continuare versiunea publicată.');
             }
             $draft = $data;
         }
-        $history = array_map(static fn($h) => ['at' => $h['at'] ?? null, 'by' => $h['by'] ?? ''], (array) $s->get('home_history', []));
-        return $this->view('admin/content/home', ['home' => $draft ?? $live, 'hasDraft' => $draft !== null, 'errors' => $errors,
-            'schema' => self::HOME, 'history' => $history], 'Prima pagină', 'home', ['scripts' => ['admin-content.js'], 'wide' => true])
+        $history = array_map(static fn($h) => ['at' => $h['at'] ?? null, 'by' => $h['by'] ?? ''], (array) $s->get($k . '_history', []));
+        $home = $draft ?? $live;
+        return $this->view('admin/content/home', ['home' => $home, 'hasDraft' => $draft !== null, 'errors' => $errors,
+            'schema' => self::HOME, 'history' => $history, 'lang' => $en ? 'en' : 'ro', 'hasEn' => $hasEn,
+            'enReview' => !empty($home['review'])], 'Prima pagină', 'home', ['scripts' => ['admin-content.js'], 'wide' => true])
             ->withStatus($errors ? 422 : 200);
     }
 
@@ -502,7 +588,12 @@ final class ContentController extends AdminController
     {
         $this->guard('content');
         $s = $this->app->settings();
-        $home = $s->get('home_draft') ?? $s->get('home', []);
+        if (($this->req->query['limba'] ?? '') === 'en') {
+            \Radiant\Lang::set('en');
+            $home = $s->get('home_en_draft') ?? ($s->get('home_en', []) ?: $s->get('home', []));
+        } else {
+            $home = $s->get('home_draft') ?? $s->get('home', []);
+        }
         return (new PublicController($this->app, $this->req))->home($home);
     }
 

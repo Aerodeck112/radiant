@@ -198,7 +198,7 @@ final class Kernel
         } catch (\Throwable) {
         }
         return Response::html(View::render('layout/public', [
-            'meta' => ['title' => 'Pagina nu a fost găsită', 'description' => '', 'robots' => 'noindex'],
+            'meta' => ['title' => t('Pagina nu a fost găsită'), 'description' => '', 'robots' => 'noindex'],
             'content' => View::partial('public/404', []),
         ]), 404);
     }

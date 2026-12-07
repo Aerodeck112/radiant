@@ -598,7 +598,7 @@ foreach (['menu_main', 'menu_footer'] as $m) {
     }
     unset($it);
 }
-$seed['settings']['home_en'] = $en['settings']['home_en'];
+$seed['settings']['home_en'] = $en['settings']['home_en'] + ['review' => true];
 $seed['menu_labels_en'] = $en['settings']['menu_labels'];
 
 return $seed;

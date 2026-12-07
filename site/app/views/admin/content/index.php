@@ -50,7 +50,9 @@ $typeLabels = ['page' => 'Pagină', 'service' => 'Serviciu', 'course' => 'Progra
             <?php if ($changed): ?><span class="chip chip--warn">Modificări nepublicate</span><?php endif; ?>
             <?php if ($r['type'] === 'legal' && !(int) $r['validated']): ?><span class="chip chip--err">Nevalidată juridic</span><?php endif; ?>
             <?php if ((int) $r['noindex']): ?><span class="chip chip--plain">noindex</span><?php endif; ?>
-            <?php if (!empty(json_dec($r['draft_json'], [])['meta']['todo'] ?? '')): ?><span class="chip chip--warn" title="Are o notă internă „de completat”">De completat</span><?php endif; ?>
+            <?php $dj = json_dec($r['draft_json'], []); $dj = is_array($dj) ? $dj : [];
+              if (!Pages::hasEn($dj)): ?><a class="chip chip--plain" href="<?= e(url('/admin/continut/' . $r['id'] . '?limba=en')) ?>" title="Pagina nu apare pe varianta în engleză a site-ului">EN lipsă</a><?php elseif (!empty($dj['en']['review'])): ?><a class="chip chip--warn" href="<?= e(url('/admin/continut/' . $r['id'] . '?limba=en')) ?>" title="Traducerea trebuie citită și confirmată">EN de verificat</a><?php else: ?><span class="chip chip--ok">EN</span><?php endif; ?>
+            <?php if (!empty($dj['meta']['todo'] ?? '')): ?><span class="chip chip--warn" title="Are o notă internă „de completat”">De completat</span><?php endif; ?>
           </td>
           <td data-label="Actualizat" class="nowrap"><?= e(fmt_dt($r['updated_at'])) ?></td>
           <td data-label="Acțiuni" class="nowrap"><a class="adm-btn adm-btn--ghost adm-btn--small" href="<?= e(url('/admin/continut/' . $r['id'])) ?>">Editează</a>

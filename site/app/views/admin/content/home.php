@@ -12,19 +12,28 @@ $field = static function (string $name, string $label, string $value, string $de
     return $h . ($hint ? '<p class="hint" id="' . $id . '-hint">' . $hint . '</p>' : '') . '</div>';
 };
 $labelOf = static fn(string $def): string => explode('|', $def)[0];
+$isEn = ($lang ?? 'ro') === 'en';
+$q = $isEn ? '?limba=en' : '';
 ?>
 <div class="adm-head">
   <div><h1>Prima pagină</h1>
   <p>Fiecare secțiune poate fi editată sau ascunsă. Modificările rămân în ciornă până apeși „Publică”.</p></div>
   <div class="actions">
-    <a class="adm-btn adm-btn--ghost" href="<?= e(url('/admin/acasa/previzualizare')) ?>" target="_blank" rel="noopener">Previzualizează <?= $hasDraft ? 'ciorna' : '' ?></a>
+    <a class="adm-btn adm-btn--ghost" href="<?= e(url('/admin/acasa/previzualizare' . $q)) ?>" target="_blank" rel="noopener">Previzualizează <?= $hasDraft ? 'ciorna' : '' ?></a>
   </div>
 </div>
+<nav class="lang-tabs" aria-label="Limba conținutului">
+  <a href="<?= e(url('/admin/acasa')) ?>"<?= $isEn ? '' : ' aria-current="page"' ?>>Română</a>
+  <a href="<?= e(url('/admin/acasa?limba=en')) ?>"<?= $isEn ? ' aria-current="page"' : '' ?>>English
+    <?php if (!$hasEn): ?><span class="chip">netradusă</span><?php elseif ($enReview && $isEn): ?><span class="chip chip--warn">de verificat</span><?php endif; ?>
+  </a>
+</nav>
+<?php if ($isEn): ?><div class="alert alert--warn"><?= $hasEn ? 'Editezi prima pagină în engleză (adresa /en/). Secțiunile se afișează sau se ascund separat față de varianta în română.' : 'Prima pagină nu are încă text în engleză; câmpurile pornesc de la textul în română. Până la publicare, varianta în engleză a site-ului afișează textul românesc.' ?><?= $enReview ? ' Traducerea trebuie verificată: după ce o citești, bifează „Traducerea a fost verificată” și publică.' : '' ?></div><?php endif; ?>
 <?php if ($hasDraft): ?><div class="adm-flash adm-flash--warn">Există o ciornă nepublicată. Vizitatorii văd în continuare versiunea publicată.</div><?php endif; ?>
 <?= Form::errorSummary($errors) ?>
 
 <div class="cnt-layout">
-<form id="home-form" class="cnt-main" method="post" action="<?= e(url('/admin/acasa')) ?>" data-dirty>
+<form id="home-form" class="cnt-main" method="post" action="<?= e(url('/admin/acasa' . $q)) ?>" data-dirty>
   <?= csrf_field() ?>
   <button class="sr-only" type="submit" name="do" value="save" tabindex="-1" aria-hidden="true">Salvează ciorna</button>
   <?php foreach ($schema as $key => [$title, $fields, $lists]): $sec = $home[$key] ?? []; $toggle = $key !== 'hero' && $key !== 'final'; ?>
@@ -79,9 +88,15 @@ $labelOf = static fn(string $def): string => explode('|', $def)[0];
     </div>
   </details>
   <?php endforeach; ?>
+  <?php if ($isEn): ?>
+  <section class="adm-card">
+    <h2>Verificarea traducerii</h2>
+    <?= Form::check('reviewed', 'Traducerea a fost verificată', $hasEn && !$enReview) ?>
+  </section>
+  <?php endif; ?>
   <div class="sticky-actions">
     <button class="adm-btn adm-btn--ghost" type="submit" name="do" value="save">Salvează ciorna</button>
-    <button class="adm-btn adm-btn--gold" type="submit" name="do" value="publish">Publică prima pagină</button>
+    <button class="adm-btn adm-btn--gold" type="submit" name="do" value="publish"><?= $isEn ? 'Publică prima pagină în engleză' : 'Publică prima pagină' ?></button>
   </div>
 </form>
 <aside class="cnt-side">
@@ -89,7 +104,7 @@ $labelOf = static fn(string $def): string => explode('|', $def)[0];
     <h2>Stare</h2>
     <p><?= $hasDraft ? '<span class="chip chip--warn">Ciornă nepublicată</span>' : '<span class="chip chip--ok">Fără modificări nepublicate</span>' ?></p>
     <div class="cnt-side-actions">
-      <a class="adm-btn adm-btn--ghost" href="<?= e(url('/admin/acasa/previzualizare')) ?>" target="_blank" rel="noopener">Previzualizează</a>
+      <a class="adm-btn adm-btn--ghost" href="<?= e(url('/admin/acasa/previzualizare' . $q)) ?>" target="_blank" rel="noopener">Previzualizează</a>
       <?php if ($hasDraft): ?>
       <form method="post"><?= csrf_field() ?><button class="adm-btn adm-btn--danger" type="submit" name="do" value="discard" data-confirm="Ciorna se pierde; prima pagină rămâne cum este publicată acum.">Anulează ciorna</button></form>
       <?php endif; ?>
