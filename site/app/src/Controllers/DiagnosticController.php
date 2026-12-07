@@ -27,17 +27,18 @@ final class DiagnosticController extends Controller
     private function version(): ?array
     {
         $preview = (int) ($this->req->query['versiune'] ?? $this->req->post['versiune'] ?? 0);
-        if ($preview > 0 && Auth::can('diagnostic.edit')) {
-            return Versions::find($preview);
+        $v = $preview > 0 && Auth::can('diagnostic.edit') ? Versions::find($preview) : Versions::published();
+        if ($v) {
+            $v['def'] = Engine::localize($v['def']); // textele în limba paginii (engleză sub /en/radar)
         }
-        return Versions::published();
+        return $v;
     }
 
     public function show(): Response
     {
         $v = $this->version();
         if (!$v) {
-            return Response::html(View::render('public/error', ['code' => 503, 'message' => 'Diagnosticul nu este disponibil momentan.']), 503);
+            return Response::html(View::render('public/error', ['code' => 503, 'message' => t('Diagnosticul nu este disponibil momentan.')]), 503);
         }
         $p = Pages::system('radar');
         $choice = $this->req->str('alegere', 20);
@@ -45,7 +46,7 @@ final class DiagnosticController extends Controller
             'p' => $p, 'v' => $v, 'def' => $v['def'], 'first' => in_array($choice, Engine::FIRST_CHOICES, true) ? $choice : '',
             'values' => [], 'errors' => [], 'nav' => '/radar', 'preview' => $v['status'] !== 'published',
         ], [
-            'title' => (($p['c']['seo_title'] ?? '') ?: 'Radarul Radiant: diagnostic de business în două minute') . Site::titleSuffix(),
+            'title' => (($p['c']['seo_title'] ?? '') ?: t('Radarul Radiant: diagnostic de business în două minute')) . Site::titleSuffix(),
             'description' => $p['c']['seo_description'] ?? '', 'canonical' => '/radar',
             'robots' => $v['status'] !== 'published' ? 'noindex, nofollow' : 'index, follow',
         ]);
@@ -77,7 +78,7 @@ final class DiagnosticController extends Controller
         }
         $ip = client_ip();
         if (RateLimiter::tooMany('dx_result', $ip, 30, 3600)) {
-            return $this->fail('Ai calculat rezultatul de multe ori într-un timp scurt. Încearcă din nou mai târziu.', 429);
+            return $this->fail(t('Ai calculat rezultatul de multe ori într-un timp scurt. Încearcă din nou mai târziu.'), 429);
         }
         RateLimiter::hit('dx_result', $ip);
         $raw = $this->rawAnswers();
@@ -88,7 +89,7 @@ final class DiagnosticController extends Controller
             }
             return $this->page('public/radar', ['p' => Pages::system('radar'), 'v' => $v, 'def' => $v['def'], 'first' => $raw['first_choice'] ?? '',
                 'values' => $raw, 'errors' => $norm['errors'], 'nav' => '/radar', 'preview' => $v['status'] !== 'published'],
-                ['title' => 'Radarul Radiant' . Site::titleSuffix(), 'robots' => 'noindex, nofollow', 'canonical' => '/radar']);
+                ['title' => t('Radarul Radiant') . Site::titleSuffix(), 'robots' => 'noindex, nofollow', 'canonical' => '/radar']);
         }
         $result = Engine::evaluate($v['def'], $norm['answers']);
         if ($v['status'] === 'published') {
@@ -100,7 +101,7 @@ final class DiagnosticController extends Controller
             return Response::json(['ok' => true, 'html' => $html]);
         }
         return $this->page('public/radar_result_page', ['html' => $html, 'nav' => '/radar'],
-            ['title' => 'Rezultatul tău · Radarul Radiant' . Site::titleSuffix(), 'robots' => 'noindex, nofollow', 'canonical' => '/radar']);
+            ['title' => t('Rezultatul tău · Radarul Radiant') . Site::titleSuffix(), 'robots' => 'noindex, nofollow', 'canonical' => '/radar']);
     }
 
     public function report(): Response
@@ -118,15 +119,15 @@ final class DiagnosticController extends Controller
     {
         $v = $this->version();
         if (!$v || $v['status'] !== 'published') {
-            return $this->fail('Previzualizarea nu salvează date. Publică versiunea pentru a testa trimiterea.', 400);
+            return $this->fail(t('Previzualizarea nu salvează date. Publică versiunea pentru a testa trimiterea.'), 400);
         }
         $ip = client_ip();
         if (RateLimiter::tooMany('dx_act', $ip, 6, 600)) {
-            return $this->fail('Ai trimis mai multe cereri într-un timp scurt. Încearcă din nou peste câteva minute.', 429);
+            return $this->fail(t('Ai trimis mai multe cereri într-un timp scurt. Încearcă din nou peste câteva minute.'), 429);
         }
         $g = FormGuard::check('radar', $this->req->post, false);
         if ($g !== null) {
-            return $this->fail($g === 'spam' ? 'Cererea nu a putut fi procesată.' : $g, 400);
+            return $this->fail($g === 'spam' ? t('Cererea nu a putut fi procesată.') : t($g), 400);
         }
         RateLimiter::hit('dx_act', $ip);
         $raw = json_dec((string) ($this->req->post['raw'] ?? ''), []);
@@ -142,7 +143,7 @@ final class DiagnosticController extends Controller
         }
         $norm = Engine::normalize($v['def'], $raw);
         if ($norm['errors']) {
-            return $this->fail('Răspunsurile diagnosticului lipsesc sau sunt incomplete. Reia diagnosticul.', 422);
+            return $this->fail(t('Răspunsurile diagnosticului lipsesc sau sunt incomplete. Reia diagnosticul.'), 422);
         }
         $result = Engine::evaluate($v['def'], $norm['answers']);
         $errors = [];
@@ -154,20 +155,20 @@ final class DiagnosticController extends Controller
         $marketing = $this->req->bool('marketing');
         if ($kind === 'report') {
             if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                $errors['email'] = 'Scrie o adresă de e-mail validă pentru a primi raportul.';
+                $errors['email'] = t('Scrie o adresă de e-mail validă pentru a primi raportul.');
             }
         } else {
             if (mb_strlen($name) < 2) {
-                $errors['name'] = 'Scrie numele tău.';
+                $errors['name'] = t('Scrie numele tău.');
             }
             if ($method === 'telefon' && mb_strlen(Contacts::normPhone($phone)) < 8) {
-                $errors['phone'] = 'Ai ales să fii sunat. Scrie un număr de telefon complet.';
+                $errors['phone'] = t('Ai ales să fii sunat. Scrie un număr de telefon complet.');
             }
             if ($method === 'email' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                $errors['email'] = 'Scrie o adresă de e-mail validă.';
+                $errors['email'] = t('Scrie o adresă de e-mail validă.');
             }
             if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                $errors['email'] = 'Adresa de e-mail nu pare corectă.';
+                $errors['email'] = t('Adresa de e-mail nu pare corectă.');
             }
         }
         if ($errors) {
@@ -192,18 +193,20 @@ final class DiagnosticController extends Controller
                 'diagnostic_result_id' => $resultId, 'source_page' => '/radar', 'data' => ['finance_included' => $includeFinance]]);
             $this->app->db()->update('requests', ['status' => 'handled'], 'id = :id', ['id' => $rid]);
             Mailer::queueAndTry(['kind' => 'transactional', 'category' => 'report', 'contact_id' => $contact['id'], 'to_email' => $email,
-                'to_name' => $name, 'subject' => 'Raportul tău: Radarul Radiant', 'template' => 'report', 'ref_id' => $resultId]);
-            $notice = 'Raportul a fost trimis la ' . $email . '. Dacă nu îl găsești în câteva minute, verifică și dosarul de spam.';
+                'to_name' => $name, 'subject' => t('Raportul tău: Radarul Radiant'), 'template' => 'report', 'ref_id' => $resultId]);
+            $notice = t('Raportul a fost trimis la {email}. Dacă nu îl găsești în câteva minute, verifică și dosarul de spam.', ['{email}' => $email]);
         } else {
             $rid = Contacts::addRequest((int) $contact['id'], 'diagnostic_discussion', ['subject' => 'Discuție despre rezultatul Radarului',
                 'message' => $note, 'diagnostic_result_id' => $resultId, 'source_page' => '/radar',
                 'data' => ['preferred' => $method, 'finance_included' => $includeFinance]]);
             Contacts::notifyNewRequest($contact, 'diagnostic_discussion', $rid);
-            $notice = 'Mulțumim, ' . $name . '. Rezultatul tău a ajuns la ' . Site::firstName() . ' și nu va trebui să repeți răspunsurile. Te contactăm ' . ($method === 'telefon' ? 'telefonic' : 'prin e-mail') . ' în cel mult două zile lucrătoare.';
+            $notice = $method === 'telefon'
+                ? t('Mulțumim, {nume}. Rezultatul tău a ajuns la {cine} și nu va trebui să repeți răspunsurile. Te sunăm în cel mult două zile lucrătoare.', ['{nume}' => $name, '{cine}' => Site::firstName()])
+                : t('Mulțumim, {nume}. Rezultatul tău a ajuns la {cine} și nu va trebui să repeți răspunsurile. Îți scriem în cel mult două zile lucrătoare.', ['{nume}' => $name, '{cine}' => Site::firstName()]);
         }
         if ($marketing && $email !== '') {
             Consent::request($contact, 'diagnostic ' . $kind);
-            $notice .= ' Pentru abonarea la materiale, confirmă din e-mailul separat pe care ți l-am trimis.';
+            $notice .= ' ' . t('Pentru abonarea la materiale, confirmă din e-mailul separat pe care ți l-am trimis.');
         }
         Audit::log('diagnostic.saved', 'diagnostic_result', (string) $resultId, ['kind' => $kind], null);
         $html = View::partial('public/radar_result', ['result' => $result, 'raw' => $raw, 'v' => $v, 'notice' => $notice, 'errors' => [], 'done' => $kind]);
@@ -216,7 +219,7 @@ final class DiagnosticController extends Controller
             return Response::json(['ok' => $status < 400, 'html' => $html], $status);
         }
         $r = $this->page('public/radar_result_page', ['html' => $html, 'nav' => '/radar'],
-            ['title' => 'Rezultatul tău · Radarul Radiant' . Site::titleSuffix(), 'robots' => 'noindex, nofollow', 'canonical' => '/radar']);
+            ['title' => t('Rezultatul tău · Radarul Radiant') . Site::titleSuffix(), 'robots' => 'noindex, nofollow', 'canonical' => '/radar']);
         $r->status = $status;
         return $r;
     }

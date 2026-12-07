@@ -36,6 +36,9 @@ final class DiagnosticAdminController extends AdminController
         $advanced = isset($this->req->query['avansat']);
         $errors = [];
         $json = null;
+        if (($this->req->query['limba'] ?? '') === 'en') {
+            return $this->editEnglish($v, $def);
+        }
 
         if ($this->req->isPost()) {
             $do = $this->in('do', 20);
@@ -118,12 +121,117 @@ final class DiagnosticAdminController extends AdminController
         ], 'Radarul: versiunea ' . (int) $v['version'], 'diagnostic', ['scripts' => ['admin-diagnostic.js'], 'wide' => true])->withStatus($errors ? 422 : 200);
     }
 
+    /**
+     * Fila „English”: doar textele în engleză (def['en']), pe aceleași id-uri. Structura, nivelurile și
+     * regulile rămân cele din română. Traducerea se poate corecta și la versiunea publicată, pentru că nu
+     * schimbă calculul; rezultatele salvate păstrează textul afișat atunci.
+     */
+    private function editEnglish(array $v, array $def): Response
+    {
+        $id = (int) $v['id'];
+        $self = '/admin/diagnostic/' . $id . '?limba=en';
+        $editable = $v['status'] !== 'archived';
+        if ($this->req->isPost()) {
+            if (!$editable) {
+                return $this->back($self, 'Versiunile arhivate nu se mai modifică.', 'err');
+            }
+            $def['en'] = $this->postedEn($def);
+            $this->app->db()->update('diagnostic_versions', ['definition' => json_enc($def)], 'id = :id', ['id' => $id]);
+            $this->audit('diagnostic.save_en', 'diagnostic_version', (string) $id, ['version' => (int) $v['version']]);
+            $missing = self::missingEn($def);
+            return $this->back($self, ($v['status'] === 'published' ? 'Textele în engleză au fost salvate și apar imediat în Radar (/en/radar).' : 'Textele în engleză au fost salvate în ciornă.')
+                . ($missing ? ' Mai sunt ' . $missing . ' texte netraduse; acolo se afișează textul în română.' : ''), $missing ? 'warn' : 'ok');
+        }
+        return $this->view('admin/diagnostic/edit_en', [
+            'v' => $v, 'def' => $def, 'en' => is_array($def['en'] ?? null) ? $def['en'] : [], 'editable' => $editable,
+            'variants' => self::VARIANTS, 'statuses' => self::STATUS, 'missing' => self::missingEn($def),
+        ], 'Radarul: versiunea ' . (int) $v['version'] . ' (engleză)', 'diagnostic', ['wide' => true]);
+    }
+
+    /** Textele trimise din fila „English”, așezate pe structura definiției în română. */
+    private function postedEn(array $def): array
+    {
+        $in = $this->req->arr('e');
+        $en = ['review' => !$this->req->bool('reviewed')];
+        $en['title'] = $this->clean($in['title'] ?? '', 120);
+        foreach (['title', 'text', 'privacy'] as $k) {
+            $en['intro'][$k] = $this->clean($in['intro'][$k] ?? '', 1200);
+        }
+        $en['finance_intro'] = $this->clean($in['finance_intro'] ?? '', 1500);
+        for ($i = 0; $i < 4; $i++) {
+            $en['level_labels'][$i] = $this->clean($in['level_labels'][$i] ?? '', 160);
+        }
+        foreach (array_keys($def['areas'] ?? []) as $k) {
+            $en['areas'][$k]['label'] = $this->clean($in['areas'][$k]['label'] ?? '', 80);
+        }
+        foreach (['observation', 'check', 'action'] as $k) {
+            $en['fallback'][$k] = $this->variant($in['fallback'][$k] ?? '');
+        }
+        $en['unknown_note'] = $this->variant($in['unknown_note'] ?? '');
+        foreach ($def['questions'] ?? [] as $q) {
+            $qi = is_array($in['questions'][$q['id']] ?? null) ? $in['questions'][$q['id']] : [];
+            $qe = ['text' => $this->variant($qi['text'] ?? '', 400), 'options' => []];
+            foreach ($q['options'] ?? [] as $o) {
+                $oi = is_array($qi['options'][$o['id']] ?? null) ? $qi['options'][$o['id']] : [];
+                $oe = ['label' => $this->variant($oi['label'] ?? '', 400)];
+                foreach (['observation', 'check', 'action'] as $k) {
+                    if (array_key_exists($k, $o)) {
+                        $oe[$k] = $this->variant($oi[$k] ?? '');
+                    }
+                }
+                $qe['options'][$o['id']] = $oe;
+            }
+            $en['questions'][$q['id']] = $qe;
+        }
+        return $en;
+    }
+
+    /** Câte texte (variantele de bază) nu au încă traducere în engleză. */
+    public static function missingEn(array $def): int
+    {
+        $en = is_array($def['en'] ?? null) ? $def['en'] : [];
+        $n = 0;
+        $miss = static function (mixed $ro, mixed $tr) use (&$n): void {
+            if (Engine::t($ro, 'default') !== '' && Engine::t($tr ?? '', 'default') === '') {
+                $n++;
+            }
+        };
+        $miss($def['title'] ?? '', $en['title'] ?? '');
+        foreach (['title', 'text', 'privacy'] as $k) {
+            $miss($def['intro'][$k] ?? '', $en['intro'][$k] ?? '');
+        }
+        $miss($def['finance_intro'] ?? '', $en['finance_intro'] ?? '');
+        foreach ($def['level_labels'] ?? [] as $i => $l) {
+            $miss($l, $en['level_labels'][$i] ?? '');
+        }
+        foreach ($def['areas'] ?? [] as $k => $a) {
+            $miss($a['label'] ?? '', $en['areas'][$k]['label'] ?? '');
+        }
+        foreach (['observation', 'check', 'action'] as $k) {
+            $miss($def['fallback'][$k] ?? '', $en['fallback'][$k] ?? '');
+        }
+        $miss($def['unknown_note'] ?? '', $en['unknown_note'] ?? '');
+        foreach ($def['questions'] ?? [] as $q) {
+            $qe = $en['questions'][$q['id']] ?? [];
+            $miss($q['text'] ?? '', $qe['text'] ?? '');
+            foreach ($q['options'] ?? [] as $o) {
+                foreach (['label', 'observation', 'check', 'action'] as $k) {
+                    if (isset($o[$k])) {
+                        $miss($o[$k], $qe['options'][$o['id']][$k] ?? '');
+                    }
+                }
+            }
+        }
+        return $n;
+    }
+
     public function preview(): Response
     {
         $this->guard('diagnostic.edit');
         $v = Versions::find((int) $this->req->param('id')) ?? $this->notFound();
         // Ciorna rulează în interfața reală a Radarului; DiagnosticController nu înregistrează evenimente și nu salvează rezultate pentru ea.
-        return Response::redirect(url('/radar') . ($v['status'] === 'published' ? '' : '?versiune=' . (int) $v['id']));
+        $en = ($this->req->query['limba'] ?? '') === 'en';
+        return Response::redirect(url('/radar', false, $en ? 'en' : 'ro') . ($v['status'] === 'published' ? '' : '?versiune=' . (int) $v['id']));
     }
 
     // ------------------------------------------------------------------ construirea definiției

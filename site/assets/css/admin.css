@@ -534,3 +534,7 @@ a.chip { text-decoration: none; }
 
 .cnt-menu .cnt-note { display: block; }
 .cnt-menu .cnt-note + .sr-only + .cnt-note { margin-top: .35rem; }
+
+/* Radar: fila English — textul în română ca referință */
+.dx-ro { margin: 0 0 .35rem; color: var(--ink-3); line-height: 1.45; }
+.dx-ro .chip { font-size: .7rem; margin-right: .3rem; }

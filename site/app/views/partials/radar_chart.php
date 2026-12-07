@@ -1,13 +1,14 @@
 <?php
 defined('RADIANT') || exit;
 // Grafic radar cu 4 axe (nivel 0–3). Fără date ($areas = null) desenează doar axele, fără valori inventate.
-$labels = ['Vânzări', 'Livrare', 'Decizii', 'Măsurare'];
+$short = ['vanzari' => t('Vânzări'), 'livrare' => t('Livrare'), 'decizii' => t('Decizii'), 'masurare' => t('Măsurare')];
+$labels = array_values($short);
 $levels = null;
 if (is_array($areas ?? null)) {
     $labels = [];
     $levels = [];
     foreach ($areas as $a) {
-        $labels[] = ['vanzari' => 'Vânzări', 'livrare' => 'Livrare', 'decizii' => 'Decizii', 'masurare' => 'Măsurare'][$a['key']] ?? $a['label'];
+        $labels[] = $short[$a['key']] ?? $a['label'];
         $levels[] = $a['level'];
     }
 }
@@ -20,7 +21,7 @@ $pt = static function (float $r, int $deg) use ($cx, $cy): array {
 };
 ?>
 <figure class="radar-chart" data-reveal>
-  <svg viewBox="-50 0 400 300" role="img" aria-label="<?= $levels === null ? 'Axele Radarului: vânzări, livrare, decizii, măsurare' : e('Profilul răspunsurilor: ' . implode(', ', array_map(static fn($l, $v) => $l . ' ' . ($v === null ? 'fără răspuns' : fmt_num($v, 1) . ' din 3'), $labels, $levels))) ?>">
+  <svg viewBox="-85 0 470 300" role="img" aria-label="<?= $levels === null ? e(t('Axele Radarului: vânzări, livrare, decizii, măsurare')) : e(t('Profilul răspunsurilor:') . ' ' . implode(', ', array_map(static fn($l, $v) => $l . ' ' . ($v === null ? t('fără răspuns') : t('{n} din 3', ['{n}' => fmt_num($v, 1)])), $labels, $levels))) ?>">
     <?php for ($ring = 1; $ring <= 3; $ring++): $pts = []; foreach ($angles as $a) { $pts[] = implode(',', $pt($R * $ring / 3, $a)); } ?>
       <polygon class="grid" points="<?= implode(' ', $pts) ?>"/>
     <?php endfor; ?>
@@ -38,5 +39,5 @@ $pt = static function (float $r, int $deg) use ($cx, $cy): array {
       <?php foreach ([[150, 95], [205, 150], [150, 205], [95, 150]] as $i => [$bx, $by]): ?><circle class="blip blip-<?= $i ?>" cx="<?= $bx ?>" cy="<?= $by ?>" r="3.5"/><?php endforeach; ?>
     <?php endif; ?>
   </svg>
-  <?php if ($levels === null): ?><figcaption class="muted small">Profilul tău apare aici după cele opt întrebări.</figcaption><?php endif; ?>
+  <?php if ($levels === null && ($caption ?? true)): ?><figcaption class="muted small"><?= e(t('Profilul tău apare aici după cele opt întrebări.')) ?></figcaption><?php endif; ?>
 </figure>

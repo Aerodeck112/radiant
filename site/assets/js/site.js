@@ -301,7 +301,11 @@
     prog.hidden = i === 0;
     var total = steps.length - 1;
     bar.style.setProperty('--p', (i / total).toFixed(3));
-    count.textContent = i === 0 ? '' : 'Pasul ' + i + ' din ' + total;
+    count.textContent = i === 0 ? '' : L('Pasul ' + i + ' din ' + total, 'Step ' + i + ' of ' + total);
+    $$('[data-step-nav]').forEach(function (li, k) {
+      if (k === i) { li.setAttribute('aria-current', 'step'); } else { li.removeAttribute('aria-current'); }
+      li.classList.toggle('is-done', k < i);
+    });
     applyVariants();
     if (focus) {
       var lg = $('legend', steps[i]); if (lg) { lg.setAttribute('tabindex', '-1'); lg.focus({ preventScroll: true }); }
@@ -340,6 +344,9 @@
   btnBack.addEventListener('click', function () { show(Math.max(0, cur - 1), true); });
 
   function animateResult(box) {
+    // Rezultatul se încarcă după pornirea paginii: elementele lui cu data-reveal se afișează direct (altfel rămân ascunse).
+    var rv = $$('[data-reveal]', box);
+    window.requestAnimationFrame(function () { rv.forEach(function (el) { el.classList.add('is-in'); }); });
     bindMethod(box);
     $$('[data-dx-action]', box).forEach(bindAction);
   }
@@ -379,6 +386,8 @@
       btnSubmit.disabled = false;
       if (d.ok && d.html) {
         form.hidden = true; prog.hidden = true;
+        root.classList.add('is-done');
+        $$('[data-step-nav]').forEach(function (li) { li.removeAttribute('aria-current'); li.classList.add('is-done'); });
         renderResult(d.html);
       } else if (d.errors) {
         var keys = Object.keys(d.errors);

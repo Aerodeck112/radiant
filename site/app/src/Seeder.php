@@ -65,6 +65,7 @@ final class Seeder
 
         if (!(int) $this->db->value('SELECT COUNT(*) FROM {p}diagnostic_versions')) {
             $def = require RADIANT_APP . '/seed/diagnostic.php';
+            $def['en'] = require RADIANT_APP . '/seed/diagnostic_en.php'; // textele în engleză, pe aceleași id-uri
             $this->db->insert('diagnostic_versions', [
                 'version' => 1, 'status' => 'published', 'definition' => json_enc($def),
                 'notes' => 'Versiunea de lansare', 'created_at' => $now, 'published_at' => $now,

@@ -41,6 +41,14 @@ $chip = ['draft' => '', 'published' => 'chip--ok', 'archived' => 'chip--plain'];
   </div>
 </div>
 
+<?php $miss = D::missingEn($def); $enRev = !empty($def['en']['review']); ?>
+<nav class="lang-tabs" aria-label="Limba textelor">
+  <a href="<?= e(url('/admin/diagnostic/' . $v['id'])) ?>" aria-current="page">Română</a>
+  <a href="<?= e(url('/admin/diagnostic/' . $v['id'] . '?limba=en')) ?>">English
+    <?php if ($miss > 0): ?><span class="chip chip--warn"><?= (int) $miss ?> netraduse</span><?php elseif ($enRev): ?><span class="chip chip--warn">de verificat</span><?php else: ?><span class="chip chip--ok">verificată</span><?php endif; ?>
+  </a>
+</nav>
+
 <?php if ($errors): ?>
   <div class="alert alert--err" role="alert" tabindex="-1" data-focus><strong>Versiunea nu a fost publicată. Rezolvă mai întâi:</strong><ul><?php foreach ($errors as $m): ?><li><?= e($m) ?></li><?php endforeach; ?></ul></div>
 <?php elseif ($problems): ?>

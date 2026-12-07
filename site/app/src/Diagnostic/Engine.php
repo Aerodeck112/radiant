@@ -26,6 +26,55 @@ final class Engine
     public const SCOPES = ['company' => 'Întreaga firmă', 'department' => 'Departamentul sau divizia mea'];
     public const FIRST_CHOICES = ['vanzari', 'decizii', 'livrare', 'nimic'];
 
+    /**
+     * Definiția în limba cerută. Textele în engleză stau în $def['en'], pe aceleași id-uri de întrebări
+     * și opțiuni; zonele, nivelurile și regulile rămân cele din definiția de bază. Un text netradus
+     * rămâne în română (nu se inventează).
+     */
+    public static function localize(array $def, ?string $lang = null): array
+    {
+        $lang ??= \Radiant\Lang::current();
+        $en = is_array($def['en'] ?? null) ? $def['en'] : [];
+        unset($def['en']);
+        if ($lang !== 'en' || !$en) {
+            return $def;
+        }
+        $pick = static fn(mixed $ro, mixed $tr): mixed => (is_string($tr) && trim($tr) !== '') || (is_array($tr) && trim((string) ($tr['default'] ?? '')) !== '') ? $tr : $ro;
+        $def['title'] = $pick($def['title'] ?? '', $en['title'] ?? null);
+        foreach (['title', 'text', 'privacy'] as $k) {
+            if (isset($def['intro'][$k])) {
+                $def['intro'][$k] = $pick($def['intro'][$k], $en['intro'][$k] ?? null);
+            }
+        }
+        $def['finance_intro'] = $pick($def['finance_intro'] ?? '', $en['finance_intro'] ?? null);
+        foreach (($def['level_labels'] ?? []) as $i => $l) {
+            $def['level_labels'][$i] = $pick($l, $en['level_labels'][$i] ?? null);
+        }
+        foreach (($def['areas'] ?? []) as $k => $a) {
+            $def['areas'][$k]['label'] = $pick($a['label'], $en['areas'][$k]['label'] ?? null);
+        }
+        foreach (['observation', 'check', 'action'] as $k) {
+            if (isset($def['fallback'][$k])) {
+                $def['fallback'][$k] = $pick($def['fallback'][$k], $en['fallback'][$k] ?? null);
+            }
+        }
+        $def['unknown_note'] = $pick($def['unknown_note'] ?? '', $en['unknown_note'] ?? null);
+        foreach ($def['questions'] as $qi => $q) {
+            $qe = $en['questions'][$q['id']] ?? [];
+            $def['questions'][$qi]['text'] = $pick($q['text'], $qe['text'] ?? null);
+            foreach ($q['options'] as $oi => $o) {
+                $oe = $qe['options'][$o['id']] ?? [];
+                foreach (['label', 'observation', 'check', 'action'] as $k) {
+                    if (array_key_exists($k, $o)) {
+                        $def['questions'][$qi]['options'][$oi][$k] = $pick($o[$k], $oe[$k] ?? null);
+                    }
+                }
+            }
+        }
+        $def['lang'] = 'en';
+        return $def;
+    }
+
     /** Rezolvă un text care poate avea variante. */
     public static function t(mixed $text, string $audience): string
     {
@@ -62,7 +111,7 @@ final class Engine
             Finance::employeeBands(), false, true);
         foreach (['rev' => [$rev, 'Cifra de afaceri'], 'prof' => [$prof, 'Profitul net'], 'emp' => [$emp, 'Numărul de angajați']] as $k => [$v, $label]) {
             if (!empty($v['error'])) {
-                $errors[$k] = $label . ': ' . $v['error'];
+                $errors[$k] = t($label) . ': ' . t($v['error']);
             }
         }
 
@@ -73,7 +122,7 @@ final class Engine
             if ($a === self::UNKNOWN || in_array($a, $valid, true)) {
                 $answers[$q['id']] = $a;
             } else {
-                $errors['q_' . $q['id']] = 'Alege un răspuns.';
+                $errors['q_' . $q['id']] = t('Alege un răspuns.');
             }
         }
 
@@ -120,7 +169,7 @@ final class Engine
             }
             $summary[] = [
                 'question' => self::t($q['text'], $aud),
-                'answer' => $aid === self::UNKNOWN ? 'Nu știu / nu se aplică' : ($opt ? self::t($opt['label'], $aud) : '—'),
+                'answer' => $aid === self::UNKNOWN ? t('Nu știu / nu se aplică') : ($opt ? self::t($opt['label'], $aud) : '—'),
                 'area' => $q['area'],
             ];
             if ($aid === self::UNKNOWN || !$opt) {
@@ -138,7 +187,7 @@ final class Engine
                 'key' => $key,
                 'label' => $a['label'],
                 'level' => $level,
-                'level_label' => $level === null ? 'Fără răspuns' : ($def['level_labels'][(int) floor($level + 0.0001)] ?? ''),
+                'level_label' => $level === null ? t('Fără răspuns') : ($def['level_labels'][(int) floor($level + 0.0001)] ?? ''),
             ];
         }
 
@@ -187,18 +236,22 @@ final class Engine
 
         $margin = Finance::margin($fin['revenue'], $fin['profit']);
         $rpe = Finance::revenuePerEmployee($fin['revenue'], $fin['employees'], $fin['currency']);
-        $firstLabel = ['vanzari' => 'vânzările', 'decizii' => 'deciziile', 'livrare' => 'livrarea', 'nimic' => 'nimic important'][$first] ?? '';
+        $firstNotes = [
+            'vanzari' => 'La început ai spus că vânzările s-ar bloca primele dacă ai lipsi o săptămână.',
+            'decizii' => 'La început ai spus că deciziile s-ar bloca primele dacă ai lipsi o săptămână.',
+            'livrare' => 'La început ai spus că livrarea s-ar bloca prima dacă ai lipsi o săptămână.',
+            'nimic' => 'La început ai spus că nimic important nu s-ar bloca dacă ai lipsi o săptămână.',
+        ];
 
         return [
+            'lang' => \Radiant\Lang::current(),
             'audience' => $aud,
             'scope' => $answers['context']['scope'] ?? 'company',
             'scope_note' => ($answers['context']['scope'] ?? '') === 'department'
-                ? 'Cifrele financiare sunt ale companiei. Practicile descrise sunt ale departamentului sau diviziei tale.'
+                ? t('Cifrele financiare sunt ale companiei. Practicile descrise sunt ale departamentului sau diviziei tale.')
                 : '',
             'first_choice' => $first,
-            'first_choice_note' => $firstLabel === '' ? '' : ($first === 'nimic'
-                ? 'La început ai spus că nimic important nu s-ar bloca dacă ai lipsi o săptămână.'
-                : 'La început ai spus că ' . $firstLabel . ' s-ar bloca primele dacă ai lipsi o săptămână.'),
+            'first_choice_note' => isset($firstNotes[$first]) ? t($firstNotes[$first]) : '',
             'areas' => $areas,
             'primary' => $primary,
             'second_area' => $second,

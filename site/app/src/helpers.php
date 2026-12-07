@@ -107,7 +107,8 @@ function utc_to_local_input(?string $utc): string
 /** Formatare numerică românească: 1.234.567,8 */
 function fmt_num(float|int $n, int $decimals = 0): string
 {
-    return number_format((float) $n, $decimals, ',', '.');
+    // Pe paginile în engleză: 1,250,000.5; în rest (inclusiv administrarea): 1.250.000,5
+    return \Radiant\Lang::isEn() ? number_format((float) $n, $decimals, '.', ',') : number_format((float) $n, $decimals, ',', '.');
 }
 
 function fmt_money(float|int $n, string $currency = 'RON'): string
