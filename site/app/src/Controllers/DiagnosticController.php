@@ -201,8 +201,8 @@ final class DiagnosticController extends Controller
                 'data' => ['preferred' => $method, 'finance_included' => $includeFinance]]);
             Contacts::notifyNewRequest($contact, 'diagnostic_discussion', $rid);
             $notice = $method === 'telefon'
-                ? t('Mulțumim, {nume}. Rezultatul tău a ajuns la {cine} și nu va trebui să repeți răspunsurile. Te sunăm în cel mult două zile lucrătoare.', ['{nume}' => $name, '{cine}' => Site::firstName()])
-                : t('Mulțumim, {nume}. Rezultatul tău a ajuns la {cine} și nu va trebui să repeți răspunsurile. Îți scriem în cel mult două zile lucrătoare.', ['{nume}' => $name, '{cine}' => Site::firstName()]);
+                ? t('Mulțumim, {nume}. Rezultatul tău a ajuns la un reprezentant Radiant Consulting și nu va trebui să repeți răspunsurile. Te sunăm în cel mult două zile lucrătoare.', ['{nume}' => $name])
+                : t('Mulțumim, {nume}. Rezultatul tău a ajuns la un reprezentant Radiant Consulting și nu va trebui să repeți răspunsurile. Îți scriem în cel mult două zile lucrătoare.', ['{nume}' => $name]);
         }
         if ($marketing && $email !== '') {
             Consent::request($contact, 'diagnostic ' . $kind);

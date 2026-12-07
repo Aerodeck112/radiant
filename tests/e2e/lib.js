@@ -117,7 +117,23 @@ function mails(to) {
 // Formularele publice au un timp minim de completare (protecție anti-spam).
 const human = (page) => page.waitForTimeout(3300);
 
+/**
+ * Regula clientului: pe site nu apare numele unei persoane. Parcurge paginile din sitemap (română și engleză)
+ * și adresele date în plus; întoarce adresele al căror HTML conține numele.
+ */
+const PERSON_NAME = /angelo|mitache/i;
+async function pagesWithPersonName(page, extra = []) {
+  const xml = await (await fetch(BASE + '/sitemap.xml')).text();
+  const paths = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]).pathname);
+  const all = [...new Set([...paths, ...extra])];
+  const bad = [];
+  for (const u of all) {
+    await page.goto(BASE + u);
+    if (PERSON_NAME.test(await page.content())) bad.push(u);
+  }
+  return { checked: all.length, bad };
+}
 async function browser() { return chromium.launch(); }
 function errorsOf(page) { const errs = []; page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error' && !/status of 4\d\d/.test(m.text())) errs.push(m.text()); }); return errs; }
 
-module.exports = { resetRateLimits, php, startMail, stopMail, mails, human, BASE, DB, SITE_ROOT, SHOTS, devices, check, summary, sql, cron, totp, ensureUser, login, runRadar, browser, errorsOf, results };
+module.exports = { pagesWithPersonName, PERSON_NAME, resetRateLimits, php, startMail, stopMail, mails, human, BASE, DB, SITE_ROOT, SHOTS, devices, check, summary, sql, cron, totp, ensureUser, login, runRadar, browser, errorsOf, results };

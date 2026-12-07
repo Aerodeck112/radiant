@@ -21,6 +21,12 @@ Pachete: `radiant-consulting-update-v1.1.0.zip` (actualizare semnată, din admin
 **Mod de mentenanță**
 - *Administrare → Mentenanță*: pornire / oprire, titlu și mesaj în română și engleză, durata estimată. Vizitatorii primesc 503 cu `Retry-After`; echipa autentificată vede site-ul, cu o bandă de avertizare. Pornirea și oprirea se trec în jurnalul de audit.
 
+**Fără numele unei persoane pe site**
+- Butoanele și titlurile „Discută cu Angelo” devin „Discută cu un reprezentant Radiant Consulting” (în engleză „Talk to a Radiant Consulting representative”), în antet, subsol, Contact, domeniile de consultanță, Despre, rezultatul Radarului, mesajele de confirmare și raportul pe e-mail.
+- Textele din *Despre* și descrierile SEO vorbesc despre firmă; rândul „Reprezentant” a dispărut din *Date societate*; imaginea de distribuire nu mai conține numele. Câmpul *Reprezentant legal* din Setări rămâne doar intern, iar câmpul „Prenume folosit în butoane” a fost eliminat.
+- Pe site-urile instalate, actualizarea înlocuiește aceste formulări și în paginile editate, în revizii și în setări.
+- Teste automate pentru regulă: sursa site-ului și toate paginile publice, în ambele limbi.
+
 **Actualizarea**
 - Migrația `0003_bilingv` adaugă coloanele noi și traducerile. Conținutul editat în administrare nu se suprascrie; un site instalat înainte de noua structură a primei pagini primește și paginile noi.
 - Dacă Radarul publicat a fost modificat, textele în engleză se pun într-o ciornă nouă, de verificat și publicat; altfel se adaugă direct în versiunea publicată.

@@ -1,6 +1,6 @@
 # Radiant Advanced Consulting — site și administrare
 
-Site de prezentare pentru Radiant Advanced Consulting SRL (Angelo Daniel Mitache): business coaching, organizare, sisteme de lucru și vânzări. Include diagnosticul interactiv **Radarul Radiant** și un panou de administrare propriu, cu:
+Site de prezentare pentru Radiant Advanced Consulting SRL: business coaching, organizare, sisteme de lucru și vânzări. Include diagnosticul interactiv **Radarul Radiant** și un panou de administrare propriu, cu:
 - CRM;
 - editor de conținut;
 - versiuni ale diagnosticului;

@@ -318,6 +318,19 @@ eq(Finance::parseAmount('1,250,000.50'), 1250000.5, '„1,250,000.50” → 1250
 eq(Finance::parseAmount('3,000,000'), 3000000.0, '„3,000,000” → 3000000');
 eq(Finance::parseAmount('240,000'), 240000.0, '„240,000” → 240000 (virgulă pentru mii)');
 
+group('Regula clientului: fără numele unei persoane pe site');
+$withName = [];
+$it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(__DIR__ . '/../site', FilesystemIterator::SKIP_DOTS));
+foreach ($it as $f) {
+    $rel = str_replace('\\', '/', substr($f->getPathname(), strlen(__DIR__ . '/../site/')));
+    if (!preg_match('~\.(php|js|css|html|txt|json|svg|webmanifest)$~', $rel) || $rel === 'app/src/Upgrade.php' || str_starts_with($rel, 'uploads/')) { continue; }
+    if (preg_match('~\bangelo\b|mitache~i', (string) file_get_contents($f->getPathname()))) { $withName[] = $rel; }
+}
+eq($withName, [], 'niciun fișier al site-ului (texte, șabloane, traduceri, conținut inițial) nu conține numele (Upgrade.php îl conține doar ca să-l înlocuiască)');
+$upg = Radiant\Upgrade::NAME_REPLACEMENTS;
+ok(!array_filter($upg, static fn($v) => (bool) preg_match('~angelo|mitache~i', $v)), 'înlocuirile pentru site-urile instalate nu reintroduc numele');
+eq(strtr('<p>Radiant Advanced Consulting SRL este condusă de Angelo Daniel Mitache. Lucrăm cu echipe.</p>', $upg), '<p>Radiant Advanced Consulting SRL este un cabinet de consultanță. Lucrăm cu echipe.</p>', 'textul vechi din Despre devine o frază despre firmă');
+
 group('Radarul în engleză');
 $defBi = $def;
 $defBi['en'] = require __DIR__ . '/../site/app/seed/diagnostic_en.php';

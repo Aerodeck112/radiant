@@ -2,4 +2,5 @@
 - Fila English în editorul de conținut, al primei pagini și al Radarului; traducerile sunt marcate „de verificat”.
 - Radarul în engleză (întrebări, rezultat, raport pe e-mail) și în stilul primei pagini.
 - Mod de mentenanță în Administrare → Mentenanță.
+- Fără numele reprezentantului pe site: „Discută cu un reprezentant Radiant Consulting”.
 - Migrația 0003_bilingv: coloanele pentru engleză și traducerile; conținutul editat de tine nu se suprascrie.

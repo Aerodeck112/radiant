@@ -12,8 +12,7 @@ foreach ($media as $m) { $mediaOpts[(string) $m['id']] = '#' . $m['id'] . ' · '
   <section class="adm-card">
     <h2>Firma</h2>
     <?= $in('company__name', 'Denumire', ['required' => true, 'maxlength' => 160]) ?>
-    <?= $in('company__representative', 'Reprezentant', ['maxlength' => 120]) ?>
-    <?= $in('company__cta_name', 'Prenume folosit în butoane', ['maxlength' => 60, 'hint' => 'De exemplu: „Discută cu Angelo”.']) ?>
+    <?= $in('company__representative', 'Reprezentant legal (intern)', ['maxlength' => 120, 'hint' => 'Nu apare pe site. Pe site, butoanele spun „Discută cu un reprezentant Radiant Consulting”.']) ?>
     <div class="form-grid">
       <?= $in('company__cui', 'CUI', ['maxlength' => 20]) ?>
       <?= $in('company__reg_com', 'Nr. Registrul Comerțului', ['maxlength' => 40]) ?>
@@ -46,6 +45,7 @@ foreach ($media as $m) { $mediaOpts[(string) $m['id']] = '#' . $m['id'] . ' · '
   </section>
   <section class="adm-card">
     <h2>Pagina Despre</h2>
+    <p class="small muted">Pe site nu apare numele unei persoane: textul vorbește despre firmă și despre echipă.</p>
     <?= Form::check('about__bio_enabled', 'Afișează textul de prezentare', (bool) $v['about__bio_enabled']) ?>
     <?= $in('about__bio_title', 'Titlu', ['maxlength' => 120]) ?>
     <?= Form::textarea('about__bio', 'Text de prezentare', $v, $errors, ['rows' => 6, 'maxlength' => 3000, 'hint' => 'Doar informații verificate (experiență, proiecte). Paragrafele se separă printr-un rând liber.']) ?>

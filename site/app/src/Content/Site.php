@@ -27,15 +27,13 @@ final class Site
         return (string) self::s('company', 'name', 'Radiant Advanced Consulting SRL');
     }
 
+    /**
+     * Reprezentantul legal, păstrat doar intern (administrare). Regula clientului: numele unei persoane
+     * nu apare nicăieri pe site; butoanele spun „Discută cu un reprezentant Radiant Consulting”.
+     */
     public static function representative(): string
     {
-        return (string) self::s('company', 'representative', 'Angelo Daniel Mitache');
-    }
-
-    /** Prenumele folosit în CTA-uri („Discută cu Angelo”). */
-    public static function firstName(): string
-    {
-        return (string) self::s('company', 'cta_name', 'Angelo');
+        return (string) self::s('company', 'representative', '');
     }
 
     public static function contactEmail(): string

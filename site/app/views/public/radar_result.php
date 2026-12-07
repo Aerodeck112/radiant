@@ -14,7 +14,6 @@ $rawJson = json_encode($raw, JSON_UNESCAPED_UNICODE) ?: '{}';
 $omit = [t('Prefer să omit'), 'Prefer să omit', 'Prefer not to say'];
 $hasFinance = !in_array($f['revenue_label'], $omit, true) || !in_array($f['profit_label'], $omit, true) || !in_array($f['employees_label'], $omit, true);
 $err = static fn(string $k) => isset($errors[$k]) ? '<p class="err" id="' . $k . '-err">' . e($errors[$k]) . '</p>' : '';
-$who = Site::firstName();
 $eb = static fn(string $n, string $text): string => '<p class="eyebrow"><span class="eb-n">' . e($n) . '</span><span class="eb-sep" aria-hidden="true">/</span><span>' . e($text) . '</span></p>';
 ?>
 <div class="result" data-result>
@@ -100,8 +99,8 @@ $eb = static fn(string $n, string $text): string => '<p class="eyebrow"><span cl
     </section>
     <section class="action-panel" aria-labelledby="act-talk">
       <?= $eb('07', t('Discuția')) ?>
-      <h3 id="act-talk"><?= e(t('Vreau să discut rezultatul cu {nume}', ['{nume}' => $who])) ?></h3>
-      <p class="muted"><?= e(t('Rezultatul ajunge direct la {nume}, ca să nu repeți răspunsurile.', ['{nume}' => $who])) ?></p>
+      <h3 id="act-talk"><?= e(t('Vreau să discut rezultatul cu un reprezentant Radiant Consulting')) ?></h3>
+      <p class="muted"><?= e(t('Rezultatul ajunge direct la un reprezentant Radiant Consulting, ca să nu repeți răspunsurile.')) ?></p>
       <form class="form" method="post" action="<?= e(url('/radar/discutie')) ?>" data-dx-action novalidate>
         <?= FormGuard::fields('radar') ?>
         <input type="hidden" name="raw" value="<?= e($rawJson) ?>">

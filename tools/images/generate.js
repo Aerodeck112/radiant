@@ -1,6 +1,7 @@
 // Generează imaginea de partajare (Open Graph) și manifestul site-ului, cu logoul oficial.
 // Rulare (din rădăcina depozitului): python3 tools/images/logo.py, apoi node tools/images/generate.js
 // logo.py produce variantele logoului și iconițele; acest script le folosește pentru og-default.jpg.
+// Regula clientului: fără numele unei persoane în imagine (vezi CLAUDE.md).
 // Necesită Playwright cu Chromium. Fonturile sunt cele din site/assets/fonts.
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -16,8 +17,8 @@ const og = `<div style="position:relative;width:1200px;height:630px;overflow:hid
   <img src="file://${IMG}/marca-radiant-880.webp" style="position:absolute;right:-70px;top:65px;width:500px;height:500px">
   <div style="position:absolute;left:84px;top:78px;width:660px">
     <img src="file://${IMG}/logo-radiant-negativ.webp" style="height:84px;width:auto;display:block">
-    <div style="font-family:IS;font-size:76px;line-height:1.02;margin-top:46px;letter-spacing:-.005em">Business coaching,<br>organizare și vânzări<br>pentru firme</div>
-    <div style="font-size:26px;color:${C.silver};margin-top:30px;line-height:1.4">Angelo Daniel Mitache</div>
+    <div style="font-family:IS;font-size:76px;line-height:1.02;margin-top:46px;letter-spacing:-.005em">We Shape Systems.<br>People Shape<br><span style="color:${C.gold}">the Future.</span></div>
+    <div style="font-size:26px;color:${C.silver};margin-top:30px;line-height:1.4">Consultanță strategică, sistematizare și transformare organizațională</div>
   </div>
   <div style="position:absolute;left:0;right:0;bottom:0;height:24px;border-top:1px solid rgba(201,164,92,.6)">${ruler}</div>
 </div>`;

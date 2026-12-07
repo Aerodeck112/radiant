@@ -38,6 +38,7 @@ const L = require('./lib');
   L.check(/Net margin: 8(\.0)?%/.test(txt), 'marja netă calculată din sume scrise în stil englezesc (3,000,000 / 240,000 → 8%)');
   L.check(/150,000 RON per year/.test(txt), 'cifra de afaceri pe angajat afișată cu separatorul englezesc');
   L.check(!/[ăîșțâ]/i.test(txt.replace(/Radiant/g, '')), 'rezultatul nu conține text în română');
+  L.check(!L.PERSON_NAME.test(txt) && /Radiant Consulting representative/.test(txt), 'rezultatul propune discuția cu un reprezentant Radiant Consulting, fără numele unei persoane');
   await p.locator('[data-result]').screenshot({ path: L.SHOTS + '/10-radar-en-rezultat.png' }).catch(() => {});
   await L.human(p);
   const form = p.locator('form[action$="/en/radar/report"]');
@@ -53,11 +54,16 @@ const L = require('./lib');
   const m = L.mails(email).join('\n');
   L.check(/Your report: the Radiant Radar/i.test(m), 'subiectul raportului este în engleză');
   L.check(/Priority to check/.test(m) && /Action for the next 7 days/.test(m), 'conținutul raportului este în engleză');
+  L.check(!L.PERSON_NAME.test(m), 'raportul pe e-mail nu conține numele unei persoane');
 
   // Radarul în română rămâne neschimbat
   await p.evaluate(() => sessionStorage.clear());
   await p.goto(L.BASE + '/radar');
   L.check(/Două minute despre cum funcționează firma ta/.test(await p.locator('.dx-step:not([hidden]) > legend').innerText()), 'Radarul în română își păstrează textele');
+  const ro = await L.runRadar(p, { answers: 1 });
+  L.check(!L.PERSON_NAME.test(ro) && /reprezentant Radiant Consulting/.test(ro), 'rezultatul în română: discuția cu un reprezentant Radiant Consulting, fără nume');
+  const scan = await L.pagesWithPersonName(p, ['/radar', '/en/radar', '/abonare', '/en/subscribe', '/nu-exista', '/en/nu-exista']);
+  L.check(scan.bad.length === 0, `regula „fără numele unei persoane pe site”: ${scan.checked} pagini în română și engleză verificate` + (scan.bad.length ? ': ' + scan.bad.join(', ') : ''));
   L.check(errs.length === 0, 'fără erori JavaScript' + (errs.length ? ': ' + errs.join(' | ') : ''));
   await b.close(); L.stopMail(); L.summary('traseul 10');
 })();

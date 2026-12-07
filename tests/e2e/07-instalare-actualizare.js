@@ -11,7 +11,7 @@ const REPO = path.resolve(__dirname, '..', '..');
 const INSTALL_ZIP = path.join(__dirname, '.packages', 'install-1.0.0-86203be.zip');   // versiunea 1.0.0 livrată
 const UPDATE_ZIP = path.join(__dirname, '.packages', 'update-1.0.1.zip');
 const DBUSER = 'radiantc_user', DBPASS = 'ZipTest-Pass-2026';
-const ADMIN = { email: 'angelo@example.test', pass: 'Cafea-cu-lapte-la-7-dimineata' };
+const ADMIN = { email: 'admin@example.test', pass: 'Cafea-cu-lapte-la-7-dimineata' };
 const ver = () => fs.readFileSync(L.SITE_ROOT + '/app/version.php', 'utf8').match(/'([\d.]+)'/)[1];
 
 (async () => {
@@ -40,7 +40,7 @@ const ver = () => fs.readFileSync(L.SITE_ROOT + '/app/version.php', 'utf8').matc
   const code = fs.readFileSync(L.SITE_ROOT + '/app/install-code.php', 'utf8').match(/[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}/)[0];
   await p.fill('#install_code', 'AAAA-BBBB-CCCC');
   await p.fill('#db_name', L.DB); await p.fill('#db_user', DBUSER); await p.fill('#db_pass', DBPASS);
-  await p.fill('#admin_name', 'Angelo Test'); await p.fill('#admin_email', ADMIN.email);
+  await p.fill('#admin_name', 'Administrator Test'); await p.fill('#admin_email', ADMIN.email);
   await p.fill('#admin_pass', ADMIN.pass); await p.fill('#admin_pass2', ADMIN.pass);
   await Promise.all([p.waitForLoadState('load'), p.click('form button[type=submit]')]);
   L.check(/codul|cod/i.test(await p.textContent('body')) && !/Instalarea s-a încheiat/.test(await p.textContent('body')), 'cod de instalare greșit → refuzat');

@@ -9,6 +9,7 @@ return [
         'Radarul funcționează și în engleză: întrebări, rezultat și raportul pe e-mail. Pagina Radarului are designul primei pagini.',
         'Mod de mentenanță în Administrare → Mentenanță: vizitatorii văd o pagină „revenim în curând” (română sau engleză), iar echipa autentificată vede site-ul normal.',
         'Meniurile, setările SEO, textul „Despre” și acordul de marketing au câmpuri în engleză.',
+        'Pe site nu mai apare numele reprezentantului: butoanele și titlurile spun „Discută cu un reprezentant Radiant Consulting”, inclusiv în paginile editate și în imaginea de distribuire.',
         'Conținutul pe care l-ai editat nu este suprascris; paginile neatinse primesc textele noi.',
     ],
 ];

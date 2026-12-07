@@ -24,8 +24,8 @@ Bifează fiecare rând înainte de a anunța site-ul. Multe dintre ele sunt veri
 - [ ] E-mail și telefon de contact completate
 - [ ] Politica de confidențialitate și politica de cookie-uri completate **și validate juridic** (bifa „validat juridic” în editor), fără mențiunea „[DE COMPLETAT]”
 - [ ] Textul de consimțământ pentru materiale prin e-mail verificat (*Setări → Confidențialitate*)
-- [ ] Pagina *Despre*: biografia lui Angelo completată cu date reale sau lăsată dezactivată
-- [ ] Fotografia lui Angelo (opțional) încărcată cu text alternativ
+- [ ] Pagina *Despre*: textul de prezentare (despre firmă și echipă, fără numele unei persoane) completat cu date reale sau lăsat dezactivat
+- [ ] Pe site nu apare numele reprezentantului nicăieri (butoanele spun „Discută cu un reprezentant Radiant Consulting”); câmpul *Reprezentant legal* din Setări este doar intern
 - [ ] Secțiunea „Ce spun clienții” rămâne dezactivată până există testimoniale reale, cu acordul scris al clienților
 - [ ] Logoul oficial (inclus în site) verificat în antet, subsol, e-mailuri și pe iconița din fila browserului; numele afișat în logo este „Radiant Consulting”, denumirea juridică „Radiant Advanced Consulting SRL” apare în subsol și în paginile legale
 - [ ] Prețurile nu sunt afișate decât dacă au fost aprobate

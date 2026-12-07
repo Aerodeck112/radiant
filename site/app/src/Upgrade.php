@@ -165,10 +165,89 @@ final class Upgrade
         // 7. Radarul: textele în engleză.
         $this->notes = array_merge($this->notes, \Radiant\Diagnostic\Versions::addEnglish($this->db));
 
+        // 8. Regula clientului: numele unei persoane nu apare pe site.
+        $n = $this->removePersonName();
+        if ($n) {
+            $this->notes[] = "Numele reprezentantului a fost scos de pe site ($n înregistrări): butoanele spun acum „Discută cu un reprezentant Radiant Consulting”.";
+        }
+
         if ($preV2) {
             $this->notes[] = 'Site instalat înainte de structura nouă: au fost adăugate paginile Filosofie, Business Lab și cele 8 domenii de consultanță.';
         }
         Lang::flush();
         return $this->notes;
+    }
+
+    /** Formulările din versiunile anterioare care numeau o persoană → formulări despre firmă. */
+    public const NAME_REPLACEMENTS = [
+        'Discută cu Angelo' => 'Discută cu un reprezentant Radiant Consulting',
+        'Talk to Angelo' => 'Talk to a Radiant Consulting representative',
+        'este un cabinet de consultanță condus de Angelo Daniel Mitache.' => 'este un cabinet de consultanță.',
+        'este condusă de Angelo Daniel Mitache.' => 'este un cabinet de consultanță.',
+        ', condusă de Angelo Daniel Mitache:' => ':',
+        'cu Angelo Daniel Mitache.' => 'cu un reprezentant Radiant Consulting.',
+        'is a consulting firm led by Angelo Daniel Mitache.' => 'is a consulting firm.',
+        ', led by Angelo Daniel Mitache:' => ':',
+        'with Angelo Daniel Mitache.' => 'with a Radiant Consulting representative.',
+    ];
+
+    /**
+     * Regula clientului: pe site nu apare numele unei persoane (nici în butoane, nici în texte).
+     * Înlocuiește formulările cunoscute din conținutul salvat (pagini, revizii, setări), inclusiv în paginile
+     * editate; scoate prenumele folosit în butoane și titlul biografiei cu numele. Idempotentă.
+     * Întoarce numărul de înregistrări modificate.
+     */
+    public function removePersonName(): int
+    {
+        $walk = static function (mixed $v) use (&$walk): mixed {
+            if (is_string($v)) {
+                return strtr($v, self::NAME_REPLACEMENTS);
+            }
+            if (is_array($v)) {
+                foreach ($v as $k => $item) {
+                    $v[$k] = $walk($item);
+                }
+            }
+            return $v;
+        };
+        $fix = static function (?string $json) use ($walk): ?string {
+            if ($json === null || $json === '') {
+                return $json;
+            }
+            $data = json_decode($json, true);
+            return $data === null ? $json : json_enc($walk($data));
+        };
+        $changed = 0;
+        foreach ($this->db->all("SELECT id, draft_json, published_json FROM {p}pages WHERE draft_json LIKE '%Angelo%' OR published_json LIKE '%Angelo%'") as $r) {
+            $this->db->update('pages', ['draft_json' => $fix($r['draft_json']), 'published_json' => $fix($r['published_json'])], 'id = :id', ['id' => $r['id']]);
+            $changed++;
+        }
+        foreach ($this->db->all("SELECT id, data FROM {p}page_revisions WHERE data LIKE '%Angelo%'") as $r) {
+            $this->db->update('page_revisions', ['data' => $fix($r['data'])], 'id = :id', ['id' => $r['id']]);
+            $changed++;
+        }
+        $st = new Settings($this->db);
+        foreach ($this->db->all("SELECT name, value FROM {p}settings WHERE value LIKE '%Angelo%' OR name IN ('company', 'about')") as $r) {
+            $data = json_decode((string) $r['value'], true);
+            if (!is_array($data)) {
+                continue;
+            }
+            $new = $walk($data);
+            if ($r['name'] === 'company') {
+                unset($new['cta_name']);
+            }
+            if ($r['name'] === 'about') {
+                foreach (['bio_title', 'bio_title_en'] as $k) {
+                    if (isset($new[$k]) && preg_match('~angelo|mitache~i', (string) $new[$k])) {
+                        $new[$k] = '';
+                    }
+                }
+            }
+            if ($new !== $data) {
+                $st->set((string) $r['name'], $new);
+                $changed++;
+            }
+        }
+        return $changed;
     }
 }

@@ -155,7 +155,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         'user' => field('db_user'), 'pass' => (string) ($_POST['db_pass'] ?? ''), 'prefix' => strtolower(field('db_prefix', 'rac_'))];
     $baseUrl = rtrim(field('base_url', detected_base_url()), '/');
     $company = field('company_name', 'Radiant Advanced Consulting SRL');
-    $rep = field('representative', 'Angelo Daniel Mitache');
+    $rep = field('representative', '');
     $contactEmail = field('contact_email');
     $adminName = field('admin_name');
     $adminEmail = mb_strtolower(field('admin_email'));
@@ -331,7 +331,6 @@ render('Instalare', '<h1>Instalarea site-ului</h1>'
     . '<section><h2>4. Site și firmă</h2><div class="grid">'
     . $in('base_url', 'Adresa site-ului', 'url', detected_base_url(), ' required', 'Detectată automat. Folosește https:// după ce certificatul SSL este activ.')
     . $in('company_name', 'Denumirea firmei', 'text', 'Radiant Advanced Consulting SRL', ' required')
-    . $in('representative', 'Reprezentant', 'text', 'Angelo Daniel Mitache')
     . $in('contact_email', 'E-mail de contact afișat pe site (opțional)', 'email', '', '', 'Poți completa ulterior din Administrare → Setări.')
     . '</div></section>'
     . '<section><h2>5. Primul administrator</h2><div class="grid">'

@@ -43,7 +43,7 @@ final class SettingsController extends AdminController
         $s = $this->settings();
         $errors = [];
         $groups = [
-            'company' => ['name' => 160, 'representative' => 120, 'cta_name' => 60, 'cui' => 20, 'reg_com' => 40, 'address' => 255, 'capital' => 60],
+            'company' => ['name' => 160, 'representative' => 120, 'cui' => 20, 'reg_com' => 40, 'address' => 255, 'capital' => 60],
             'contact' => ['email' => 190, 'phone' => 40, 'hours' => 120, 'linkedin' => 255],
             'site' => ['brand_name' => 120, 'working_name' => 120],
             'seo' => ['title_suffix' => 80, 'home_title' => 120, 'home_description' => 320, 'home_title_en' => 120, 'home_description_en' => 320],

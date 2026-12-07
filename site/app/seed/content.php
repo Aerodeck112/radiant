@@ -334,12 +334,12 @@ $how = [
 $about = [
     'title' => 'Despre noi',
     'title_lines' => 'Despre Radiant|Advanced Consulting',
-    'lead' => 'Radiant Advanced Consulting SRL este un cabinet de consultanță condus de Angelo Daniel Mitache. Lucrăm cu antreprenori și echipe de management din firme mici, medii și mari.',
+    'lead' => 'Radiant Advanced Consulting SRL este un cabinet de consultanță. Lucrăm cu antreprenori și echipe de management din firme mici, medii și mari.',
     'blocks' => [
         $S('Ce facem', 'Consultanță strategică, sistematizare și transformare organizațională', '<p>Proiectăm și implementăm soluții integrate de management, adaptate realității și obiectivelor fiecărei organizații: strategie, organizare, procese, performanță, calitate, vânzări, digitalizare și resurse umane. Domeniile sunt descrise în pagina <a href="/consultanta">Consultanță</a>.</p><p>Nu pornim de la un pachet standard, ci de la o problemă pe care o aduci la masă: oferte care se pierd, decizii care ajung toate la proprietar, echipe care lucrează fiecare în alt fel.</p>'),
         $S('Cum lucrăm', 'În firmă, cu oamenii care fac munca', '<p>Fiecare intervenție se încheie cu instrumente pe care echipa le folosește efectiv: o fișă de urmărire, reguli de decizie scrise, un ritm de ședințe. Verificăm după câteva săptămâni dacă sunt folosite și le ajustăm.</p><p>Etapele sunt descrise în pagina <a href="/metodologie">Metodologia Radiant</a>.</p>'),
         $S('Cu cine lucrăm', 'Trei situații frecvente', '<ul><li>Antreprenorul implicat în fiecare decizie, care vrea să conducă firma, nu doar să o țină în funcțiune.</li><li>Firma în creștere care are nevoie de responsabilități clare.</li><li>Organizația cu mai multe echipe care vrea să standardizeze execuția.</li></ul>'),
-        $CTA('Vrei să ne cunoaștem?', 'O discuție de 30–45 de minute este suficientă ca să vedem dacă putem ajuta.', 'Discută cu Angelo', '/contact'),
+        $CTA('Vrei să ne cunoaștem?', 'O discuție de 30–45 de minute este suficientă ca să vedem dacă putem ajuta.', 'Discută cu un reprezentant Radiant Consulting', '/contact'),
     ],
 ];
 
@@ -378,7 +378,7 @@ $company = [
 
 $seed = [
     'settings' => [
-        'company' => ['name' => 'Radiant Advanced Consulting SRL', 'representative' => 'Angelo Daniel Mitache', 'cta_name' => 'Angelo',
+        'company' => ['name' => 'Radiant Advanced Consulting SRL', 'representative' => '',
             'cui' => '', 'reg_com' => '', 'address' => '', 'capital' => ''],
         'contact' => ['email' => '', 'phone' => '', 'hours' => '', 'linkedin' => ''],
         'site' => ['brand_name' => 'Radiant Advanced Consulting', 'working_name' => 'radiant consulting.ro', 'logo_dark' => 0, 'logo_light' => 0, 'og_image' => 0],
@@ -387,7 +387,7 @@ $seed = [
             'home_title' => 'Consultanță strategică și transformare organizațională',
             'home_description' => 'Consultanță strategică, sistematizare și transformare organizațională pentru companiile care își propun să evolueze: strategie, organizare, procese, performanță, calitate, vânzări, digitalizare și resurse umane.',
         ],
-        'about' => ['bio_enabled' => false, 'bio_title' => 'Angelo Daniel Mitache', 'bio' => '', 'bio_en' => '', 'photo_enabled' => false, 'photo_media_id' => 0],
+        'about' => ['bio_enabled' => false, 'bio_title' => '', 'bio' => '', 'bio_en' => '', 'photo_enabled' => false, 'photo_media_id' => 0],
         'notify' => ['emails' => []],
         'mail' => ['from_email' => '', 'from_name' => 'Radiant Advanced Consulting', 'reply_to' => '', 'batch_limit' => 40, 'webhook_token' => ''],
         'smtp' => ['transport' => 'smtp', 'host' => '', 'port' => 587, 'encryption' => 'tls', 'user' => '', 'pass_enc' => '', 'verify_peer' => true],
@@ -534,9 +534,9 @@ $seed = [
         'lab' => ['slug' => 'business-lab', 'type' => 'page', 'c' => ['title' => 'Radiant Business Lab', 'title_lines' => 'Descoperă ce fel|de companie ai',
             'lead' => 'Explorează performanța, maturitatea organizațională și potențialul de dezvoltare al companiei tale prin instrumentele interactive Radiant.',
             'seo_description' => 'Radiant Business Lab: Business Diagnostic (Radarul Radiant) și instrumente de lucru pentru companii. Alte instrumente sunt în dezvoltare.', 'blocks' => []]],
-        'about' => ['slug' => 'despre', 'type' => 'page', 'c' => $about + ['seo_description' => 'Radiant Advanced Consulting SRL, condusă de Angelo Daniel Mitache: consultanță strategică, sistematizare și transformare organizațională.']],
-        'contact' => ['slug' => 'contact', 'type' => 'page', 'c' => ['title' => 'Discută cu Angelo', 'lead' => 'Spune-ne pe scurt ce se întâmplă în firmă. Îți răspundem în cel mult două zile lucrătoare.',
-            'seo_description' => 'Scrie-ne despre situația din firma ta. Stabilim o discuție de 30–45 de minute cu Angelo Daniel Mitache.', 'blocks' => []]],
+        'about' => ['slug' => 'despre', 'type' => 'page', 'c' => $about + ['seo_description' => 'Radiant Advanced Consulting SRL: consultanță strategică, sistematizare și transformare organizațională.']],
+        'contact' => ['slug' => 'contact', 'type' => 'page', 'c' => ['title' => 'Discută cu un reprezentant Radiant Consulting', 'lead' => 'Spune-ne pe scurt ce se întâmplă în firmă. Îți răspundem în cel mult două zile lucrătoare.',
+            'seo_description' => 'Scrie-ne despre situația din firma ta. Stabilim o discuție de 30–45 de minute cu un reprezentant Radiant Consulting.', 'blocks' => []]],
         'offer' => ['slug' => 'solicita-oferta', 'type' => 'page', 'c' => ['title' => 'Solicită o ofertă', 'lead' => 'Pentru un serviciu, un program pentru echipă sau o combinație. Cu cât descrii mai concret situația, cu atât propunerea va fi mai precisă.',
             'seo_description' => 'Cere o ofertă pentru consultanță strategică, organizare, procese, performanță, vânzări și marketing sau programe de vânzări.',
             'blocks' => [$S('Ce urmează', 'După ce trimiți cererea', '<ol><li>Îți răspundem în cel mult două zile lucrătoare, de obicei cu câteva întrebări.</li><li>Stabilim o discuție de 30–45 de minute.</li><li>Primești o propunere scrisă: ce facem, în ce etape, cu ce rezultat verificabil la final.</li></ol><p>Prețul depinde de durata și formatul colaborării și apare doar în propunerea scrisă.</p>')]]],

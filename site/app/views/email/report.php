@@ -36,5 +36,5 @@ $hasFinance = !in_array($f['revenue_label'], $omit, true) || !in_array($f['profi
 <tr><td style="padding:8px 0;border-bottom:1px solid #ece6d8;"><span style="color:#5d6068;"><?= e($s['question']) ?></span><br><strong><?= e($s['answer']) ?></strong></td></tr>
 <?php endforeach; ?>
 </table>
-<p style="margin:24px 0 8px;"><?= e(t('Dacă vrei să discutăm rezultatul, răspunde la acest e-mail sau scrie-ne din pagina de contact. {nume} îl va avea în față, ca să nu fie nevoie să repeți răspunsurile.', ['{nume}' => Site::firstName()])) ?></p>
+<p style="margin:24px 0 8px;"><?= e(t('Dacă vrei să discutăm rezultatul, răspunde la acest e-mail sau scrie-ne din pagina de contact. Un reprezentant Radiant Consulting îl va avea în față, ca să nu fie nevoie să repeți răspunsurile.')) ?></p>
 <p style="margin:0 0 8px;"><a href="<?= e(url('/contact', true)) ?>" style="display:inline-block;background:#c9a45c;color:#0d0e10;text-decoration:none;padding:12px 18px;font-weight:bold;"><?= e(t('Discută rezultatul')) ?></a></p>

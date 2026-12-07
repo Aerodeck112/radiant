@@ -16,7 +16,7 @@ $lines = static fn(string $t, string $fallback): string => $t !== ''
     <?php if ($c['lead'] !== ''): ?><p class="lead"><?= e($c['lead']) ?></p><?php endif; ?>
     <div class="btn-row">
       <a class="btn btn--gold" href="<?= e(url('/solicita-oferta?serviciu=' . $p['slug'])) ?>"><?= e(t('Solicită o ofertă')) ?> <span class="arr" aria-hidden="true"></span></a>
-      <a class="btn btn--ghost" href="<?= e(url('/contact')) ?>"><?= e(t('Discută cu {nume}', ['{nume}' => Site::firstName()])) ?></a>
+      <a class="btn btn--ghost" href="<?= e(url('/contact')) ?>"><?= e(t('Discută cu un reprezentant Radiant Consulting')) ?></a>
     </div>
   </div>
 </section>

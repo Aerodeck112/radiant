@@ -5,7 +5,6 @@ use Radiant\Form;
 use Radiant\Security\FormGuard;
 use Radiant\View;
 $c = $p['c'] ?? ['title' => 'Contact', 'lead' => '', 'blocks' => []];
-$name = Site::firstName();
 ?>
 <section class="page-hero theme-dark">
   <div class="wrap">
@@ -39,7 +38,7 @@ $name = Site::firstName();
       <?php if ($global !== ''): ?><div class="alert alert--err" role="alert"><?= e(t($global)) ?></div><?php endif; ?>
       <?= Form::errorSummary($errors) ?>
       <form class="form" method="post" action="<?= e(url('/contact')) ?>" novalidate data-validate>
-        <h2 class="h3"><?= e(t('Discută cu {nume}', ['{nume}' => $name])) ?></h2>
+        <h2 class="h3"><?= e(t('Discută cu un reprezentant Radiant Consulting')) ?></h2>
         <?= FormGuard::fields('contact') ?>
         <input type="hidden" name="source_page" value="/contact">
         <?= Form::input('name', 'Numele tău', $values, $errors, ['required' => true, 'autocomplete' => 'name', 'maxlength' => 160]) ?>

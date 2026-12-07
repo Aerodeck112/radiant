@@ -21,7 +21,7 @@ const WITH_101 = process.env.WITH_101 === '1';
 const UPDATE_101 = PK + '/update-1.0.1.zip';
 const UPDATE_110 = REPO + '/releases/radiant-consulting-update-v1.1.0.zip';
 const DBUSER = 'radiantc_user', DBPASS = 'ZipTest-Pass-2026';
-const ADMIN = { email: 'angelo@example.test', pass: 'Cafea-cu-lapte-la-7-dimineata' };
+const ADMIN = { email: 'admin@example.test', pass: 'Cafea-cu-lapte-la-7-dimineata' };
 const ver = () => fs.readFileSync(L.SITE_ROOT + '/app/version.php', 'utf8').match(/'([\d.]+)'/)[1];
 const label = path.basename(BASE_ZIP, '.zip') + (WITH_101 ? ' + 1.0.1' : '');
 
@@ -55,7 +55,7 @@ async function applyUpdate(p, zip) {
   const code = fs.readFileSync(L.SITE_ROOT + '/app/install-code.php', 'utf8').match(/[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}/)[0];
   await p.fill('#install_code', code);
   await p.fill('#db_name', L.DB); await p.fill('#db_user', DBUSER); await p.fill('#db_pass', DBPASS);
-  await p.fill('#admin_name', 'Angelo Test'); await p.fill('#admin_email', ADMIN.email);
+  await p.fill('#admin_name', 'Administrator Test'); await p.fill('#admin_email', ADMIN.email);
   await p.fill('#admin_pass', ADMIN.pass); await p.fill('#admin_pass2', ADMIN.pass);
   await Promise.all([p.waitForNavigation({ timeout: 60000 }), p.click('form button[type=submit]')]);
   const instBody = await p.textContent('body');
@@ -134,6 +134,10 @@ async function applyUpdate(p, zip) {
   await pub.evaluate(() => sessionStorage.clear());
   await pub.goto(L.BASE + '/radar');
   L.check(/Două minute despre cum funcționează firma ta/.test(await pub.locator('.dx-step:not([hidden]) > legend').innerText()), 'Radarul în română rămâne neschimbat');
+
+  const scan = await L.pagesWithPersonName(pub, ['/radar', '/en/radar']);
+  L.check(scan.bad.length === 0, `numele reprezentantului nu mai apare pe site (${scan.checked} pagini RO/EN, inclusiv pagina Contact editată)` + (scan.bad.length ? ': ' + scan.bad.join(', ') : ''));
+  L.check(L.sql(`SELECT JSON_UNQUOTE(JSON_EXTRACT(published_json, '$.title')) FROM {p}pages WHERE id = ${contactPage}`) === 'Discută cu un reprezentant Radiant Consulting', 'titlul paginii Contact editate devine „Discută cu un reprezentant Radiant Consulting”');
 
   // 5. Administrarea după actualizare: fila English și modul de mentenanță
   await p.goto(L.BASE + '/admin/contacte/' + cid);

@@ -22,13 +22,12 @@ $lines = static fn(string $t, string $fallback): string => $t !== ''
   <div class="wrap split">
     <div>
       <?php if ($photo): ?>
-        <img src="<?= e(Media::url($photo, 960)) ?>" srcset="<?= e(Media::srcset($photo)) ?>" sizes="(min-width: 900px) 40vw, 100vw" alt="<?= e($photo['alt'] ?: Site::representative()) ?>" width="<?= (int) $photo['width'] ?>" height="<?= (int) $photo['height'] ?>" loading="lazy">
+        <img src="<?= e(Media::url($photo, 960)) ?>" srcset="<?= e(Media::srcset($photo)) ?>" sizes="(min-width: 900px) 40vw, 100vw" alt="<?= e($photo['alt'] ?: Site::companyName()) ?>" width="<?= (int) $photo['width'] ?>" height="<?= (int) $photo['height'] ?>" loading="lazy">
       <?php else: ?>
         <?= View::partial('partials/symbol', ['variant' => 'light']) ?>
       <?php endif; ?>
     </div>
     <div>
-      <p class="eyebrow"><?= e(Site::representative()) ?></p>
       <h2 id="bio-title"><?= e(($about['bio_title'] ?? '') ?: t('Cine lucrează cu tine')) ?></h2>
       <?php if ($bioOn): ?><div class="prose"><?= \Radiant\Security\Sanitizer::html((string) $about['bio']) ?></div><?php endif; ?>
     </div>

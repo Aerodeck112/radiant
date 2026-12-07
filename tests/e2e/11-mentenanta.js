@@ -27,6 +27,7 @@ const L = require('./lib');
   L.check(r.headers()['retry-after'] === '1800', 'antetul Retry-After corespunde duratei (30 min → 1800 s): ' + r.headers()['retry-after']);
   L.check(/Actualizăm site-ul\./.test(await v.locator('body').innerText()), 'pagina de mentenanță afișează titlul în română');
   await v.screenshot({ path: L.SHOTS + '/11-mentenanta-ro.png' });
+  L.check(!L.PERSON_NAME.test(await v.content()), 'pagina de mentenanță nu conține numele unei persoane');
   r = await v.goto(L.BASE + '/en/consulting');
   L.check(r.status() === 503 && /We are updating the site\./.test(await v.locator('body').innerText()), 'pe /en/ pagina de mentenanță este în engleză');
   L.check((await v.getAttribute('html', 'lang')) === 'en', 'pagina de mentenanță în engleză are lang="en"');

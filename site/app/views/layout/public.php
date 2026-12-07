@@ -19,7 +19,6 @@ $ogImage = $meta['og_image'] ?? null ?: Site::ogImageUrl();
 $logo = Site::logo('dark');
 $menu = Site::menu('main');
 $footer = Site::menu('footer');
-$cta = Site::firstName();
 $hero = (array) (Site::home()['hero'] ?? []);
 $manifesto = array_values(array_filter(array_map('trim', explode('|', (string) ($hero['manifesto'] ?? ''))), 'strlen'));
 ?><!DOCTYPE html>
@@ -99,7 +98,7 @@ $manifesto = array_values(array_filter(array_map('trim', explode('|', (string) (
         </nav>
         <div class="nav-mobile-actions">
           <a class="btn btn--gold" href="<?= e(url('/solicita-oferta')) ?>"><?= e(t('Solicită o ofertă')) ?></a>
-          <a class="btn btn--ghost" href="<?= e(url('/contact')) ?>"><?= e(t('Discută cu {nume}', ['{nume}' => $cta])) ?></a>
+          <a class="btn btn--ghost" href="<?= e(url('/contact')) ?>"><?= e(t('Discută cu un reprezentant Radiant Consulting')) ?></a>
         </div>
         <p class="nav-mobile-lang"><a href="<?= e($switchTo) ?>" hreflang="<?= $other ?>" lang="<?= $other ?>"><?= e($other === 'en' ? 'English version' : 'Versiunea în română') ?></a></p>
       </div>
@@ -146,7 +145,7 @@ $manifesto = array_values(array_filter(array_map('trim', explode('|', (string) (
         <ul>
           <?php if (Site::contactEmail() !== ''): ?><li><a href="mailto:<?= e(Site::contactEmail()) ?>"><?= e(Site::contactEmail()) ?></a></li><?php endif; ?>
           <?php if (Site::contactPhone() !== ''): ?><li><a href="tel:<?= e(preg_replace('~[^0-9+]~', '', Site::contactPhone())) ?>"><?= e(Site::contactPhone()) ?></a></li><?php endif; ?>
-          <li><a href="<?= e(url('/contact')) ?>"><?= e(t('Discută cu {nume}', ['{nume}' => $cta])) ?></a></li>
+          <li><a href="<?= e(url('/contact')) ?>"><?= e(t('Discută cu un reprezentant Radiant Consulting')) ?></a></li>
           <li><a href="<?= e(url('/abonare')) ?>"><?= e(t('Materiale prin e-mail')) ?></a></li>
           <?php if (Site::linkedin() !== ''): ?><li><a href="<?= e(Site::linkedin()) ?>" rel="noopener">LinkedIn</a></li><?php endif; ?>
         </ul>

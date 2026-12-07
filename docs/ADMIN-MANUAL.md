@@ -77,6 +77,8 @@ Fiecare solicitare are o stare: *Nouă*, *În lucru*, *Rezolvată* sau *Spam*. S
 
 ## 4. Conținut
 
+**Regula numelui**: pe site nu apare numele unei persoane. Butoanele și titlurile spun „Discută cu un reprezentant Radiant Consulting” (în engleză „Talk to a Radiant Consulting representative”), iar textele vorbesc despre firmă. Câmpul *Reprezentant legal* din *Setări → Firma* este doar intern. Când scrii texte noi, păstrează regula.
+
 **Prima pagină** (*Conținut → Prima pagină*):
 
 - Structura urmează conceptul „Homepage V2”: primul ecran cu manifestul, apoi secțiunile Filosofie, Efectul Radiant, Reflecție (întrebările și întrebarea interactivă cu patru alegeri), Business Lab, Consultanță, Metodologie, Diferența, Perspective și Discuție.
@@ -113,7 +115,7 @@ Fiecare solicitare are o stare: *Nouă*, *În lucru*, *Rezolvată* sau *Spam*. S
 - *Șterge versiunea în engleză* scoate pagina de pe varianta în engleză, fără să atingă textul în română.
 - Prima pagină în engleză se publică separat de cea în română și are propriul istoric.
 - În **Meniuri**, coloana *Etichetă în engleză* dă textul afișat pe paginile `/en/`. Un element fără etichetă în engleză folosește eticheta în română.
-- În **Setări → Firma / SEO / Despre** sunt câmpuri separate pentru engleză (titlul și descrierea primei pagini, textul despre Angelo).
+- În **Setări → Firma / SEO / Despre** sunt câmpuri separate pentru engleză (titlul și descrierea primei pagini, textul de prezentare din pagina Despre).
 
 **Meniuri**: meniul principal și cel din subsol; ordinea se stabilește prin numărul din coloana „Ordine”. Adresele din prima versiune a site-ului (`/servicii`, `/cum-lucram`, `/resurse` și paginile lor) trimit automat, permanent (301), la cele noi (`/consultanta`, `/metodologie`, `/perspective`); nu trebuie create redirecționări pentru ele.
 

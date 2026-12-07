@@ -4,7 +4,6 @@ use Radiant\Content\Site;
 $c = app()->settings()->get('company', []);
 $facts = [
     'Denumire' => $c['name'] ?? '',
-    'Reprezentant' => $c['representative'] ?? '',
     'Cod unic de înregistrare (CUI)' => $c['cui'] ?? '',
     'Nr. Registrul Comerțului' => $c['reg_com'] ?? '',
     'Sediu social' => $c['address'] ?? '',
