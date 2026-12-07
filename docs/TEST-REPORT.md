@@ -65,8 +65,8 @@ Rulare completă cu `sh tests/e2e/run-all.sh` pe arhivele finale (reconstruite d
 
 | Arhivă | SHA-256 |
 |---|---|
-| `radiant-consulting-install-v1.0.0.zip` | `455d5fdc603f09aeea3e9d0221c008e3e7f0494428ad9aae59944f925b054b9d` |
-| `radiant-consulting-update-v1.0.1.zip` | `ffc77deabc7fbf52fae686d1ecda3de70c1268b95ef3d7871ec1c09605b0e834` |
+| `radiant-consulting-install-v1.0.0.zip` | `b1416daae183f84464f7eff7daa7d813a1137526d8eef7ed8802668bf5f4839a` |
+| `radiant-consulting-update-v1.0.1.zip` | `ad5e6c0286766912e2f2369dbeafdae08ef225e5567354ce59afc5cc7e526ffe` |
 
 ### Ce s-a verificat pe fiecare traseu
 
