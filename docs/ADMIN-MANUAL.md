@@ -79,13 +79,23 @@ Fiecare solicitare are o stare: *Nouă*, *În lucru*, *Rezolvată* sau *Spam*. S
 
 **Prima pagină** (*Conținut → Prima pagină*):
 
+- Structura urmează conceptul „Homepage V2”: primul ecran cu manifestul, apoi secțiunile Filosofie, Efectul Radiant, Reflecție (întrebările și întrebarea interactivă cu patru alegeri), Business Lab, Consultanță, Metodologie, Diferența, Perspective și Discuție.
+- Numerele secțiunilor („01 / Radiant Philosophy”) se pun automat: o secțiune ascunsă nu consumă un număr.
+- În câmpurile marcate „Titlu” sau „Manifest”, semnul `|` începe un rând nou. Inelele din Filosofie și etapele ciclului din Efect se scriu tot separate cu `|`.
+- Textele de la Filosofie, Efect și Diferență apar și pe pagina */filosofie*; instrumentele din Business Lab apar și pe */business-lab*. Le editezi o singură dată, aici.
+- Un instrument Business Lab fără adresă apare „În dezvoltare” și nu are link. Când un instrument nou devine disponibil, completează-i adresa.
+- Cele patru alegeri din Reflecție sunt legate de razele mărcii și de primul pas din Radar: le poți schimba textul, nu și numărul.
 - Fiecare secțiune se editează separat și se poate ascunde.
 - **Salvează ciorna** păstrează modificările fără să le publice; **Previzualizează** le arată exact ca pe site.
 - **Publică prima pagină** le face vizibile.
 - Ultimele 10 versiuni publicate rămân în istoric și se pot încărca înapoi în ciornă.
 - Secțiunea de citate rămâne ascunsă până există cel puțin un citat real, cu acordul scris al persoanei.
 
-**Pagini și articole**: pagini simple, servicii, programe, articole și resurse, pagini juridice.
+**Pagini și articole**: pagini simple, domenii de consultanță, programe, articole (Perspective), pagini juridice.
+
+- **Domeniile de consultanță** au o denumire în engleză (apare deasupra titlului) și o **notă internă „de completat”**. Cât timp nota există, domeniul apare cu eticheta „De completat” în listă, iar panoul principal amintește câte texte sunt neterminate. Nota nu apare pe site; ștergeți-o după ce textul este complet. Filtrul *Stare → De completat* arată toată lista.
+- Cele trei titluri de articole propuse de client sunt **ciorne nepublicate**, cu aceeași notă. Se scriu și se publică din editor.
+- Pașii numerotați (de exemplu cele șase etape ale metodologiei) au un câmp opțional pentru denumirea în engleză („Understand”).
 
 - Conținutul se compune din blocuri: secțiune de text, pași numerotați, îndemn la acțiune, trimitere către Radar și fișa de urmărire a ofertelor.
 - Textul acceptă doar formatare sigură. Scripturile și stilurile sunt eliminate automat.
@@ -93,7 +103,7 @@ Fiecare solicitare are o stare: *Nouă*, *În lucru*, *Rezolvată* sau *Spam*. S
 - Schimbarea adresei unei pagini publicate creează automat o redirecționare 301 de la adresa veche.
 - Câmpurile SEO (titlu, descriere, imagine de partajare) sunt opționale. Dacă lipsesc, se folosesc titlul și primul paragraf.
 
-**Meniuri**: meniul principal și cel din subsol; ordinea se stabilește prin numărul din coloana „Ordine”.
+**Meniuri**: meniul principal și cel din subsol; ordinea se stabilește prin numărul din coloana „Ordine”. Adresele din prima versiune a site-ului (`/servicii`, `/cum-lucram`, `/resurse` și paginile lor) trimit automat, permanent (301), la cele noi (`/consultanta`, `/metodologie`, `/perspective`); nu trebuie create redirecționări pentru ele.
 
 **Imagini și logo**:
 

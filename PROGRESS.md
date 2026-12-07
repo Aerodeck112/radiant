@@ -13,9 +13,12 @@ Rezultatele detaliate sunt în [docs/TEST-REPORT.md](docs/TEST-REPORT.md).
 
 ## Site public
 - [x] Layout, identitate vizuală, logoul oficial (antet, subsol, admin, e-mailuri, iconițe), CSS, JS, animații cu „reducerea mișcării”
-- [x] Primul ecran conversațional: 4 alegeri, lumina pe razele mărcii, funcționează fără JS (traseul 1)
+- [x] Prima pagină după conceptul „Homepage V2”: manifestul în primul ecran și 9 secțiuni numerotate (Filosofie, Efect, Reflecție, Business Lab, Consultanță, Metodologie, Diferență, Perspective, Discuție), animate, cu „reducerea mișcării” (traseele 1 și 9)
+- [x] Întrebarea interactivă (secțiunea Reflecție): 4 alegeri, lumina pe razele mărcii, funcționează fără JS (traseul 1)
 - [x] Radarul Radiant: diagnostic, motor determinist, rezultat fără e-mail, acțiuni (traseele 1–3)
-- [x] Pagini: servicii (5), cum lucrăm, programe, despre, resurse, contact, ofertă, pagini legale
+- [x] Pagini: filosofie, consultanță (8 domenii; 4 domenii + partea de marketing au doar textul din concept, marcate „de completat”), metodologie (6 etape), Business Lab, programe, despre, perspective, contact, ofertă, pagini legale
+- [x] Adresele din prima versiune trimit 301 la cele noi (teste unitare + traseul 1)
+- [ ] De la client: textele domeniilor „de completat”, cele 3 articole propuse (ciorne), instrumentele Business Lab 2–4, adresa LinkedIn, pagina „Termeni și condiții” (text juridic)
 - [x] Fișa de urmărire a ofertelor (exemplu demonstrativ)
 - [x] SEO: sitemap, robots, canonical, Open Graph, JSON-LD, 404, redirecționări; Lighthouse 100
 

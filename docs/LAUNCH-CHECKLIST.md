@@ -30,6 +30,16 @@ Bifează fiecare rând înainte de a anunța site-ul. Multe dintre ele sunt veri
 - [ ] Logoul oficial (inclus în site) verificat în antet, subsol, e-mailuri și pe iconița din fila browserului; numele afișat în logo este „Radiant Consulting”, denumirea juridică „Radiant Advanced Consulting SRL” apare în subsol și în paginile legale
 - [ ] Prețurile nu sunt afișate decât dacă au fost aprobate
 
+## Conținut de completat de client (conceptul „Homepage V2”)
+Conceptul spune că meniurile, serviciile și etapele metodologice sunt propuneri preliminare. Pe site au fost folosite textele din concept, fără conținut inventat; rămân de completat:
+- [ ] Domeniile de consultanță cu eticheta „De completat” (*Conținut → Stare: De completat*): **Managementul performanței**, **Sisteme de management al calității**, **Transformare digitală și IT**, **Resurse umane**. Au acum doar fraza din concept. Partea de **marketing** din *Vânzări și marketing* (poziționare, brand) nu are încă text detaliat. Ștergeți nota internă după completare.
+- [ ] Cele trei articole propuse (*Creștere economică sau dezvoltare organizațională?*, *Costul invizibil al lipsei de sistematizare*, *De la compania dependentă de antreprenor la organizația autonomă*) sunt ciorne nepublicate: de scris, apoi de publicat.
+- [ ] Business Lab: doar **Business Diagnostic** (Radarul) funcționează. *Maturity Assessment*, *Business Simulators* și *Business Benchmark* apar „În dezvoltare”, fără link, cum cere conceptul.
+- [ ] Pagina LinkedIn (*Setări → Pagina LinkedIn*): opțională; apare în subsol doar după completare.
+- [ ] Pagina „Termeni și condiții” din subsolul conceptului **nu a fost creată**: necesită un text juridic validat. Se adaugă ca pagină juridică și în meniul de subsol.
+- [ ] Conceptul menționează „studii de caz” la Perspective; site-ul nu le promite până nu există.
+- [ ] Textele în engleză (manifestul, denumirile secțiunilor, motto-ul) verificate de client.
+
 ## Funcțional (5 minute, pe telefon și pe calculator)
 - [ ] Radarul: parcurgere completă, rezultatul apare fără e-mail
 - [ ] Radarul: „Trimite-mi raportul” → e-mailul ajunge; contactul apare în CRM
