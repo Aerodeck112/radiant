@@ -279,5 +279,77 @@ eq(e('<a href="x">"\'</a>'), '&lt;a href=&quot;x&quot;&gt;&quot;&apos;&lt;/a&gt;
 eq(ro_norm('ş ţ Ş Ţ'), 'ș ț Ș Ț', 'ro_norm transformă sedila în virgulă');
 eq(title_lines('Primul rând|al doilea'), '<span class="line">Primul rând</span> <span class="line">al doilea</span>', 'title_lines împarte pe rânduri');
 
+/* ---------------------------------------------------------------- */
+group('Limbă: adrese /en/ și traduceri de interfață');
+use Radiant\Lang;
+eq(Lang::toEn('/'), '/en/', 'prima pagină → /en/');
+eq(Lang::toEn('/consultanta'), '/en/consulting', '/consultanta → /en/consulting');
+eq(Lang::toEn('/radar/rezultat'), '/en/radar/result', 'al doilea segment fix tradus');
+eq(Lang::toEn('/contact?x=1#f'), '/en/contact?x=1#f', 'parametrii și fragmentul se păstrează');
+eq(Lang::toEn('/admin/conturi'), null, 'administrarea nu are variantă în engleză');
+eq(Lang::fromEn('/en/'), '/', '/en/ → /');
+eq(Lang::fromEn('/en/request-a-proposal'), '/solicita-oferta', '/en/request-a-proposal → /solicita-oferta');
+eq(Lang::fromEn('/en/radar/report'), '/radar/raport', '/en/radar/report → /radar/raport');
+$roundTrip = true;
+foreach (array_keys(Lang::SEGMENTS) as $seg) { $roundTrip = $roundTrip && Lang::fromEn((string) Lang::toEn('/' . $seg)) === '/' . $seg; }
+ok($roundTrip, 'toate secțiunile publice fac drumul RO → EN → RO fără pierderi');
+ok(Lang::isEnPath('/en') && Lang::isEnPath('/en/contact') && !Lang::isEnPath('/energie'), 'isEnPath recunoaște doar /en și /en/…');
+eq(Lang::current(), 'ro', 'limba implicită este româna');
+eq(Lang::with('en', static fn() => Lang::t('Fără răspuns')), 'No answer', 't() traduce în engleză');
+eq(Lang::current(), 'ro', 'with() revine la limba anterioară');
+eq(Lang::t('Fără răspuns'), 'Fără răspuns', 'în română textul rămâne neschimbat');
+eq(Lang::with('en', static fn() => Lang::t('Text fără traducere {x}', ['{x}' => '7'])), 'Text fără traducere 7', 'text netradus → textul românesc, cu variabilele înlocuite');
+eq(Lang::with('en', static fn() => url('/despre', false)), '/en/about', 'url() pe o pagină în engleză dă adresa /en/');
+eq(url('/despre', false, 'en'), '/en/about', 'url() cu limba cerută explicit');
+eq(Lang::with('en', static fn() => fmt_num(1250000.5, 1)), '1,250,000.5', 'fmt_num în engleză: 1,250,000.5');
+eq(fmt_num(1250000.5, 1), '1.250.000,5', 'fmt_num în română: 1.250.000,5');
+$dict = require __DIR__ . '/../site/app/lang/en.php';
+ok(count(array_filter($dict, static fn($v) => !is_string($v) || trim($v) === '')) === 0, 'dicționarul în engleză nu are traduceri goale (' . count($dict) . ' texte)');
+$badVars = [];
+foreach ($dict as $ro => $en) {
+    preg_match_all('~\{[a-z_]+\}~', (string) $ro, $a); preg_match_all('~\{[a-z_]+\}~', (string) $en, $b);
+    sort($a[0]); sort($b[0]);
+    if ($a[0] !== $b[0]) { $badVars[] = $ro; }
+}
+eq($badVars, [], 'variabilele {…} sunt aceleași în original și în traducere');
+
+group('Finance::parseAmount — formate englezești');
+eq(Finance::parseAmount('1,250,000.50'), 1250000.5, '„1,250,000.50” → 1250000.5');
+eq(Finance::parseAmount('3,000,000'), 3000000.0, '„3,000,000” → 3000000');
+eq(Finance::parseAmount('240,000'), 240000.0, '„240,000” → 240000 (virgulă pentru mii)');
+
+group('Radarul în engleză');
+$defBi = $def;
+$defBi['en'] = require __DIR__ . '/../site/app/seed/diagnostic_en.php';
+eq(Radiant\Controllers\Admin\DiagnosticAdminController::missingEn($defBi), 0, 'traducerea livrată acoperă toate textele Radarului');
+ok(Radiant\Controllers\Admin\DiagnosticAdminController::missingEn($def) > 20, 'fără traducere, toate textele apar ca netraduse');
+$orphans = [];
+$roIds = [];
+foreach ($def['questions'] as $q) { $roIds[$q['id']] = array_column($q['options'], 'id'); }
+foreach ($defBi['en']['questions'] as $qid => $qe) {
+    if (!isset($roIds[$qid])) { $orphans[] = $qid; continue; }
+    foreach (array_keys($qe['options'] ?? []) as $oid) { if (!in_array($oid, $roIds[$qid], true)) { $orphans[] = "$qid/$oid"; } }
+}
+eq($orphans, [], 'textele în engleză folosesc doar id-uri existente în definiția românească');
+$enDef = Engine::localize($defBi, 'en');
+ok(!isset($enDef['en']) && ($enDef['lang'] ?? '') === 'en', 'localize() scoate textele brute și marchează limba');
+eq($enDef['title'], 'The Radiant Radar', 'titlul în engleză');
+eq(array_column($enDef['questions'], 'id'), array_column($def['questions'], 'id'), 'aceleași întrebări, în aceeași ordine');
+$sameLevels = true;
+foreach ($enDef['questions'] as $i => $q) { $sameLevels = $sameLevels && array_column($q['options'], 'level') === array_column($def['questions'][$i]['options'], 'level'); }
+ok($sameLevels, 'nivelurile opțiunilor (regulile de calcul) rămân neschimbate');
+ok(!preg_match('~[ăâîșț]~iu', json_encode(array_column($enDef['questions'], 'text'), JSON_UNESCAPED_UNICODE)), 'textele întrebărilor nu mai conțin română');
+$roDef = Engine::localize($defBi, 'ro');
+eq($roDef['questions'][0]['text'], $def['questions'][0]['text'], 'în română definiția rămâne cea originală');
+$partial = $defBi;
+$partial['en']['questions'][$def['questions'][0]['id']]['text'] = '';
+eq(Radiant\Controllers\Admin\DiagnosticAdminController::missingEn($partial), 1, 'un text șters din traducere apare ca netradus');
+eq(Engine::localize($partial, 'en')['questions'][0]['text'], $def['questions'][0]['text'], 'un text netradus rămâne în română, nu dispare');
+$rRo = Engine::evaluate($def, Engine::normalize($def, $base + ['q' => $weak])['answers']);
+$rEn = Lang::with('en', static fn() => Engine::evaluate($enDef, Engine::normalize($enDef, $base + ['q' => $weak])['answers']));
+eq($rEn['primary']['question_id'], $rRo['primary']['question_id'], 'aceleași răspunsuri → aceeași prioritate în ambele limbi');
+eq($rEn['lang'] ?? null, 'en', 'rezultatul reține limba engleză');
+ok($rEn['primary']['observation'] !== $rRo['primary']['observation'], 'observația principală este cea tradusă');
+
 echo "\n" . ($fail ? "EȘUAT" : "OK") . ": $pass trecute, $fail eșuate\n";
 exit($fail ? 1 : 0);

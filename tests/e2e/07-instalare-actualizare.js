@@ -8,8 +8,8 @@ process.env.SITE_ROOT = HOME + '/public_html';
 const L = require('./lib');
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const REPO = path.resolve(__dirname, '..', '..');
-const INSTALL_ZIP = REPO + '/releases/radiant-consulting-install-v1.0.0.zip';
-const UPDATE_ZIP = REPO + '/releases/radiant-consulting-update-v1.0.1.zip';
+const INSTALL_ZIP = path.join(__dirname, '.packages', 'install-1.0.0-86203be.zip');   // versiunea 1.0.0 livrată
+const UPDATE_ZIP = path.join(__dirname, '.packages', 'update-1.0.1.zip');
 const DBUSER = 'radiantc_user', DBPASS = 'ZipTest-Pass-2026';
 const ADMIN = { email: 'angelo@example.test', pass: 'Cafea-cu-lapte-la-7-dimineata' };
 const ver = () => fs.readFileSync(L.SITE_ROOT + '/app/version.php', 'utf8').match(/'([\d.]+)'/)[1];

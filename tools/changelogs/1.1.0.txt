@@ -1,0 +1,5 @@
+- Site-ul în engleză la adresele /en/…, cu comutator RO / EN în meniu și hreflang.
+- Fila English în editorul de conținut, al primei pagini și al Radarului; traducerile sunt marcate „de verificat”.
+- Radarul în engleză (întrebări, rezultat, raport pe e-mail) și în stilul primei pagini.
+- Mod de mentenanță în Administrare → Mentenanță.
+- Migrația 0003_bilingv: coloanele pentru engleză și traducerile; conținutul editat de tine nu se suprascrie.

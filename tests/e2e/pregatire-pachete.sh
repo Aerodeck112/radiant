@@ -1,14 +1,37 @@
 #!/bin/sh
-# Construiește pachetele pentru traseele 7 și 8: instalarea, actualizarea 1.0.1, pachetele negative și o actualizare 1.0.2 care eșuează.
-# Necesită cheia privată de semnare în keys/update-signing.key. Rulează din rădăcina depozitului.
+# Construiește pachetele pentru traseele 7, 8, 12 și 13. Necesită cheia privată de semnare în keys/update-signing.key.
+# Rulează din rădăcina depozitului. Arhivele de livrat ajung în releases/, pachetele de test în tests/e2e/.packages/.
+#
+#  - releases/radiant-consulting-install-v<versiune>.zip   instalarea versiunii curente (tools/build.php)
+#  - releases/radiant-consulting-update-v1.1.0.zip         actualizarea semnată 1.0.0 → 1.1.0
+#  - .packages/install-1.0.0-<commit>.zip                  versiunile 1.0.0 livrate, refăcute din git:
+#        03a503c = înainte de prima pagină v2, 86203be = cu prima pagină v2
+#  - .packages/update-1.0.1.zip                            actualizarea de test 1.0.1 (peste 86203be)
+#  - .packages/update-fail-1.0.2.zip + pachetele negative  pentru traseul 8
 set -e
+P=tests/e2e/.packages
+mkdir -p "$P" build
+clean() { python3 -c "import shutil, sys; [shutil.rmtree(d, ignore_errors=True) for d in sys.argv[1:]]" "$@"; }
+
 php tools/build.php
-python3 -c "import shutil; [shutil.rmtree(d, ignore_errors=True) for d in ('build/base', 'build/v101')]"
-mkdir -p build/base && (cd build/base && unzip -oq ../../releases/radiant-consulting-install-v1.0.0.zip)
-php tools/build-update.php --from=build/base --overlay=dev/update-1.0.1 --version=1.0.1
-cp -r build/base build/v101 && cp -r dev/update-1.0.1/app/. build/v101/app/
-mkdir -p tests/e2e/.packages
-php tools/build-update.php --from=build/v101 --overlay=tests/e2e/fixtures/update-fail-1.0.2 --version=1.0.2 --min-version=1.0.1 \
-  --changelog=tests/e2e/fixtures/update-fail-1.0.2/changelog.txt --out=tests/e2e/.packages/update-fail-1.0.2.zip
+# Actualizarea 1.1.0 pornește de la cea mai veche versiune 1.0.0 livrată (03a503c), ca să cuprindă toate fișierele
+# schimbate de atunci; se aplică la fel peste orice 1.0.0 sau 1.0.1 (fișierele identice se rescriu fără efect).
+php tools/build-update.php --from=03a503c --version=1.1.0 --min-version=1.0.0 --changelog=tools/changelogs/1.1.0.txt
+
+for c in 03a503c 86203be; do
+  git worktree remove --force "build/wt-$c" 2>/dev/null || true
+  clean "build/wt-$c"
+  git worktree add --detach "build/wt-$c" "$c" >/dev/null
+  (cd "build/wt-$c" && php tools/build.php >/dev/null)
+  cp "build/wt-$c/releases/radiant-consulting-install-v1.0.0.zip" "$P/install-1.0.0-$c.zip"
+  git worktree remove --force "build/wt-$c"
+done
+
+clean build/base build/v101
+mkdir -p build/base && (cd build/base && unzip -oq "../../$P/install-1.0.0-86203be.zip")
+php tools/build-update.php --from=build/base --to=build/base --overlay=tests/e2e/fixtures/update-1.0.1 --version=1.0.1 --out="$P/update-1.0.1.zip"
+cp -r build/base build/v101 && cp -r tests/e2e/fixtures/update-1.0.1/app/. build/v101/app/
+php tools/build-update.php --from=build/v101 --to=build/v101 --overlay=tests/e2e/fixtures/update-fail-1.0.2 --version=1.0.2 --min-version=1.0.1 \
+  --changelog=tests/e2e/fixtures/update-fail-1.0.2/changelog.txt --out="$P/update-fail-1.0.2.zip"
 # Pachetele negative pornesc de la 1.0.2, ca să fie mai noi decât versiunea instalată (1.0.1) și să ajungă la verificarea semnăturii.
-php tests/e2e/make-bad-updates.php tests/e2e/.packages/update-fail-1.0.2.zip tests/e2e/.packages
+php tests/e2e/make-bad-updates.php "$P/update-fail-1.0.2.zip" "$P"

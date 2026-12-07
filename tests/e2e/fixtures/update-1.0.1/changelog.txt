@@ -1,0 +1,3 @@
+- Rapoarte pe perioade mai rapide în panoul principal (index nou pe data solicitărilor).
+- Valoare implicită salvată pentru numărul de backupuri păstrate (3).
+- Pagina Actualizări afișează noutățile versiunii instalate.

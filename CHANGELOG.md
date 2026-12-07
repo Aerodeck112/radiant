@@ -1,5 +1,30 @@
 # Istoricul versiunilor
 
+## 1.1.0 — site bilingv, Radarul în engleză, mod de mentenanță
+
+Pachete: `radiant-consulting-update-v1.1.0.zip` (actualizare semnată, din administrare → *Actualizări*, pentru site-ul deja instalat, versiunea 1.0.0 sau 1.0.1) și `radiant-consulting-install-v1.1.0.zip` (instalare nouă, prin cPanel).
+
+**Engleză**
+- Varianta în engleză sub `/en/`, cu adrese traduse (`/en/consulting`, `/en/philosophy`, `/en/request-a-proposal` …), comutator RO / EN în meniu (păstrează pagina), `hreflang`, `og:locale`, sitemap cu ambele limbi.
+  - O adresă românească scrisă sub `/en/` trimite 301 la cea tradusă; o pagină fără traducere nu are variantă în engleză (404 sub `/en/`, fără legătură în comutator).
+- Toate textele (pagini, prima pagină, meniuri, formulare, e-mailuri, Radarul) traduse de dezvoltator și marcate „de verificat de client”.
+- Editorul de conținut și cel al primei pagini au fila **English**: text, slug englezesc, bifa „Traducere verificată”. Lista de conținut arată „EN lipsă” / „EN de verificat”.
+- Meniuri cu etichete în engleză; câmpuri EN pentru titlul și descrierea SEO, textul „Despre”; acordul de marketing în engleză, versionat separat.
+- Contactul reține limba (`contacts.lang`): confirmările și raportul se trimit în limba în care a completat formularul.
+
+**Radarul**
+- Bilingv: textele în engleză stau în aceeași versiune a Radarului, pe aceleași întrebări și opțiuni; regulile de calcul sunt comune.
+- Fila **English** în editorul Radarului, cu textul românesc afișat deasupra fiecărui câmp și numărul de texte netraduse.
+- Sumele se pot scrie și în format englezesc (`3,000,000`); rezultatul afișează numerele în formatul limbii.
+- Pagina Radarului în stilul primei pagini: antet cu marca, pașii în lateral, rezultatul pe secțiuni numerotate. Graficul din rezultat se afișează corect (înainte rămânea ascuns după calcul).
+
+**Mod de mentenanță**
+- *Administrare → Mentenanță*: pornire / oprire, titlu și mesaj în română și engleză, durata estimată. Vizitatorii primesc 503 cu `Retry-After`; echipa autentificată vede site-ul, cu o bandă de avertizare. Pornirea și oprirea se trec în jurnalul de audit.
+
+**Actualizarea**
+- Migrația `0003_bilingv` adaugă coloanele noi și traducerile. Conținutul editat în administrare nu se suprascrie; un site instalat înainte de noua structură a primei pagini primește și paginile noi.
+- Dacă Radarul publicat a fost modificat, textele în engleză se pun într-o ciornă nouă, de verificat și publicat; altfel se adaugă direct în versiunea publicată.
+
 ## 1.0.1 — actualizare de test
 
 Pachet semnat `radiant-consulting-update-v1.0.1.zip`. Demonstrează mecanismul de actualizare: se instalează din administrare → *Actualizări*.
