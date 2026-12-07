@@ -25,7 +25,7 @@ const ver = () => fs.readFileSync(L.SITE_ROOT + '/app/version.php', 'utf8').matc
   execFileSync('unzip', ['-q', INSTALL_ZIP, '-d', L.SITE_ROOT]);
   execFileSync('chown', ['-R', 'www-data:www-data', HOME]);
   L.check(fs.existsSync(L.SITE_ROOT + '/.htaccess') && fs.existsSync(L.SITE_ROOT + '/index.php'), 'arhiva conține index.php și .htaccess la rădăcină');
-  L.check(!execFileSync('unzip', ['-l', INSTALL_ZIP], { encoding: 'utf8' }).match(/update-signing\.key|\/keys\/|\.env\b|tests\//), 'arhiva nu conține cheia privată, teste sau fișiere de mediu');
+  L.check(!execFileSync('unzip', ['-Z1', INSTALL_ZIP], { encoding: 'utf8' }).match(/update-signing\.key|(^|\/)keys\/|\.env\b|(^|\/)tests\//m), 'arhiva nu conține cheia privată, teste sau fișiere de mediu');
 
   const b = await L.browser(); const ctx = await b.newContext(); const p = await ctx.newPage(); const errs = L.errorsOf(p);
   // Site-ul neinstalat trimite spre instalator

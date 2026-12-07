@@ -31,7 +31,8 @@ clean build/base build/v101
 mkdir -p build/base && (cd build/base && unzip -oq "../../$P/install-1.0.0-86203be.zip")
 php tools/build-update.php --from=build/base --to=build/base --overlay=tests/e2e/fixtures/update-1.0.1 --version=1.0.1 --out="$P/update-1.0.1.zip"
 cp -r build/base build/v101 && cp -r tests/e2e/fixtures/update-1.0.1/app/. build/v101/app/
-php tools/build-update.php --from=build/v101 --to=build/v101 --overlay=tests/e2e/fixtures/update-fail-1.0.2 --version=1.0.2 --min-version=1.0.1 \
+# Ținta este 1.0.0 + overlay: pachetul șterge release-notes.php (al lui 1.0.1), ca traseul 8 să verifice că revenirea îl pune la loc.
+php tools/build-update.php --from=build/v101 --to=build/base --overlay=tests/e2e/fixtures/update-fail-1.0.2 --version=1.0.2 --min-version=1.0.1 \
   --changelog=tests/e2e/fixtures/update-fail-1.0.2/changelog.txt --out="$P/update-fail-1.0.2.zip"
 # Pachetele negative pornesc de la 1.0.2, ca să fie mai noi decât versiunea instalată (1.0.1) și să ajungă la verificarea semnăturii.
 php tests/e2e/make-bad-updates.php "$P/update-fail-1.0.2.zip" "$P"
