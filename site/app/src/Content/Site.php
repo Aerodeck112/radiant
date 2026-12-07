@@ -120,7 +120,9 @@ final class Site
 
     public static function titleSuffix(): string
     {
-        return (string) self::s('seo', 'title_suffix', ' | Radiant Advanced Consulting');
+        // Formularul de setări elimină spațiile de la capete: spațiul dinaintea sufixului se pune aici.
+        $sfx = trim((string) self::s('seo', 'title_suffix', ' | Radiant Advanced Consulting'));
+        return $sfx === '' ? '' : ' ' . $sfx;
     }
 
     public static function companyLines(): array

@@ -115,6 +115,13 @@ final class DashboardController extends AdminController
         if ($todo > 0) {
             $n[] = ['info', $todo . ' texte au o notă „de completat” (domenii de consultanță sau articole cu titlul propus, încă nescrise).', '/admin/continut?stare=todo', 'Vezi lista'];
         }
+        $enReview = (int) $db->value("SELECT COUNT(*) FROM {p}pages WHERE status = 'published' AND " . ContentController::EN_REVIEW_SQL);
+        $homeEn = $this->app->settings()->get('home_en', []);
+        if ($enReview > 0 || !empty($homeEn['review'])) {
+            $n[] = ['info', 'Traducerile în engleză au fost făcute la lansarea variantei bilingve și trebuie verificate: ' . $enReview . ' pagini publicate'
+                . (!empty($homeEn['review']) ? ' și prima pagină' : '') . '. După verificare, bifează „Traducerea a fost verificată” în fila English a fiecărei pagini.',
+                $enReview > 0 ? '/admin/continut?stare=en_review' : '/admin/acasa?limba=en', 'Vezi lista'];
+        }
         if (empty($s->group('notify', 'emails', []))) {
             $n[] = ['info', 'Nu ai ales cine primește notificările pentru solicitări noi.', '/admin/setari', 'Setări notificări'];
         }

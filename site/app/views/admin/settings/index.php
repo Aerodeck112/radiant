@@ -39,6 +39,8 @@ foreach ($media as $m) { $mediaOpts[(string) $m['id']] = '#' . $m['id'] . ' · '
     </div>
     <?= $in('seo__home_title', 'Titlul primei pagini în Google', ['maxlength' => 120, 'hint' => 'Ideal sub 60 de caractere.']) ?>
     <?= Form::textarea('seo__home_description', 'Descrierea primei pagini în Google', $v, $errors, ['rows' => 3, 'maxlength' => 320, 'hint' => 'Ideal între 120 și 160 de caractere.']) ?>
+    <?= $in('seo__home_title_en', 'Titlul primei pagini în Google, în engleză', ['maxlength' => 120, 'lang' => 'en']) ?>
+    <?= Form::textarea('seo__home_description_en', 'Descrierea primei pagini în Google, în engleză', $v, $errors, ['rows' => 3, 'maxlength' => 320, 'lang' => 'en']) ?>
     <?= $in('seo__title_suffix', 'Sufixul titlurilor', ['maxlength' => 80, 'hint' => 'Se adaugă după titlul fiecărei pagini, de exemplu „ | Radiant Advanced Consulting”.']) ?>
     <p class="small muted">Logo-ul și imaginea pentru distribuire se aleg din <a href="<?= e(url('/admin/media')) ?>">Imagini și logo</a>.</p>
   </section>
@@ -47,6 +49,8 @@ foreach ($media as $m) { $mediaOpts[(string) $m['id']] = '#' . $m['id'] . ' · '
     <?= Form::check('about__bio_enabled', 'Afișează textul de prezentare', (bool) $v['about__bio_enabled']) ?>
     <?= $in('about__bio_title', 'Titlu', ['maxlength' => 120]) ?>
     <?= Form::textarea('about__bio', 'Text de prezentare', $v, $errors, ['rows' => 6, 'maxlength' => 3000, 'hint' => 'Doar informații verificate (experiență, proiecte). Paragrafele se separă printr-un rând liber.']) ?>
+    <?= $in('about__bio_title_en', 'Titlu, în engleză', ['maxlength' => 120, 'lang' => 'en']) ?>
+    <?= Form::textarea('about__bio_en', 'Text de prezentare, în engleză', $v, $errors, ['rows' => 6, 'maxlength' => 3000, 'lang' => 'en', 'hint' => 'Apare pe pagina /en/about. Dacă rămâne gol, varianta în engleză nu afișează textul de prezentare.']) ?>
     <?= Form::check('about__photo_enabled', 'Afișează fotografia', (bool) $v['about__photo_enabled']) ?>
     <?= Form::select('about__photo_media_id', 'Fotografie', $mediaOpts, $v, $errors, ['hint' => $media ? 'Imaginile încărcate în Imagini și logo.' : 'Încarcă mai întâi fotografia în Imagini și logo.']) ?>
   </section>

@@ -35,7 +35,7 @@ final class Form
         $err = $errors[$name] ?? null;
         $hint = $o['hint'] ?? null;
         $attrs = '';
-        foreach (['autocomplete', 'inputmode', 'placeholder', 'maxlength', 'min', 'max', 'step', 'pattern'] as $a) {
+        foreach (['autocomplete', 'inputmode', 'placeholder', 'maxlength', 'min', 'max', 'step', 'pattern', 'lang'] as $a) {
             if (isset($o[$a])) {
                 $attrs .= ' ' . $a . '="' . e($o[$a]) . '"';
             }
@@ -55,7 +55,7 @@ final class Form
         $hint = $o['hint'] ?? null;
         return '<div class="field"><label for="' . $id . '">' . e(t($label)) . ($req ? '' : ' <span class="muted">' . e(t('(opțional)')) . '</span>') . '</label>'
             . '<textarea id="' . $id . '" name="' . e($name) . '" rows="' . (int) ($o['rows'] ?? 6) . '"' . ($req ? ' required' : '')
-            . ' maxlength="' . (int) ($o['maxlength'] ?? 5000) . '"' . self::described($id, $hint, $err) . '>' . e($values[$name] ?? '') . '</textarea>'
+            . ' maxlength="' . (int) ($o['maxlength'] ?? 5000) . '"' . (isset($o['lang']) ? ' lang="' . e($o['lang']) . '"' : '') . self::described($id, $hint, $err) . '>' . e($values[$name] ?? '') . '</textarea>'
             . self::tail($id, $hint, $err) . '</div>';
     }
 

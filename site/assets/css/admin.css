@@ -531,3 +531,6 @@ a.chip { text-decoration: none; }
 .lang-tabs a { display: inline-flex; align-items: center; gap: .5rem; padding: .55rem 1rem; text-decoration: none; color: inherit; border: 1px solid transparent; border-bottom: 0; border-radius: 8px 8px 0 0; margin-bottom: -1px; }
 .lang-tabs a[aria-current="page"] { background: #fff; border-color: var(--line); font-weight: 600; }
 .lang-tabs .chip { font-size: .75rem; }
+
+.cnt-menu .cnt-note { display: block; }
+.cnt-menu .cnt-note + .sr-only + .cnt-note { margin-top: .35rem; }

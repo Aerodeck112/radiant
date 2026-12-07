@@ -704,9 +704,17 @@ final class ContentController extends AdminController
                         continue;
                     }
                     $item = ['label' => $label, 'url' => $url, '_o' => (float) ($r['order'] ?? $i)];
+                    $labelEn = mb_substr(trim((string) ($r['label_en'] ?? '')), 0, 40);
+                    if ($labelEn !== '') {
+                        $item['label_en'] = $labelEn;
+                    }
                     $note = mb_substr(ro_norm(trim((string) ($r['note'] ?? ''))), 0, 12);
+                    $noteEn = mb_substr(trim((string) ($r['note_en'] ?? '')), 0, 12);
                     if ($name === 'main' && $note !== '') {
                         $item['note'] = $note;
+                    }
+                    if ($name === 'main' && $noteEn !== '') {
+                        $item['note_en'] = $noteEn;
                     }
                     $list[] = $item;
                 }

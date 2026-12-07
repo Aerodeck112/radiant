@@ -46,8 +46,8 @@ final class SettingsController extends AdminController
             'company' => ['name' => 160, 'representative' => 120, 'cta_name' => 60, 'cui' => 20, 'reg_com' => 40, 'address' => 255, 'capital' => 60],
             'contact' => ['email' => 190, 'phone' => 40, 'hours' => 120, 'linkedin' => 255],
             'site' => ['brand_name' => 120, 'working_name' => 120],
-            'seo' => ['title_suffix' => 80, 'home_title' => 120, 'home_description' => 320],
-            'about' => ['bio_title' => 120, 'bio' => 3000],
+            'seo' => ['title_suffix' => 80, 'home_title' => 120, 'home_description' => 320, 'home_title_en' => 120, 'home_description_en' => 320],
+            'about' => ['bio_title' => 120, 'bio' => 3000, 'bio_title_en' => 120, 'bio_en' => 3000],
         ];
         $values = [];
         foreach ($groups as $g => $fields) {
@@ -67,7 +67,7 @@ final class SettingsController extends AdminController
             foreach ($groups as $g => $fields) {
                 foreach ($fields as $f => $max) {
                     $key = $g . '__' . $f;
-                    $v = $f === 'bio' ? trim(str_replace("\r", '', (string) ($this->req->post[$key] ?? ''))) : $this->in($key, $max);
+                    $v = ($f === 'bio' || $f === 'bio_en') ? trim(str_replace("\r", '', (string) ($this->req->post[$key] ?? ''))) : $this->in($key, $max);
                     $values[$key] = mb_substr(ro_norm($v), 0, $max);
                     $new[$g][$f] = $values[$key];
                 }
@@ -224,21 +224,28 @@ final class SettingsController extends AdminController
         $db = $this->app->db();
         $errors = [];
         $values = Retention::settings();
-        $current = Consent::currentText();
+        $current = Consent::currentText('ro');
+        $currentEn = Consent::currentText('en');
         $consentBody = (string) $current['body'];
+        $consentBodyEn = (string) $currentEn['body'];
         if ($this->req->isPost()) {
             $action = $this->in('action', 20);
-            if ($action === 'consent') {
-                $consentBody = trim(preg_replace('~\s+~u', ' ', $this->in('consent_body', 1000)) ?? '');
-                if (mb_strlen($consentBody) < 30) {
-                    $errors['consent_body'] = 'Textul este prea scurt. Spune clar ce primește persoana și cum renunță.';
-                } elseif ($consentBody === $current['body']) {
-                    $errors['consent_body'] = 'Textul este identic cu versiunea curentă.';
+            if ($action === 'consent' || $action === 'consent_en') {
+                $isEn = $action === 'consent_en';
+                $field = $isEn ? 'consent_body_en' : 'consent_body';
+                $body = trim(preg_replace('~\s+~u', ' ', $this->in($field, 1000)) ?? '');
+                $cur = $isEn ? $currentEn : $current;
+                $isEn ? $consentBodyEn = $body : $consentBody = $body;
+                if (mb_strlen($body) < 30) {
+                    $errors[$field] = $isEn ? 'Textul în engleză este prea scurt. Spune clar ce primește persoana și cum renunță.' : 'Textul este prea scurt. Spune clar ce primește persoana și cum renunță.';
+                } elseif ($body === $cur['body'] && !empty($cur['id'])) {
+                    $errors[$field] = 'Textul este identic cu versiunea curentă.';
                 } else {
-                    $v = (int) $db->value('SELECT MAX(version) FROM {p}consent_texts WHERE purpose = :p', ['p' => Consent::PURPOSE]) + 1;
-                    $db->insert('consent_texts', ['purpose' => Consent::PURPOSE, 'version' => $v, 'body' => $consentBody, 'created_at' => now_utc()]);
-                    $this->audit('consent_text.created', 'consent_text', (string) $v);
-                    return $this->back('/admin/setari/confidentialitate', 'Versiunea ' . $v . ' a textului de consimțământ este activă. Consimțămintele date anterior rămân legate de versiunea acceptată atunci.');
+                    $purpose = Consent::purpose($isEn ? 'en' : 'ro');
+                    $v = (int) $db->value('SELECT MAX(version) FROM {p}consent_texts WHERE purpose = :p', ['p' => $purpose]) + 1;
+                    $db->insert('consent_texts', ['purpose' => $purpose, 'version' => $v, 'body' => $body, 'created_at' => now_utc()]);
+                    $this->audit('consent_text.created', 'consent_text', (string) $v, ['lang' => $isEn ? 'en' : 'ro']);
+                    return $this->back('/admin/setari/confidentialitate', 'Versiunea ' . $v . ' a textului de consimțământ' . ($isEn ? ' în engleză' : '') . ' este activă. Consimțămintele date anterior rămân legate de versiunea acceptată atunci.');
                 }
             } else {
                 foreach (array_keys(Retention::DEFAULTS) as $k) {
@@ -259,9 +266,10 @@ final class SettingsController extends AdminController
                 }
             }
         }
-        $history = $db->all('SELECT t.*, (SELECT COUNT(*) FROM {p}consents c WHERE c.text_id = t.id) uses FROM {p}consent_texts t WHERE purpose = :p ORDER BY version DESC', ['p' => Consent::PURPOSE]);
+        $history = $db->all('SELECT t.*, (SELECT COUNT(*) FROM {p}consents c WHERE c.text_id = t.id) uses FROM {p}consent_texts t WHERE purpose IN (:p, :pe) ORDER BY created_at DESC, id DESC LIMIT 30',
+            ['p' => Consent::PURPOSE, 'pe' => Consent::PURPOSE_EN]);
         return $this->view('admin/settings/privacy', ['values' => $values, 'errors' => $errors, 'labels' => self::RETENTION_LABELS,
-            'current' => $current, 'consentBody' => $consentBody, 'history' => $history,
+            'current' => $current, 'consentBody' => $consentBody, 'currentEn' => $currentEn, 'consentBodyEn' => $consentBodyEn, 'history' => $history,
             'lastRun' => (string) $s->get('retention_last_run', '')], 'Confidențialitate și retenție', 'settings')->withStatus($errors ? 422 : 200);
     }
 
