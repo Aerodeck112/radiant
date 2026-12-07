@@ -20,7 +20,7 @@ $manifesto = array_values(array_filter(array_map('trim', explode('|', (string) (
       <div class="hero-mark" aria-hidden="true"><?= View::partial('partials/symbol', ['variant' => 'dark', 'class' => 'symbol--anim symbol--tour']) ?></div>
     </div>
     <div class="hero-visual" aria-hidden="true">
-      <?= View::partial('partials/symbol', ['variant' => 'dark', 'class' => 'symbol--anim symbol--hero symbol--tour', 'eager' => true]) ?>
+      <?= View::partial('partials/symbol', ['variant' => 'dark', 'class' => 'symbol--anim symbol--hero symbol--tour']) ?>
       <?php if (!empty($h['visual_caption'])): ?><p class="symbol-caption"><?= e($h['visual_caption']) ?></p><?php endif; ?>
     </div>
   </div>

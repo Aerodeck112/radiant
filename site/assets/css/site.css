@@ -697,6 +697,8 @@ html, body { overflow-x: clip; }
 @keyframes mfLight { from { color: var(--silver-3); } to { color: #eceae4; } }
 @keyframes mfGold { from { color: var(--silver-3); } to { color: var(--gold-2); } }
 .hero--manifesto .hero-actions { margin-top: .4rem; }
+/* Manifestul ocupă primul ecran și pe telefon: secțiunea următoare începe sub linia de plutire */
+.hero--manifesto { min-height: calc(100svh - 72px); display: grid; align-content: center; }
 @media (min-width: 960px) {
   .hero--manifesto { min-height: min(calc(100svh - 90px), 980px); display: grid; align-content: center; padding-bottom: clamp(4.5rem, 9vh, 7rem); }
   .hero--manifesto .hero-grid { align-items: center; }
@@ -876,3 +878,5 @@ html, body { overflow-x: clip; }
   .js .questions li[data-reveal]::before, .diff-list li::after { transform: scaleX(1); }
 }
 .cta-band h2 + .lead { margin-top: 1.2rem; }
+/* Pe telefon, primul ecran rămâne doar manifestul: marca decorativă (14% opacitate) nu se mai descarcă acolo */
+@media (max-width: 959px) { .hero--manifesto .hero-mark { display: none; } }

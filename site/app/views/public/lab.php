@@ -13,8 +13,9 @@ $lab = $home['lab'] ?? [];
     <?php if ($c['lead'] !== ''): ?><p class="lead"><?= e($c['lead']) ?></p><?php endif; ?>
   </div>
 </section>
-<section class="section theme-ivory2 lab" aria-label="Instrumente">
+<section class="section theme-ivory2 lab" aria-labelledby="instr-title">
   <div class="wrap">
+    <h2 id="instr-title" class="sr-only">Instrumentele Business Lab</h2>
     <?= View::partial('public/home/lab_tools', ['tools' => $lab['tools'] ?? []]) ?>
     <?php if (!empty($lab['note'])): ?><p class="muted small-note section-foot"><?= e($lab['note']) ?></p><?php endif; ?>
   </div>
