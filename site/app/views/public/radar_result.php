@@ -133,7 +133,7 @@ $who = Site::firstName();
   </div>
   <?php endif; ?>
   <p class="btn-row">
-    <a class="btn--link" href="<?= e(url('/servicii')) ?>">Vezi serviciile</a>
+    <a class="btn--link" href="<?= e(url('/consultanta')) ?>">Vezi domeniile de consultanță</a>
     <a class="btn--link" href="<?= e(url('/solicita-oferta')) ?>">Solicită o ofertă</a>
     <a class="btn--link" href="<?= e(url('/radar')) ?>">Reia diagnosticul</a>
   </p>

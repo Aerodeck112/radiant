@@ -4,7 +4,7 @@ use Radiant\Crm\Contacts;
 use Radiant\Form;
 use Radiant\Security\FormGuard;
 $c = $p['c'] ?? ['title' => 'Materiale prin e-mail', 'lead' => ''];
-$interests = array_intersect_key(Contacts::INTERESTS, array_flip(['curs_vanzari', 'coaching', 'sisteme', 'echipa', 'vanzari_org']));
+$interests = array_intersect_key(Contacts::INTERESTS, array_flip(['coaching', 'echipa', 'sisteme', 'performanta', 'vanzari_org', 'curs_vanzari']));
 $sel = (array) ($values['interests'] ?? []);
 ?>
 <section class="page-hero theme-dark">

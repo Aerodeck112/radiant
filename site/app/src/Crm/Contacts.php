@@ -27,8 +27,16 @@ final class Contacts
 
     public const SIZES = ['0' => 'Fără angajați', '1-9' => '1–9', '10-49' => '10–49', '50-249' => '50–249', '250+' => '250+'];
 
-    public const INTERESTS = ['coaching' => 'Business coaching', 'sisteme' => 'Sisteme și procese', 'echipa' => 'Managementul echipei',
-        'vanzari_org' => 'Organizarea vânzărilor', 'curs_vanzari' => 'Curs de vânzări', 'diagnostic' => 'Radarul Radiant'];
+    // Cheile rămân stabile (sunt salvate la contacte și în segmente); etichetele urmează domeniile de consultanță.
+    public const INTERESTS = ['coaching' => 'Management strategic', 'echipa' => 'Design organizațional', 'sisteme' => 'Managementul proceselor',
+        'performanta' => 'Managementul performanței', 'calitate' => 'Managementul calității', 'vanzari_org' => 'Vânzări și marketing',
+        'digital' => 'Transformare digitală și IT', 'hr' => 'Resurse umane', 'curs_vanzari' => 'Curs de vânzări', 'diagnostic' => 'Business Diagnostic (Radar)'];
+
+    /** Domeniul de consultanță (slug) → interesul din CRM. Include și adresele din prima versiune a site-ului. */
+    public const SERVICE_INTERESTS = ['management-strategic' => 'coaching', 'design-organizational' => 'echipa', 'managementul-proceselor' => 'sisteme',
+        'managementul-performantei' => 'performanta', 'managementul-calitatii' => 'calitate', 'vanzari-si-marketing' => 'vanzari_org',
+        'transformare-digitala' => 'digital', 'resurse-umane' => 'hr',
+        'business-coaching' => 'coaching', 'sisteme-si-procese' => 'sisteme', 'managementul-echipei' => 'echipa', 'organizarea-vanzarilor' => 'vanzari_org', 'training-comercial' => 'curs_vanzari'];
 
     public static function normEmail(string $email): string
     {

@@ -6,7 +6,7 @@
     <p class="lead">Poate te ajută unul dintre locurile de mai jos.</p>
     <div class="btn-row">
       <a class="btn btn--gold" href="<?= e(url('/')) ?>">Pagina principală</a>
-      <a class="btn btn--ghost" href="<?= e(url('/servicii')) ?>">Servicii</a>
+      <a class="btn btn--ghost" href="<?= e(url('/consultanta')) ?>">Consultanță</a>
       <a class="btn btn--ghost" href="<?= e(url('/radar')) ?>">Radarul Radiant</a>
       <a class="btn btn--ghost" href="<?= e(url('/contact')) ?>">Contact</a>
     </div>

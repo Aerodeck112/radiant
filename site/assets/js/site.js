@@ -24,7 +24,7 @@
   doc.classList.add('js');
 
   /* ---------- Mișcare de business: decalaje calculate o singură dată (CSS face restul) ---------- */
-  $$('.svc-list, .situations, .articles, .choices').forEach(function (list) {
+  $$('.svc-list, .situations, .articles, .choices, .questions, .lab-tools, .diff-list, .pillars').forEach(function (list) {
     Array.prototype.forEach.call(list.children, function (li, i) { li.style.setProperty('--d', String(i % 6)); });
   });
   $$('[data-reveal] h2').forEach(function (h) { $$('.line', h).forEach(function (l, i) { l.style.setProperty('--li', String(i)); }); });
@@ -81,7 +81,7 @@
   /* ---------- Primul ecran: alegere → rază luminată + observație lângă alegere ---------- */
   var hero = $('[data-hero]');
   if (hero) {
-    var symbols = $$('.symbol--hero, .hero-mark .symbol');
+    var symbols = $$('.symbol--choice');
     var buttons = $$('[data-choice]', hero);
     var select = function (key, focusPanel) {
       buttons.forEach(function (b) {

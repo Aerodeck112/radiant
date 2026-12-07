@@ -670,3 +670,209 @@ html, body { overflow-x: clip; }
 .js .dx-step:not([hidden]) { animation: stepIn 480ms var(--ease) both; }
 @keyframes stepIn { from { opacity: 0; transform: translateX(22px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .js .dx-step:not([hidden]) { animation: none; } }
+
+/* ==========================================================================
+   Prima pagină, versiunea 2 (conceptul clientului): manifest, filosofie, efect,
+   reflecție, Business Lab, consultanță, metodologie, diferență, perspective.
+   Fără stiluri inline (CSP): pozițiile și decalajele vin din clase și nth-child.
+   ========================================================================== */
+.eyebrow .eb-n { font-variant-numeric: tabular-nums; }
+.eyebrow .eb-sep { opacity: .55; margin: 0 -.35rem; }
+.closing { font-family: var(--serif); font-size: clamp(1.45rem, 2.1vw, 1.85rem); line-height: 1.15; color: var(--gold-ink); margin: 1.4rem 0 0; }
+.theme-dark .closing, .theme-graphite .closing { color: var(--gold-2); }
+.section-foot { margin-top: 2.2rem; display: flex; flex-wrap: wrap; gap: 1rem 1.6rem; align-items: center; }
+.small-note { font-size: .95rem; margin: 0; }
+.section-head--wide { max-width: 62rem; }
+@media (min-width: 900px) { .split-sticky { position: sticky; top: 7rem; align-self: start; } }
+
+/* Primul ecran: manifestul */
+.hero--manifesto .eyebrow { text-transform: uppercase; letter-spacing: .16em; font-size: .8rem; }
+.hero .manifesto { font-size: clamp(2.05rem, 2.9vw + 1.25rem, 4.6rem); line-height: 1.02; max-width: none; margin-bottom: 1.5rem; }
+.hero .manifesto .mf-line { display: block; color: #eceae4; animation: lineRise 900ms var(--ease) both, mfLight 1300ms var(--ease) both; }
+.hero .manifesto .mf-vision { color: var(--gold-2); margin-top: .22em; animation-name: lineRise, mfGold; }
+.hero .manifesto .mf-line:nth-child(1) { animation-delay: 0ms, 120ms; }
+.hero .manifesto .mf-line:nth-child(2) { animation-delay: 140ms, 560ms; }
+.hero .manifesto .mf-line:nth-child(3) { animation-delay: 280ms, 1000ms; }
+.hero .manifesto .mf-line:nth-child(4) { animation-delay: 420ms, 1500ms; }
+@keyframes mfLight { from { color: var(--silver-3); } to { color: #eceae4; } }
+@keyframes mfGold { from { color: var(--silver-3); } to { color: var(--gold-2); } }
+.hero--manifesto .hero-actions { margin-top: .4rem; }
+@media (min-width: 960px) {
+  .hero--manifesto { min-height: min(calc(100svh - 90px), 980px); display: grid; align-content: center; padding-bottom: clamp(4.5rem, 9vh, 7rem); }
+  .hero--manifesto .hero-grid { align-items: center; }
+}
+/* Lumina trece o dată prin toate cele patru sferturi, ca un semn că sistemele radiază */
+.symbol--tour .symbol-glow { animation: glowTour 5.2s var(--ease) 1.3s both; }
+@keyframes glowTour { 0% { opacity: 0; --a: 45deg; } 14% { opacity: .9; } 86% { opacity: .9; } 100% { opacity: 0; --a: 405deg; } }
+.hero-scroll { display: none; }
+@media (min-width: 960px) and (min-height: 760px) {
+  .hero-scroll { display: flex; flex-direction: column; align-items: center; gap: .55rem; position: absolute; left: 50%; bottom: 1.3rem; transform: translateX(-50%); font-size: .85rem; letter-spacing: .08em; color: var(--silver-2); text-decoration: none; min-height: 44px; }
+  .hero-scroll:hover { color: var(--ivory); }
+  .hero-scroll-line { width: 1px; height: 38px; background: linear-gradient(var(--gold), transparent); transform-origin: top; animation: scrollCue 2.6s var(--ease) infinite; }
+}
+@keyframes scrollCue { 0% { transform: scaleY(0); opacity: 1; } 55% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
+
+/* 01 Filosofia: două forțe în centru, inelele organizației în jur */
+.split--rings { align-items: center; }
+@media (min-width: 900px) { .split--rings { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); } }
+.forces { display: grid; gap: 1.2rem; margin: 1.8rem 0 1.6rem; }
+@media (min-width: 640px) { .forces { grid-template-columns: 1fr 1fr; } }
+.force { border-top: 1px solid var(--gold-ink); padding-top: .9rem; }
+.force h3 { font-size: clamp(1.75rem, 2.4vw, 2.25rem); margin-bottom: .3rem; }
+.force p { color: var(--ink-2); margin: 0; }
+.rings { margin: 0 auto; max-width: 520px; width: 100%; }
+.rings svg { display: block; width: 100%; height: auto; overflow: visible; }
+.rings-rays line { stroke: var(--gold-ink); stroke-width: 1; opacity: .25; }
+.ring circle { fill: none; stroke: var(--ink-2); stroke-opacity: .38; stroke-width: 1; }
+.ring rect { fill: var(--ivory); stroke: var(--ivory-3); }
+.ring text { font: 600 14px var(--sans); fill: var(--ink-2); text-anchor: middle; dominant-baseline: middle; letter-spacing: .02em; }
+.rings-core { fill: var(--carbon); stroke: var(--gold); }
+.rings-core-t { font: 400 22px var(--serif); fill: var(--ivory); text-anchor: middle; dominant-baseline: middle; }
+.rings-core-amp { font: 400 16px var(--serif); fill: var(--gold-2); text-anchor: middle; dominant-baseline: middle; }
+.rings-wave { fill: none; stroke: var(--gold); stroke-width: 1.2; opacity: 0; transform-box: view-box; transform-origin: 240px 240px; }
+.js .rings.is-in .rings-wave { animation: ringWave 5s var(--ease) 1.6s infinite; }
+.js .rings.is-in .rings-wave--2 { animation-delay: 4.1s; }
+@keyframes ringWave { 0% { opacity: .85; transform: scale(1); } 100% { opacity: 0; transform: scale(3.45); } }
+.js .rings .ring circle { stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 1.3s var(--ease); }
+.js .rings .ring rect, .js .rings .ring text { opacity: 0; transition: opacity 600ms var(--ease); }
+.js .rings.is-in .ring circle { stroke-dashoffset: 0; }
+.js .rings.is-in .ring rect, .js .rings.is-in .ring text { opacity: 1; }
+.js .rings .rings-rays { opacity: 0; transform: scale(.7); transform-box: view-box; transform-origin: 240px 240px; transition: opacity 1.2s var(--ease) 1.2s, transform 1.6s var(--ease) 1.2s; }
+.js .rings.is-in .rings-rays { opacity: 1; transform: none; }
+.ring-0 circle, .ring-0 rect, .ring-0 text { transition-delay: 150ms; }
+.ring-1 circle, .ring-1 rect, .ring-1 text { transition-delay: 330ms; }
+.ring-2 circle, .ring-2 rect, .ring-2 text { transition-delay: 510ms; }
+.ring-3 circle, .ring-3 rect, .ring-3 text { transition-delay: 690ms; }
+.ring-4 circle, .ring-4 rect, .ring-4 text { transition-delay: 870ms; }
+.pillars { list-style: none; margin: clamp(3rem, 6vw, 5rem) 0 0; padding: 0; display: grid; border-top: var(--line-ivory); }
+.pillars li { padding: 1.1rem 0; border-bottom: var(--line-ivory); }
+@media (min-width: 760px) {
+  .pillars { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .pillars li { border-bottom: 0; padding: 1.3rem 1rem 0 0; }
+  .pillars li + li { border-left: var(--line-ivory); padding-left: 1rem; }
+}
+.pillar-k { display: block; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-ink); font-weight: 600; margin-bottom: .4rem; }
+.pillar-v { font-family: var(--serif); font-size: 1.45rem; line-height: 1.1; }
+.pillars li:last-child .pillar-v { color: var(--gold-ink); }
+.js .pillars li[data-reveal] { transition-delay: calc(var(--d, 0) * 110ms); }
+
+/* 02 Efectul Radiant: ciclul se reia; un punct de lumină îl parcurge */
+.split--cycle { align-items: center; }
+.cycle-wrap { --e: 14%; position: relative; width: min(100%, 470px); aspect-ratio: 1; margin: 0 auto; }
+.cycle-wrap::before { content: ""; position: absolute; inset: var(--e); border: 1px solid rgba(195,199,206,.22); border-radius: 50%; }
+.cycle-orbit { position: absolute; inset: var(--e); border-radius: 50%;
+  background: conic-gradient(from -70deg, transparent 0deg, rgba(227,197,132,.55) 70deg, transparent 70.5deg);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px), #000 100%, transparent 100%);
+  mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px), #000 100%, transparent 100%); }
+.cycle-dot { position: absolute; inset: var(--e); border-radius: 50%; }
+.cycle-dot::after { content: ""; position: absolute; left: 50%; top: 0; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: var(--gold-2);
+  box-shadow: 0 0 0 4px rgba(227,197,132,.18), 0 0 20px 5px rgba(227,197,132,.5); }
+.js .cycle-wrap.is-in .cycle-dot { animation: spin 10s linear infinite; }
+.js .cycle-wrap.is-in .cycle-orbit { animation: spin 10s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.cycle { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; z-index: 1; }
+.cycle li { position: absolute; width: 11.5rem; max-width: 42%; transform: translate(-50%, -50%); padding: .7rem .85rem; background: var(--graphite-2); border: 1px solid rgba(195,199,206,.25); border-radius: var(--radius); font-size: .98rem; line-height: 1.25; text-align: center; color: var(--ivory); }
+.cycle li:nth-child(1) { left: 50%; top: var(--e); }
+.cycle li:nth-child(2) { left: calc(100% - var(--e)); top: 50%; }
+.cycle li:nth-child(3) { left: 50%; top: calc(100% - var(--e)); }
+.cycle li:nth-child(4) { left: var(--e); top: 50%; }
+.cycle-n { display: block; font-size: .75rem; letter-spacing: .14em; color: var(--gold); font-weight: 600; margin-bottom: .15rem; }
+.cycle-center { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; font-family: var(--serif); font-size: 1.35rem; line-height: 1.1; color: var(--silver-2); pointer-events: none; }
+.js .cycle-wrap.is-in .cycle li { animation: nodeLit 10s linear infinite; }
+.js .cycle-wrap.is-in .cycle li:nth-child(2) { animation-delay: 2.5s; }
+.js .cycle-wrap.is-in .cycle li:nth-child(3) { animation-delay: 5s; }
+.js .cycle-wrap.is-in .cycle li:nth-child(4) { animation-delay: 7.5s; }
+@keyframes nodeLit {
+  0%, 1% { border-color: rgba(195,199,206,.25); box-shadow: none; }
+  4% { border-color: var(--gold-2); box-shadow: 0 0 0 4px rgba(227,197,132,.14), 0 0 26px rgba(227,197,132,.28); }
+  22% { border-color: var(--gold); box-shadow: 0 0 0 0 rgba(227,197,132,0); }
+  32%, 100% { border-color: rgba(195,199,206,.25); box-shadow: none; }
+}
+@media (max-width: 599px) {
+  .cycle-wrap { --e: 20%; }
+  .cycle li { font-size: .84rem; padding: .45rem .5rem; max-width: 40%; }
+  .cycle-center { font-size: 1.05rem; }
+}
+
+/* 03 Reflecție: întrebările clientului și întrebarea interactivă */
+.reflection-grid { display: grid; gap: 2.6rem; }
+@media (min-width: 960px) { .reflection-grid { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 4rem; align-items: start; } }
+.questions { list-style: none; margin: 0; padding: 0; border-top: var(--line); }
+.questions li { position: relative; padding: 1.05rem 0 1.05rem 2.4rem; border-bottom: var(--line); font-family: var(--serif); font-size: clamp(1.35rem, 1.9vw, 1.75rem); line-height: 1.2; color: var(--ivory); }
+.questions li::before { content: ""; position: absolute; left: 0; top: 1.72rem; width: 1.3rem; height: 1px; background: var(--gold); transform-origin: left; }
+.questions li::after { content: ""; position: absolute; left: calc(1.3rem - 7px); top: calc(1.72rem - 3.5px); width: 7px; height: 7px; border-top: 1px solid var(--gold); border-right: 1px solid var(--gold); transform: rotate(45deg); }
+.js .questions li[data-reveal] { transition-delay: calc(var(--d, 0) * 110ms); }
+.js .questions li[data-reveal]::before { transform: scaleX(0); transition: transform 700ms var(--ease) calc(250ms + var(--d, 0) * 110ms); }
+.js .questions li[data-reveal].is-in::before { transform: scaleX(1); }
+.ask { position: relative; padding: clamp(1.4rem, 3vw, 2.2rem); border: 1px solid rgba(195,199,206,.2); border-radius: var(--radius); background: linear-gradient(160deg, rgba(43,46,52,.65), rgba(13,14,16,0) 70%); }
+.ask-mark { float: right; width: 128px; margin: -.5rem -.5rem .8rem 1rem; }
+.ask-title { font-size: clamp(1.6rem, 2.4vw, 2.1rem); }
+.ask-text { color: var(--silver); }
+.ask .choices-form { clear: both; }
+.js .ask .choices > li { animation-play-state: paused; }
+.js .ask.is-in .choices > li { animation-play-state: running; }
+@media (max-width: 599px) { .ask-mark { width: 92px; } }
+
+/* 04 Business Lab */
+.lab-tools { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+@media (min-width: 700px) { .lab-tools { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1100px) { .lab-tools { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.lab-card { position: relative; display: flex; flex-direction: column; padding: 1.5rem 1.4rem 1.3rem; background: #fbf9f4; border: 1px dashed #cfc5ae; border-radius: var(--radius); transition: transform var(--mid) var(--ease), box-shadow var(--mid) var(--ease); }
+.js .lab-tools > li[data-reveal] { transition: opacity 700ms var(--ease) calc(var(--d, 0) * 100ms), transform 700ms var(--ease) calc(var(--d, 0) * 100ms), box-shadow var(--mid) var(--ease); }
+.lab-card h3 { font-size: 1.6rem; margin: 1.1rem 0 .4rem; }
+.lab-card h3 a { text-decoration: none; }
+.lab-card h3 a::after { content: ""; position: absolute; inset: 0; }
+.lab-card p { color: var(--ink-2); margin: 0 0 1.2rem; flex: 1; }
+.lab-status { align-self: flex-start; font-size: .85rem; font-weight: 600; padding: .25rem .65rem; border-radius: 999px; border: 1px solid #cfc5ae; color: var(--ink-2); }
+.lab-card--live { border: 1px solid var(--gold); background: var(--carbon); color: var(--ivory); }
+.lab-card--live p { color: var(--silver); }
+.lab-card--live .lab-status { border-color: var(--gold); color: var(--gold-2); background: rgba(201,164,92,.12); }
+.lab-card--live:hover, .lab-card--live:focus-within { transform: translateY(-4px); box-shadow: 0 26px 48px -28px rgba(13,14,16,.6); }
+.lab-card--live:focus-within { outline: 2px solid var(--gold); outline-offset: 3px; }
+.lab-card--live h3 a:focus-visible { outline: none; }
+.lab-ic { width: 56px; height: 56px; fill: none; stroke: var(--gold-ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.lab-card--live .lab-ic { stroke: var(--gold-2); }
+.lab-ic .lab-dot { fill: var(--gold-2); stroke: none; }
+.lab-ic .lab-knob { fill: #fbf9f4; transition: transform 900ms var(--ease); }
+.lab-ic .lab-ref { stroke-dasharray: 3 4; opacity: .55; }
+.lab-sweep { transform-box: view-box; transform-origin: 32px 32px; animation: spin 4s linear infinite; }
+.js .lab-card[data-reveal] .lab-ic [pathLength] { stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 1.3s var(--ease) 350ms; }
+.js .lab-card[data-reveal].is-in .lab-ic [pathLength] { stroke-dashoffset: 0; }
+.lab-card:hover .lab-knob { transform: translateX(10px); }
+.lab-card:hover .lab-knob--2 { transform: translateX(-12px); }
+.lab-card:hover .lab-knob--3 { transform: translateX(16px); }
+
+/* 05 Consultanță: cele opt domenii */
+.svc-list--domains .svc-link { padding: 1.3rem 0; }
+.svc-num span[lang] { letter-spacing: .08em; }
+
+/* 06 Metodologie */
+.motto { margin: 1.6rem 0 1.8rem; padding-left: 1rem; border-left: 1px solid var(--gold); }
+.motto span[lang] { display: block; font-family: var(--serif); font-size: clamp(1.5rem, 2.2vw, 1.95rem); line-height: 1.15; color: var(--gold-2); }
+.motto-ro { display: block; color: var(--silver); margin-top: .35rem; font-size: 1rem; }
+
+/* 07 Diferența */
+.diff-list { list-style: none; margin: 0; padding: 0; border-top: var(--line); }
+.diff-list li { position: relative; display: grid; grid-template-columns: 2.8rem minmax(0, 1fr); gap: .1rem 1rem; padding: 1.15rem 0; border-bottom: var(--line); }
+.diff-list li::after { content: ""; position: absolute; left: 0; bottom: -1px; height: 1px; width: 100%; background: var(--gold); transform: scaleX(0); transform-origin: left; transition: transform 1000ms var(--ease) calc(200ms + var(--d, 0) * 110ms); }
+.diff-list li.is-in::after { transform: scaleX(1); }
+.js .diff-list li[data-reveal] { transition-delay: calc(var(--d, 0) * 110ms); }
+.diff-n { grid-row: span 2; font-size: .85rem; letter-spacing: .14em; color: var(--gold); font-weight: 600; padding-top: .5rem; }
+.diff-list h3 { font-size: clamp(1.45rem, 2vw, 1.75rem); margin: 0 0 .2rem; }
+.diff-list p { color: var(--silver); margin: 0; }
+.diagram-title { font-size: clamp(1.5rem, 2vw, 1.8rem); }
+
+/* Subsol: manifestul */
+.footer-manifesto { font-family: var(--serif); font-size: 1.35rem; line-height: 1.2; color: var(--ivory); margin: 1.5rem 0 1.2rem; }
+.footer-manifesto span { display: block; }
+.footer-manifesto .mf-vision { color: var(--gold-2); margin-top: .3rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero .manifesto .mf-line { animation: none !important; }
+  .symbol--tour .symbol-glow, .hero-scroll-line, .lab-sweep, .rings-wave, .cycle-orbit, .cycle-dot, .cycle li { animation: none !important; }
+  .js .rings .ring circle { stroke-dashoffset: 0; }
+  .js .rings .ring rect, .js .rings .ring text, .js .rings .rings-rays { opacity: 1; transform: none; }
+  .js .lab-card[data-reveal] .lab-ic [pathLength] { stroke-dashoffset: 0; }
+  .js .questions li[data-reveal]::before, .diff-list li::after { transform: scaleX(1); }
+}
+.cta-band h2 + .lead { margin-top: 1.2rem; }

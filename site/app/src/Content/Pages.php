@@ -13,31 +13,60 @@ final class Pages
 {
     public const TYPES = [
         'page' => 'Pagini',
-        'service' => 'Servicii',
+        'service' => 'Domenii de consultanță',
         'course' => 'Programe și cursuri',
-        'article' => 'Articole și resurse',
+        'article' => 'Perspective (articole)',
         'legal' => 'Pagini juridice',
     ];
 
     public static function prefix(string $type): string
     {
         return match ($type) {
-            'service' => '/servicii/',
+            'service' => '/consultanta/',
             'course' => '/programe/',
-            'article' => '/resurse/',
+            'article' => '/perspective/',
             default => '/',
         };
     }
 
     public static function path(array $page): string
     {
-        $map = ['home' => '/', 'how' => '/cum-lucram', 'about' => '/despre', 'contact' => '/contact', 'offer' => '/solicita-oferta',
-            'services' => '/servicii', 'courses' => '/programe', 'resources' => '/resurse', 'radar' => '/radar',
+        $map = ['home' => '/', 'how' => '/metodologie', 'about' => '/despre', 'contact' => '/contact', 'offer' => '/solicita-oferta',
+            'services' => '/consultanta', 'courses' => '/programe', 'resources' => '/perspective', 'radar' => '/radar',
+            'philosophy' => '/filosofie', 'lab' => '/business-lab',
             'tool' => '/instrumente/fisa-urmarire-oferte', 'newsletter' => '/abonare'];
         if (!empty($page['system_key']) && isset($map[$page['system_key']])) {
             return $map[$page['system_key']];
         }
         return self::prefix($page['type']) . $page['slug'];
+    }
+
+    /** Serviciile din prima versiune a site-ului și domeniul de consultanță în care au intrat. */
+    public const LEGACY_SERVICES = [
+        'business-coaching' => 'management-strategic',
+        'managementul-echipei' => 'design-organizational',
+        'sisteme-si-procese' => 'managementul-proceselor',
+        'organizarea-vanzarilor' => 'vanzari-si-marketing',
+        'training-comercial' => 'vanzari-si-marketing',
+    ];
+
+    /**
+     * Adresele din prima versiune a site-ului (înainte de structura Filosofie / Consultanță / Metodologie / Perspective).
+     * Întoarce noua adresă sau null. Funcționează și fără înregistrări în tabela de redirecționări.
+     */
+    public static function legacyPath(string $path): ?string
+    {
+        $fixed = ['/servicii' => '/consultanta', '/cum-lucram' => '/metodologie', '/resurse' => '/perspective'];
+        if (isset($fixed[$path])) {
+            return $fixed[$path];
+        }
+        if (preg_match('~^/servicii/([a-z0-9-]+)$~', $path, $m)) {
+            return '/consultanta/' . (self::LEGACY_SERVICES[$m[1]] ?? $m[1]);
+        }
+        if (preg_match('~^/resurse/([a-z0-9-]+)$~', $path, $m)) {
+            return '/perspective/' . $m[1];
+        }
+        return null;
     }
 
     public static function decode(array $row, bool $draft = false): array
@@ -123,7 +152,8 @@ final class Pages
                             continue;
                         }
                         $items[] = ['title' => $t, 'text' => mb_substr(ro_norm(trim((string) ($it['text'] ?? ''))), 0, 800),
-                            'deliverable' => mb_substr(ro_norm(trim((string) ($it['deliverable'] ?? ''))), 0, 300)];
+                            'deliverable' => mb_substr(ro_norm(trim((string) ($it['deliverable'] ?? ''))), 0, 300),
+                            'en' => mb_substr(trim((string) ($it['en'] ?? '')), 0, 60)];
                     }
                     $out['blocks'][] = ['type' => 'steps', 'heading' => mb_substr(ro_norm(trim((string) ($b['heading'] ?? ''))), 0, 200), 'items' => $items];
                     break;

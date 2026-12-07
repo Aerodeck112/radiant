@@ -7,7 +7,7 @@ $c = $p['c'];
 <article>
 <section class="page-hero theme-dark">
   <div class="wrap wrap--narrow">
-    <nav class="breadcrumbs" aria-label="Fir de navigare"><ol><li><a href="<?= e(url('/')) ?>">Acasă</a></li><li><a href="<?= e(url('/resurse')) ?>">Resurse</a></li><li aria-current="page"><?= e(str_limit($c['title'], 40)) ?></li></ol></nav>
+    <nav class="breadcrumbs" aria-label="Fir de navigare"><ol><li><a href="<?= e(url('/')) ?>">Acasă</a></li><li><a href="<?= e(url('/perspective')) ?>">Perspective</a></li><li aria-current="page"><?= e(str_limit($c['title'], 40)) ?></li></ol></nav>
     <p class="eyebrow"><?= e($c['meta']['category'] ?? 'Resursă') ?></p>
     <h1><?= e($c['title']) ?></h1>
     <?php if ($c['lead'] !== ''): ?><p class="lead"><?= e($c['lead']) ?></p><?php endif; ?>

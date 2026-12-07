@@ -53,6 +53,10 @@ final class Seeder
         foreach ($seed['articles'] as $i => $c) {
             $this->page('article', $c['slug'], $c, null, ($i + 1) * 10, 1);
         }
+        foreach ($seed['article_drafts'] ?? [] as $i => $c) {
+            // Titlurile propuse de client: ciorne nepublicate, de scris în administrare.
+            $this->page('article', $c['slug'], $c, null, ($i + 51) * 10, 1, 'draft');
+        }
         foreach ($seed['legal'] as $i => $l) {
             // Textele juridice sunt publicate ca să existe, dar rămân marcate „nevalidate”.
             $this->page('legal', $l['slug'], $l['c'], null, ($i + 1) * 10, 0);
@@ -73,7 +77,7 @@ final class Seeder
         if (!(int) $this->db->value('SELECT COUNT(*) FROM {p}segments')) {
             $segments = [
                 'Interes: cursuri de vânzări' => ['interests' => ['curs_vanzari']],
-                'Interes: business coaching' => ['interests' => ['coaching']],
+                'Interes: management strategic' => ['interests' => ['coaching']],
                 'Au cerut o ofertă' => ['request_types' => ['offer', 'course_offer']],
                 'Firme cu 10–49 de angajați' => ['company_sizes' => ['10-49']],
                 'Firme cu peste 50 de angajați' => ['company_sizes' => ['50-249', '250+']],
@@ -99,7 +103,7 @@ final class Seeder
         return $done;
     }
 
-    private function page(string $type, string $slug, array $c, ?string $systemKey, int $sort, int $validated): void
+    private function page(string $type, string $slug, array $c, ?string $systemKey, int $sort, int $validated, string $status = 'published'): void
     {
         $exists = $this->db->value('SELECT id FROM {p}pages WHERE type = :t AND slug = :s', ['t' => $type, 's' => $slug]);
         if ($exists || ($systemKey && $this->db->value('SELECT id FROM {p}pages WHERE system_key = :k', ['k' => $systemKey]))) {
@@ -109,10 +113,11 @@ final class Seeder
         $c = Pages::sanitizeContent($c);
         $json = json_enc($c);
         $now = now_utc();
+        $live = $status === 'published';
         $this->db->insert('pages', [
-            'type' => $type, 'system_key' => $systemKey, 'slug' => $slug, 'status' => 'published',
-            'draft_json' => $json, 'published_json' => $json, 'sort' => $sort, 'noindex' => 0,
-            'validated' => $validated, 'created_at' => $now, 'updated_at' => $now, 'published_at' => $now,
+            'type' => $type, 'system_key' => $systemKey, 'slug' => $slug, 'status' => $status,
+            'draft_json' => $json, 'published_json' => $live ? $json : null, 'sort' => $sort, 'noindex' => 0,
+            'validated' => $validated, 'created_at' => $now, 'updated_at' => $now, 'published_at' => $live ? $now : null,
         ]);
     }
 }

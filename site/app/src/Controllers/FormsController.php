@@ -102,10 +102,8 @@ final class FormsController extends Controller
         if ($isCourse) {
             $interests[] = 'curs_vanzari';
         }
-        $map = ['business-coaching' => 'coaching', 'sisteme-si-procese' => 'sisteme', 'managementul-echipei' => 'echipa',
-            'organizarea-vanzarilor' => 'vanzari_org', 'training-comercial' => 'curs_vanzari'];
-        if ($service && isset($map[$service['slug']])) {
-            $interests[] = $map[$service['slug']];
+        if ($service && isset(Contacts::SERVICE_INTERESTS[$service['slug']])) {
+            $interests[] = Contacts::SERVICE_INTERESTS[$service['slug']];
         }
         $this->store($isCourse ? 'course_offer' : 'offer', $v, [
             'subject' => $isCourse ? 'Program: ' . $course['c']['title'] : ($service ? 'Serviciu: ' . $service['c']['title'] : 'Cerere de ofertă'),
@@ -166,7 +164,7 @@ final class FormsController extends Controller
         }
         Contacts::note((int) $c['id'], 'system', 'Abonarea la materiale a fost confirmată prin e-mail.');
         return $this->page('public/message', ['title' => 'Abonarea este confirmată', 'text' => 'Mulțumim. Vei primi materialele noastre la această adresă. Fiecare mesaj conține un link de dezabonare.',
-            'link' => ['/resurse', 'Vezi resursele publicate'], 'nav' => ''], ['title' => 'Abonare confirmată' . Site::titleSuffix(), 'robots' => 'noindex, nofollow']);
+            'link' => ['/perspective', 'Vezi articolele publicate'], 'nav' => ''], ['title' => 'Abonare confirmată' . Site::titleSuffix(), 'robots' => 'noindex, nofollow']);
     }
 
     // ---------- Dezabonare ----------

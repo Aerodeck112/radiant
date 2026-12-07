@@ -1,4 +1,4 @@
-// Traseul 1: vizitator pe telefon → alegere în primul ecran → diagnostic → rezultat util fără e-mail.
+// Traseul 1: vizitator pe telefon → manifestul → alegerea din secțiunea „Reflecție” → diagnostic → rezultat util fără e-mail.
 const L = require('./lib');
 (async () => {
   console.log('# 1. Telefon: primul ecran → Radar → rezultat fără e-mail');
@@ -8,13 +8,21 @@ const L = require('./lib');
   const before = Number(L.sql("SELECT COUNT(*) FROM {p}diagnostic_events WHERE event='completed'"));
   const contactsBefore = Number(L.sql('SELECT COUNT(*) FROM {p}contacts'));
   await p.goto(L.BASE + '/');
+  L.check(/People Shape the Future/.test(await p.textContent('h1')), 'primul ecran afișează manifestul (titlul paginii)');
+  L.check((await p.locator('main > section').count()) >= 10, 'prima pagină are primul ecran, cele nouă secțiuni numerotate');
+  await p.locator('#reflectie').scrollIntoViewIfNeeded();
   await p.click('button[data-choice="vanzari"]');
   const ans = p.locator('#raspuns-vanzari');
   L.check(await ans.isVisible(), 'alegerea „vânzări” afișează observația lângă buton');
-  L.check((await p.locator('.symbol--hero, .hero-mark .symbol').first().getAttribute('data-active')) === 'vanzari', 'raza „vânzări” din simbol se aprinde');
+  L.check((await p.locator('.symbol--choice').first().getAttribute('data-active')) === 'vanzari', 'raza „vânzări” din simbol se aprinde');
   await ans.locator('a').click();
   await p.waitForURL(/\/radar/);
-  L.check(p.url().includes('alegere=vanzari'), 'diagnosticul primește alegerea din primul ecran');
+  L.check(p.url().includes('alegere=vanzari'), 'diagnosticul primește alegerea din secțiunea „Reflecție”');
+  // Adresele din prima versiune a site-ului trimit permanent la cele noi
+  for (const [from, to] of [['/servicii', '/consultanta'], ['/servicii/business-coaching', '/consultanta/management-strategic'], ['/cum-lucram', '/metodologie'], ['/resurse/delegarea-fara-limite-scrise', '/perspective/delegarea-fara-limite-scrise']]) {
+    const r = await p.request.get(L.BASE + from, { maxRedirects: 0 });
+    L.check(r.status() === 301 && (r.headers()['location'] || '').endsWith(to), `${from} → 301 → ${to}`);
+  }
   const text = await L.runRadar(p, { answers: 'worst', finance: { rev: '1.800.000', prof: '90.000', emp: '9' } });
   L.check(/Ce merită verificat prima dată/.test(text), 'rezultatul apare imediat pe ecran');
   L.check(/vânzările s-ar bloca primele/.test(text), 'rezultatul amintește alegerea din primul ecran');

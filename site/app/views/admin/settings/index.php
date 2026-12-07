@@ -26,6 +26,7 @@ foreach ($media as $m) { $mediaOpts[(string) $m['id']] = '#' . $m['id'] . ' · '
     <?= $in('contact__email', 'E-mail', ['type' => 'email', 'maxlength' => 190]) ?>
     <?= $in('contact__phone', 'Telefon', ['type' => 'tel', 'maxlength' => 40]) ?>
     <?= $in('contact__hours', 'Program', ['maxlength' => 120, 'hint' => 'De exemplu: luni–vineri, 9–17.']) ?>
+    <?= $in('contact__linkedin', 'Pagina LinkedIn', ['type' => 'url', 'maxlength' => 255, 'hint' => 'Opțional. Dacă o completezi, linkul apare în subsolul site-ului.']) ?>
     <h2>Notificări</h2>
     <?= Form::textarea('notify__emails', 'Cine primește solicitările noi', $v, $errors, ['rows' => 3, 'maxlength' => 2000,
         'hint' => 'O adresă pe rând. Notificarea conține doar tipul solicitării și un link către administrare, fără date financiare sau răspunsuri.']) ?>

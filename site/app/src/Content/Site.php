@@ -47,6 +47,13 @@ final class Site
         return (string) self::s('contact', 'phone', '');
     }
 
+    /** Pagina de LinkedIn a firmei (doar https://…linkedin.com/…), sau șir gol dacă nu a fost completată. */
+    public static function linkedin(): string
+    {
+        $u = trim((string) self::s('contact', 'linkedin', ''));
+        return preg_match('~^https://([a-z0-9-]+\.)*linkedin\.com/~i', $u) ? $u : '';
+    }
+
     public static function menu(string $name): array
     {
         $m = App::instance()->settings()->get('menu_' . $name, []);
@@ -114,6 +121,9 @@ final class Site
         $addr = (string) self::s('company', 'address', '');
         if ($addr !== '') {
             $d['address'] = ['@type' => 'PostalAddress', 'streetAddress' => $addr, 'addressCountry' => 'RO'];
+        }
+        if (self::linkedin() !== '') {
+            $d['sameAs'] = [self::linkedin()];
         }
         if (self::s('company', 'cui', '') !== '') {
             $d['taxID'] = (string) self::s('company', 'cui', '');

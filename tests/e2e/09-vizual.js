@@ -5,7 +5,8 @@ const L = require('./lib');
 const fs = require('fs');
 const WIDTHS = [360, 390, 768, 1440];
 const KEY = new Set(['/', '/radar', '/solicita-oferta', '/admin/contacte', 'contact', 'rezultat', '/admin/solicitari']);
-const PUBLIC = ['/', '/servicii', '/servicii/business-coaching', '/programe', '/cum-lucram', '/despre', '/resurse', '/contact', '/solicita-oferta', '/radar',
+const PUBLIC = ['/', '/filosofie', '/consultanta', '/consultanta/management-strategic', '/consultanta/resurse-umane', '/metodologie', '/business-lab',
+  '/perspective', '/perspective/trei-indicatori-saptamanali', '/programe', '/despre', '/contact', '/solicita-oferta', '/radar',
   '/instrumente/fisa-urmarire-oferte', '/abonare', '/confidentialitate', '/pagina-care-nu-exista'];
 (async () => {
   console.log('# 9. Verificare vizuală la 360 / 390 / 768 / 1440');

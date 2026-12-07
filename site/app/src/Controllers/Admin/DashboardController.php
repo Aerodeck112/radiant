@@ -111,6 +111,10 @@ final class DashboardController extends AdminController
         if ($unvalidated > 0) {
             $n[] = ['warn', $unvalidated . ' pagini legale nu au fost validate de un specialist. Sunt marcate ca „în curs de validare”.', '/admin/continut?tip=legal', 'Vezi paginile'];
         }
+        $todo = (int) $db->value('SELECT COUNT(*) FROM {p}pages WHERE ' . ContentController::TODO_SQL);
+        if ($todo > 0) {
+            $n[] = ['info', $todo . ' texte au o notă „de completat” (domenii de consultanță sau articole cu titlul propus, încă nescrise).', '/admin/continut?stare=todo', 'Vezi lista'];
+        }
         if (empty($s->group('notify', 'emails', []))) {
             $n[] = ['info', 'Nu ai ales cine primește notificările pentru solicitări noi.', '/admin/setari', 'Setări notificări'];
         }

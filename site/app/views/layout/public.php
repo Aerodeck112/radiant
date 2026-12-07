@@ -12,6 +12,8 @@ $logo = Site::logo('dark');
 $menu = Site::menu('main');
 $footer = Site::menu('footer');
 $cta = Site::firstName();
+$hero = (array) (\Radiant\App::instance()->settings()->get('home', [])['hero'] ?? []);
+$manifesto = array_values(array_filter(array_map('trim', explode('|', (string) ($hero['manifesto'] ?? ''))), 'strlen'));
 ?><!DOCTYPE html>
 <html lang="ro">
 <head>
@@ -101,6 +103,9 @@ $cta = Site::firstName();
           <?php endif; ?>
           <span class="sr-only">, pagina principală</span>
         </a>
+        <?php if ($manifesto): ?>
+        <p class="footer-manifesto" lang="en"><?php foreach ($manifesto as $line): ?><span><?= e($line) ?></span><?php endforeach; ?><?php if (!empty($hero['vision'])): ?><span class="mf-vision"><?= e($hero['vision']) ?></span><?php endif; ?></p>
+        <?php endif; ?>
         <p class="company-data">
           <?php foreach (Site::companyLines() as $line): ?><?= e($line) ?><br><?php endforeach; ?>
         </p>
@@ -124,6 +129,7 @@ $cta = Site::firstName();
           <?php if (Site::contactPhone() !== ''): ?><li><a href="tel:<?= e(preg_replace('~[^0-9+]~', '', Site::contactPhone())) ?>"><?= e(Site::contactPhone()) ?></a></li><?php endif; ?>
           <li><a href="<?= e(url('/contact')) ?>">Discută cu <?= e($cta) ?></a></li>
           <li><a href="<?= e(url('/abonare')) ?>">Materiale prin e-mail</a></li>
+          <?php if (Site::linkedin() !== ''): ?><li><a href="<?= e(Site::linkedin()) ?>" rel="noopener">LinkedIn</a></li><?php endif; ?>
         </ul>
       </div>
     </div>

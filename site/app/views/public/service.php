@@ -10,12 +10,12 @@ $lines = static fn(string $t, string $fallback): string => $t !== ''
 ?>
 <section class="page-hero theme-dark">
   <div class="wrap">
-    <nav class="breadcrumbs" aria-label="Fir de navigare"><ol><li><a href="<?= e(url('/')) ?>">Acasă</a></li><li><a href="<?= e(url('/servicii')) ?>">Servicii</a></li><li aria-current="page"><?= e($c['title']) ?></li></ol></nav>
-    <p class="eyebrow">Serviciu</p>
+    <nav class="breadcrumbs" aria-label="Fir de navigare"><ol><li><a href="<?= e(url('/')) ?>">Acasă</a></li><li><a href="<?= e(url('/consultanta')) ?>">Consultanță</a></li><li aria-current="page"><?= e($c['title']) ?></li></ol></nav>
+    <p class="eyebrow"><?php if (!empty($c['meta']['en'])): ?><span lang="en"><?= e($c['meta']['en']) ?></span><?php else: ?>Domeniu de consultanță<?php endif; ?></p>
     <h1><?= $lines((string) ($c['title_lines'] ?? ''), $c['title']) ?></h1>
     <?php if ($c['lead'] !== ''): ?><p class="lead"><?= e($c['lead']) ?></p><?php endif; ?>
     <div class="btn-row">
-      <a class="btn btn--gold" href="<?= e(url('/solicita-oferta?serviciu=' . $p['slug'])) ?>">Solicită o ofertă pentru acest serviciu <span class="arr" aria-hidden="true"></span></a>
+      <a class="btn btn--gold" href="<?= e(url('/solicita-oferta?serviciu=' . $p['slug'])) ?>">Solicită o ofertă <span class="arr" aria-hidden="true"></span></a>
       <a class="btn btn--ghost" href="<?= e(url('/contact')) ?>">Discută cu <?= e(Site::firstName()) ?></a>
     </div>
   </div>
@@ -28,10 +28,10 @@ $lines = static fn(string $t, string $fallback): string => $t !== ''
 <?php $others = array_values(array_filter($others, static fn($o) => (int) $o['id'] !== (int) $p['id'])); if ($others): ?>
 <section class="section section--tight theme-ivory2" aria-labelledby="alte">
   <div class="wrap">
-    <h2 id="alte" class="h3">Alte servicii</h2>
+    <h2 id="alte" class="h3">Alte domenii de consultanță</h2>
     <ul class="svc-list">
       <?php foreach ($others as $o): ?>
-      <li><a class="svc-link" href="<?= e(url(Pages::path($o))) ?>"><div><h3><?= e($o['c']['title']) ?></h3></div><p><?= e($o['c']['excerpt']) ?></p><span class="go" aria-hidden="true"></span></a></li>
+      <li><a class="svc-link" href="<?= e(url(Pages::path($o))) ?>"><div><?php if (!empty($o['c']['meta']['en'])): ?><span class="svc-num" lang="en"><?= e($o['c']['meta']['en']) ?></span><?php endif; ?><h3><?= e($o['c']['title']) ?></h3></div><p><?= e($o['c']['excerpt']) ?></p><span class="go" aria-hidden="true"></span></a></li>
       <?php endforeach; ?>
     </ul>
   </div>

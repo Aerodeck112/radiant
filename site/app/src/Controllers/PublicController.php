@@ -22,7 +22,7 @@ final class PublicController extends Controller
             }
         }
         $meta = [
-            'title' => (string) Site::s('seo', 'home_title', 'Business coaching, sisteme de lucru și vânzări pentru firme') . Site::titleSuffix(),
+            'title' => (string) Site::s('seo', 'home_title', 'Consultanță strategică și transformare organizațională') . Site::titleSuffix(),
             'description' => (string) Site::s('seo', 'home_description', ''),
             'canonical' => '/',
             'jsonld' => [Site::organizationJsonLd(), [
@@ -34,19 +34,34 @@ final class PublicController extends Controller
             'home' => $home,
             'zona' => $zona,
             'services' => Pages::listPublished('service'),
-            'courses' => Pages::listPublished('course', 3),
             'articles' => Pages::listPublished('article', 3),
             'steps' => $steps,
             'nav' => '/',
         ], $meta);
     }
 
+    public function philosophy(): Response
+    {
+        $p = Pages::system('philosophy', $this->isPreview()) ?? $this->notFound();
+        return $this->page('public/philosophy', [
+            'p' => $p, 'home' => $this->app->settings()->get('home', []), 'nav' => '/filosofie',
+        ], $this->metaFor($p, '/filosofie'));
+    }
+
+    public function lab(): Response
+    {
+        $p = Pages::system('lab', $this->isPreview()) ?? $this->notFound();
+        return $this->page('public/lab', [
+            'p' => $p, 'home' => $this->app->settings()->get('home', []), 'nav' => '/business-lab',
+        ], $this->metaFor($p, '/business-lab'));
+    }
+
     public function services(): Response
     {
         $p = Pages::system('services', $this->isPreview());
         return $this->page('public/listing', [
-            'p' => $p, 'items' => Pages::listPublished('service'), 'kind' => 'service', 'nav' => '/servicii',
-        ], $this->metaFor($p, '/servicii'));
+            'p' => $p, 'items' => Pages::listPublished('service'), 'kind' => 'service', 'nav' => '/consultanta',
+        ], $this->metaFor($p, '/consultanta'));
     }
 
     public function service(): Response
@@ -59,7 +74,7 @@ final class PublicController extends Controller
             'provider' => ['@type' => 'Organization', 'name' => Site::companyName(), 'url' => $this->app->baseUrl() . '/'],
             'areaServed' => 'RO', 'url' => $this->app->baseUrl() . Pages::path($p),
         ];
-        return $this->page('public/service', ['p' => $p, 'others' => Pages::listPublished('service'), 'nav' => '/servicii'], $meta);
+        return $this->page('public/service', ['p' => $p, 'others' => Pages::listPublished('service'), 'nav' => '/consultanta'], $meta);
     }
 
     public function courses(): Response
@@ -86,8 +101,8 @@ final class PublicController extends Controller
     {
         $p = Pages::system('resources', $this->isPreview());
         return $this->page('public/listing', [
-            'p' => $p, 'items' => Pages::listPublished('article'), 'kind' => 'article', 'nav' => '/resurse',
-        ], $this->metaFor($p, '/resurse'));
+            'p' => $p, 'items' => Pages::listPublished('article'), 'kind' => 'article', 'nav' => '/perspective',
+        ], $this->metaFor($p, '/perspective'));
     }
 
     public function article(): Response
@@ -105,13 +120,13 @@ final class PublicController extends Controller
             'mainEntityOfPage' => $this->app->baseUrl() . Pages::path($p),
             'image' => Site::ogImageUrl($p['c']['og_media_id'] ?? null),
         ];
-        return $this->page('public/article', ['p' => $p, 'more' => Pages::listPublished('article', 4), 'nav' => '/resurse'], $meta);
+        return $this->page('public/article', ['p' => $p, 'more' => Pages::listPublished('article', 4), 'nav' => '/perspective'], $meta);
     }
 
     public function how(): Response
     {
         $p = Pages::system('how', $this->isPreview()) ?? $this->notFound();
-        return $this->page('public/page', ['p' => $p, 'nav' => '/cum-lucram', 'theme' => 'dark-steps'], $this->metaFor($p, '/cum-lucram'));
+        return $this->page('public/page', ['p' => $p, 'nav' => '/metodologie', 'theme' => 'dark-steps'], $this->metaFor($p, '/metodologie'));
     }
 
     public function about(): Response
@@ -124,7 +139,7 @@ final class PublicController extends Controller
     public function tool(): Response
     {
         $p = Pages::system('tool', $this->isPreview()) ?? $this->notFound();
-        return $this->page('public/page', ['p' => $p, 'nav' => ''], $this->metaFor($p, '/instrumente/fisa-urmarire-oferte'));
+        return $this->page('public/page', ['p' => $p, 'nav' => '/business-lab'], $this->metaFor($p, '/instrumente/fisa-urmarire-oferte'));
     }
 
     public function customPage(): ?Response
@@ -144,8 +159,11 @@ final class PublicController extends Controller
         }
         $c = $p['c'];
         $crumbs = [['@type' => 'ListItem', 'position' => 1, 'name' => 'Acasă', 'item' => $this->app->baseUrl() . '/']];
-        $parent = ['service' => ['Servicii', '/servicii'], 'course' => ['Programe', '/programe'], 'article' => ['Resurse', '/resurse']][$p['type']] ?? null;
-        if ($parent && empty($p['system_key'])) {
+        $parent = ['service' => ['Consultanță', '/consultanta'], 'course' => ['Programe', '/programe'], 'article' => ['Perspective', '/perspective']][$p['type']] ?? null;
+        if ($p['system_key'] === 'tool') {
+            $parent = ['Business Lab', '/business-lab'];
+        }
+        if ($parent && ($p['system_key'] === 'tool' || empty($p['system_key']))) {
             $crumbs[] = ['@type' => 'ListItem', 'position' => 2, 'name' => $parent[0], 'item' => $this->app->baseUrl() . $parent[1]];
         }
         $crumbs[] = ['@type' => 'ListItem', 'position' => count($crumbs) + 1, 'name' => $c['title'], 'item' => $this->app->baseUrl() . $path];

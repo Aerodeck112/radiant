@@ -49,7 +49,7 @@ $revLabels = ['create' => 'Creată', 'save' => 'Ciornă salvată', 'publish' => 
     <?= $fld('c[title]', 'Titlu', (string) $c['title'], ['required' => true, 'max' => 200, 'id' => 'f-title', 'err' => $errors['title'] ?? null]) ?>
     <?php if ($row['type'] !== 'legal'): ?>
     <?= $fld('c[title_lines]', 'Titlul împărțit pe rânduri', (string) ($c['title_lines'] ?? ''), ['max' => 240,
-      'hint' => 'Opțional. Folosește | acolo unde vrei să înceapă un rând nou în titlul mare. Ex.: Business coaching|pentru antreprenori']) ?>
+      'hint' => 'Opțional. Folosește | acolo unde vrei să înceapă un rând nou în titlul mare. Ex.: Instrumentele|transformării']) ?>
     <?php endif; ?>
     <?= $fld('c[lead]', 'Introducere', (string) $c['lead'], ['kind' => 'textarea', 'rows' => 3, 'max' => 800, 'hint' => 'Fraza de sub titlu. Una sau două propoziții.']) ?>
     <?php if (in_array($row['type'], ['service', 'course', 'article'], true)): ?>
@@ -106,6 +106,7 @@ $revLabels = ['create' => 'Creată', 'save' => 'Ciornă salvată', 'publish' => 
                   <div class="form-grid">
                     <?= $fld($q . '[title]', 'Pasul ' . ($j + 1), (string) $it['title'], ['max' => 160, 'noopt' => true, 'id' => 'f-' . $bid . '-i' . $j . '-t',
                       'hint' => 'Lasă titlul gol ca să elimini pasul.']) ?>
+                    <?= $fld($q . '[en]', 'Denumirea în engleză', (string) ($it['en'] ?? ''), ['max' => 60, 'id' => 'f-' . $bid . '-i' . $j . '-e', 'hint' => 'Opțional, ex.: Understand.']) ?>
                     <?= $fld($q . '[deliverable]', 'Ce rezultă (livrabil)', (string) ($it['deliverable'] ?? ''), ['max' => 300, 'id' => 'f-' . $bid . '-i' . $j . '-d']) ?>
                     <?= $fld($q . '[text]', 'Descriere', (string) ($it['text'] ?? ''), ['kind' => 'textarea', 'rows' => 2, 'max' => 800, 'class' => 'span-2', 'id' => 'f-' . $bid . '-i' . $j . '-x']) ?>
                   </div>

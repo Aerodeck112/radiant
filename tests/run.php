@@ -234,6 +234,37 @@ eq($rt->match('GET', '/dezabonare/12/' . str_repeat('f', 32))[1] ?? null, ['cid'
 eq($rt->match('GET', '/blog/un-articol')[1]['slug'] ?? null, 'un-articol', 'parametru fără tipar');
 eq($rt->match('POST', '/blog/un-articol'), false, 'metodă greșită → 405, nu 404');
 
+group('Structura site-ului: adrese noi și redirecționări');
+use Radiant\Content\Pages;
+eq(Pages::legacyPath('/servicii'), '/consultanta', '/servicii → /consultanta');
+eq(Pages::legacyPath('/servicii/business-coaching'), '/consultanta/management-strategic', 'serviciul vechi → domeniul în care a intrat');
+eq(Pages::legacyPath('/servicii/training-comercial'), '/consultanta/vanzari-si-marketing', 'training comercial → vânzări și marketing');
+eq(Pages::legacyPath('/servicii/alt-slug'), '/consultanta/alt-slug', 'slug necunoscut → aceeași adresă sub /consultanta');
+eq(Pages::legacyPath('/cum-lucram'), '/metodologie', '/cum-lucram → /metodologie');
+eq(Pages::legacyPath('/resurse/un-articol'), '/perspective/un-articol', 'articol → /perspective/…');
+eq(Pages::legacyPath('/consultanta'), null, 'adresele noi nu sunt redirecționate');
+eq(Pages::path(['system_key' => 'philosophy', 'type' => 'page', 'slug' => 'filosofie']), '/filosofie', 'pagina de sistem Filosofie');
+eq(Pages::path(['system_key' => null, 'type' => 'service', 'slug' => 'resurse-umane']), '/consultanta/resurse-umane', 'domeniu de consultanță');
+eq(Pages::path(['system_key' => null, 'type' => 'article', 'slug' => 'x']), '/perspective/x', 'articol');
+$st = Pages::sanitizeContent(['blocks' => [['type' => 'steps', 'heading' => 'H', 'items' => [['title' => 'Înțelegem', 'en' => 'Understand', 'text' => 't']]]]]);
+eq($st['blocks'][0]['items'][0]['en'] ?? null, 'Understand', 'pașii păstrează denumirea în engleză');
+
+$seed = require __DIR__ . '/../site/app/seed/content.php';
+eq(count($seed['services']), 8, 'opt domenii de consultanță');
+ok(!array_diff(array_column($seed['services'], 'slug'), array_keys(Radiant\Crm\Contacts::SERVICE_INTERESTS)), 'fiecare domeniu are un interes în CRM');
+ok(!array_diff(array_keys(Pages::LEGACY_SERVICES), array_keys(Radiant\Crm\Contacts::SERVICE_INTERESTS)), 'și serviciile vechi au un interes în CRM');
+ok(!array_diff(Pages::LEGACY_SERVICES, array_column($seed['services'], 'slug')), 'serviciile vechi duc la domenii existente');
+ok(count(array_filter($seed['services'], static fn($s) => ($s['excerpt'] ?? '') !== '' && ($s['meta']['en'] ?? '') !== '')) === 8, 'fiecare domeniu are descriere scurtă și denumire în engleză');
+$todo = array_column(array_filter($seed['services'], static fn($s) => !empty($s['meta']['todo'])), 'slug');
+ok(count($todo) >= 4, 'domeniile fără text detaliat sunt marcate „de completat” (' . implode(', ', $todo) . ')');
+eq(count($seed['article_drafts']), 3, 'trei articole propuse, ca ciorne');
+eq(array_column($seed['settings']['menu_main'], 'label'), ['Filosofie', 'Consultanță', 'Metodologie', 'Business Lab', 'Perspective', 'Despre noi', 'Contact'], 'meniul principal în română');
+eq(array_values(array_diff(array_keys(Radiant\Controllers\Admin\ContentController::HOME), array_keys($seed['settings']['home']))), [], 'editorul primei pagini acoperă toate secțiunile');
+eq(array_column($seed['settings']['home']['reflection']['choices'], 'key'), ['vanzari', 'decizii', 'livrare', 'nimic'], 'cele patru alegeri legate de Radar');
+eq(count(explode('|', $seed['settings']['home']['effect']['cycle'])), 4, 'ciclul efectului are patru etape');
+$steps = array_values(array_filter($seed['system_pages']['how']['c']['blocks'], static fn($b) => $b['type'] === 'steps'))[0]['items'];
+eq(array_column($steps, 'en'), ['Understand', 'Diagnose', 'Design', 'Implement', 'Measure', 'Transform'], 'metodologia în șase etape');
+
 group('Export CSV');
 use Radiant\Crm\CsvExport;
 foreach (['=HYPERLINK("http://x")', '+40722', '-1', '@SUM(A1)'] as $f) {

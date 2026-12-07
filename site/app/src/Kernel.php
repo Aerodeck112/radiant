@@ -23,13 +23,15 @@ final class Kernel
         $r = new Router();
         // Site public
         $r->get('/', [PublicController::class, 'home']);
-        $r->get('/servicii', [PublicController::class, 'services']);
-        $r->get('/servicii/{slug:[a-z0-9-]+}', [PublicController::class, 'service']);
+        $r->get('/filosofie', [PublicController::class, 'philosophy']);
+        $r->get('/consultanta', [PublicController::class, 'services']);
+        $r->get('/consultanta/{slug:[a-z0-9-]+}', [PublicController::class, 'service']);
         $r->get('/programe', [PublicController::class, 'courses']);
         $r->get('/programe/{slug:[a-z0-9-]+}', [PublicController::class, 'course']);
-        $r->get('/resurse', [PublicController::class, 'resources']);
-        $r->get('/resurse/{slug:[a-z0-9-]+}', [PublicController::class, 'article']);
-        $r->get('/cum-lucram', [PublicController::class, 'how']);
+        $r->get('/perspective', [PublicController::class, 'resources']);
+        $r->get('/perspective/{slug:[a-z0-9-]+}', [PublicController::class, 'article']);
+        $r->get('/metodologie', [PublicController::class, 'how']);
+        $r->get('/business-lab', [PublicController::class, 'lab']);
         $r->get('/despre', [PublicController::class, 'about']);
         $r->get('/instrumente/fisa-urmarire-oferte', [PublicController::class, 'tool']);
         $r->get('/contact', [FormsController::class, 'contactForm']);
@@ -163,6 +165,11 @@ final class Kernel
             if ($red) {
                 $this->app->db()->run('UPDATE {p}redirects SET hits = hits + 1 WHERE id = :id', ['id' => $red['id']]);
                 return Response::redirect(str_starts_with((string) $red['target'], 'https://') ? (string) $red['target'] : url($red['target']), (int) $red['code'] === 302 ? 302 : 301);
+            }
+            // Adresele din prima versiune a site-ului
+            if (($new = \Radiant\Content\Pages::legacyPath($req->path)) !== null) {
+                $qs = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_QUERY);
+                return Response::redirect(url($new) . ($qs !== '' ? '?' . $qs : ''), 301);
             }
             // Variantă cu slash final
             if ($req->path !== '/' && str_ends_with((string) ($_SERVER['REQUEST_URI'] ?? ''), '/')) {

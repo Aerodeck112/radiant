@@ -44,7 +44,7 @@ final class SettingsController extends AdminController
         $errors = [];
         $groups = [
             'company' => ['name' => 160, 'representative' => 120, 'cta_name' => 60, 'cui' => 20, 'reg_com' => 40, 'address' => 255, 'capital' => 60],
-            'contact' => ['email' => 190, 'phone' => 40, 'hours' => 120],
+            'contact' => ['email' => 190, 'phone' => 40, 'hours' => 120, 'linkedin' => 255],
             'site' => ['brand_name' => 120, 'working_name' => 120],
             'seo' => ['title_suffix' => 80, 'home_title' => 120, 'home_description' => 320],
             'about' => ['bio_title' => 120, 'bio' => 3000],
@@ -80,6 +80,9 @@ final class SettingsController extends AdminController
             }
             if ($values['contact__phone'] !== '' && !preg_match('~^[0-9 +().\-/]{6,40}$~', $values['contact__phone'])) {
                 $errors['contact__phone'] = 'Telefonul poate conține doar cifre, spații și + ( ) - /.';
+            }
+            if ($values['contact__linkedin'] !== '' && !preg_match('~^https://([a-z0-9-]+\.)*linkedin\.com/\S+$~i', $values['contact__linkedin'])) {
+                $errors['contact__linkedin'] = 'Adresa trebuie să fie o pagină LinkedIn, de forma https://www.linkedin.com/company/…';
             }
             if ($values['company__cui'] !== '' && !preg_match('~^(RO)?\s?\d{2,10}$~i', $values['company__cui'])) {
                 $errors['company__cui'] = 'CUI-ul are forma 12345678 sau RO12345678.';

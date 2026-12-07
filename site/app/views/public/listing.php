@@ -21,7 +21,7 @@ $lines = static fn(string $t, string $fallback): string => $t !== ''
       <ul class="articles">
         <?php foreach ($items as $a): ?>
         <li class="article-item" data-reveal>
-          <p class="meta"><?= e($a['c']['meta']['category'] ?? 'Resursă') ?> · <?= Pages::readingMinutes($a['c']) ?> min de citit</p>
+          <p class="meta"><?= e($a['c']['meta']['category'] ?? 'Perspectivă') ?> · <?= Pages::readingMinutes($a['c']) ?> min de citit</p>
           <a href="<?= e(url(Pages::path($a))) ?>"><h2 class="h3"><?= e($a['c']['title']) ?></h2></a>
           <p class="muted"><?= e($a['c']['excerpt'] ?: $a['c']['lead']) ?></p>
         </li>
@@ -32,7 +32,7 @@ $lines = static fn(string $t, string $fallback): string => $t !== ''
         <?php foreach ($items as $i => $it): ?>
         <li data-reveal>
           <a class="svc-link" href="<?= e(url(Pages::path($it))) ?>">
-            <div><span class="svc-num"><?= $kind === 'course' ? e($it['c']['meta']['audience_short'] ?? 'Program') : sprintf('%02d', $i + 1) ?></span><h2 class="h3"><?= e($it['c']['title']) ?></h2></div>
+            <div><?php if ($kind === 'course'): ?><span class="svc-num"><?= e($it['c']['meta']['audience_short'] ?? 'Program') ?></span><?php else: ?><span class="svc-num"><?= sprintf('%02d', $i + 1) ?><?php if (!empty($it['c']['meta']['en'])): ?> · <span lang="en"><?= e($it['c']['meta']['en']) ?></span><?php endif; ?></span><?php endif; ?><h2 class="h3"><?= e($it['c']['title']) ?></h2></div>
             <p><?= e($it['c']['excerpt'] ?: $it['c']['lead']) ?></p>
             <span class="go" aria-hidden="true"></span>
           </a>

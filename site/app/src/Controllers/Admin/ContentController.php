@@ -37,15 +37,23 @@ final class ContentController extends AdminController
         ],
         'article' => [
             'category' => ['Categorie', 'text', 'Ex.: Vânzări, Organizare, Măsurare'],
+            'todo' => ['Notă internă „de completat”', 'textarea', 'Nu apare pe site. Ștergeți nota după ce textul este complet.'],
+        ],
+        'service' => [
+            'en' => ['Denumirea în engleză', 'text', 'Apare deasupra titlului, ex.: Strategic Management'],
+            'todo' => ['Notă internă „de completat”', 'textarea', 'Nu apare pe site. Cât timp există, domeniul este marcat „de completat” în administrare.'],
         ],
     ];
 
     /** Primele segmente de adresă ocupate de site; paginile simple nu le pot folosi. */
-    private const RESERVED = ['admin', 'abonare', 'contact', 'cron', 'cum-lucram', 'despre', 'dezabonare', 'instrumente', 'programe',
+    private const RESERVED = ['admin', 'abonare', 'business-lab', 'consultanta', 'contact', 'cron', 'cum-lucram', 'despre', 'filosofie', 'metodologie', 'perspective', 'dezabonare', 'instrumente', 'programe',
         'radar', 'resurse', 'servicii', 'solicita-oferta', 'webhook', 'app', 'assets', 'install', 'recover', 'uploads', 'acasa',
         'robots-txt', 'sitemap-xml', 'radiant', 'confirmare', 'api'];
 
-    private const STATUS = ['published' => 'Publicate', 'draft' => 'Ciorne', 'changed' => 'Cu modificări nepublicate'];
+    private const STATUS = ['published' => 'Publicate', 'draft' => 'Ciorne', 'changed' => 'Cu modificări nepublicate', 'todo' => 'De completat'];
+
+    /** Condiția SQL pentru conținutul cu notă internă „de completat” (meta.todo nevid). */
+    public const TODO_SQL = "draft_json LIKE '%\"todo\":\"_%'";
 
     // ------------------------------------------------------------------ listă
 
@@ -69,6 +77,8 @@ final class ContentController extends AdminController
             $where[] = "status <> 'published'";
         } elseif ($status === 'changed') {
             $where[] = "status = 'published' AND (published_json IS NULL OR draft_json <> published_json)";
+        } elseif ($status === 'todo') {
+            $where[] = self::TODO_SQL;
         } else {
             $status = '';
         }
@@ -414,23 +424,30 @@ final class ContentController extends AdminController
 
     /** Structura editorului primei pagini: secțiune => [titlu, câmpuri, liste] */
     public const HOME = [
-        'hero' => ['Primul ecran', ['eyebrow' => 'Supratitlu', 'title' => 'Titlu|lines', 'text' => 'Text|area', 'answer_label' => 'Eticheta răspunsului',
-            'continue_label' => 'Buton „continuă”', 'talk_label' => 'Buton „discută”', 'note' => 'Notă sub butoane', 'visual_caption' => 'Text sub simbol|area'],
-            ['choices' => ['Cele patru alegeri', ['label' => 'Alegere', 'answer' => 'Ce merită verificat|area'], 'fixed']]],
-        'situations' => ['Situații', ['eyebrow' => 'Supratitlu', 'title' => 'Titlu|lines', 'text' => 'Text|area'],
-            ['items' => ['Situații', ['title' => 'Titlu', 'question' => 'Întrebare', 'text' => 'Descriere|area'], 6]]],
-        'diagram' => ['Diagrama „acum / după”', ['eyebrow' => 'Supratitlu', 'title' => 'Titlu|lines', 'text' => 'Text|area', 'hub_label' => 'Eticheta „acum”',
-            'flow_label' => 'Eticheta „după”', 'hub_caption' => 'Explicație „acum”|area', 'flow_caption' => 'Explicație „după”|area'], []],
-        'services' => ['Servicii', ['eyebrow' => 'Supratitlu', 'title' => 'Titlu|lines', 'text' => 'Text|area'], []],
-        'method' => ['Cum lucrăm', ['eyebrow' => 'Supratitlu', 'title' => 'Titlu|lines', 'text' => 'Text|area'], []],
-        'tool' => ['Instrumentul de lucru', ['eyebrow' => 'Supratitlu', 'title' => 'Titlu|lines', 'text' => 'Text|area'], []],
-        'radar' => ['Radarul', ['eyebrow' => 'Supratitlu', 'title' => 'Titlu|lines', 'text' => 'Text|area', 'cta' => 'Buton'], []],
-        'courses' => ['Programe de vânzări', ['eyebrow' => 'Supratitlu', 'title' => 'Titlu|lines', 'text' => 'Text|area'], []],
+        'hero' => ['Primul ecran (manifestul)', ['eyebrow' => 'Supratitlu (în engleză)', 'manifesto' => 'Manifest (titlul paginii)|lines', 'vision' => 'Rândul final, auriu',
+            'text' => 'Text|area', 'primary_label' => 'Buton principal (spre Business Lab)', 'secondary_label' => 'Buton secundar (spre Filosofie)',
+            'visual_caption' => 'Text sub simbol|area'], []],
+        'philosophy' => ['Filosofia Radiant', ['eyebrow' => 'Supratitlu', 'title' => 'Titlu|lines', 'people_title' => 'Prima forță', 'people_text' => 'Descrierea primei forțe|area',
+            'principles_title' => 'A doua forță', 'principles_text' => 'Descrierea celei de-a doua forțe|area', 'text' => 'Text|area',
+            'rings' => 'Inelele din diagramă (separate cu |)', 'closing' => 'Concluzie'],
+            ['pillars' => ['Pilonii (banda de sub secțiune)', ['label' => 'Etichetă', 'text' => 'Text'], 6]]],
+        'effect' => ['Efectul Radiant', ['eyebrow' => 'Supratitlu', 'title' => 'Titlu|lines', 'text' => 'Text|area',
+            'cycle' => 'Etapele ciclului (patru, separate cu |)', 'after' => 'Text după ciclu|area', 'closing' => 'Concluzie'], []],
+        'reflection' => ['Reflecție și întrebarea interactivă', ['eyebrow' => 'Supratitlu', 'title' => 'Titlu|lines', 'closing' => 'Concluzie',
+            'ask_title' => 'Întrebarea interactivă', 'ask_text' => 'Text sub întrebare|area', 'answer_label' => 'Eticheta răspunsului',
+            'continue_label' => 'Buton „continuă diagnosticul”', 'note' => 'Notă sub alegeri'],
+            ['questions' => ['Întrebări', ['text' => 'Întrebare'], 8], 'choices' => ['Cele patru alegeri', ['label' => 'Alegere', 'answer' => 'Ce merită verificat|area'], 'fixed']]],
+        'lab' => ['Radiant Business Lab', ['eyebrow' => 'Supratitlu', 'title' => 'Titlu|lines', 'text' => 'Text|area', 'cta' => 'Buton', 'note' => 'Notă'],
+            ['tools' => ['Instrumente (fără adresă = „În dezvoltare”)', ['name' => 'Nume', 'text' => 'Descriere|area', 'url' => 'Adresă (ex.: /radar)'], 6]]],
+        'consulting' => ['Consultanță (domeniile)', ['eyebrow' => 'Supratitlu', 'title' => 'Titlu|lines', 'text' => 'Text|area', 'cta' => 'Buton'], []],
+        'method' => ['Metodologia', ['eyebrow' => 'Supratitlu', 'title' => 'Titlu|lines', 'text' => 'Text|area', 'motto' => 'Motto (engleză)', 'motto_ro' => 'Motto (română)'], []],
+        'difference' => ['Diferența Radiant', ['eyebrow' => 'Supratitlu', 'title' => 'Titlu|lines', 'diagram_title' => 'Titlul diagramei', 'diagram_text' => 'Textul diagramei|area',
+            'hub_label' => 'Eticheta „acum”', 'flow_label' => 'Eticheta „după”', 'hub_caption' => 'Explicație „acum”|area', 'flow_caption' => 'Explicație „după”|area'],
+            ['items' => ['Diferențe', ['label' => 'Denumire', 'text' => 'Descriere|area'], 6]]],
         'proof' => ['Testimoniale', ['title' => 'Titlu'], ['items' => ['Testimoniale', ['quote' => 'Citat|area', 'author' => 'Nume, funcție, firmă'], 6]]],
-        'about' => ['Despre', ['eyebrow' => 'Supratitlu', 'title' => 'Titlu|lines', 'text' => 'Text|area'], []],
-        'resources' => ['Resurse', ['eyebrow' => 'Supratitlu', 'title' => 'Titlu|lines'], []],
+        'insights' => ['Perspective (articole)', ['eyebrow' => 'Supratitlu', 'title' => 'Titlu|lines', 'text' => 'Text|area', 'cta' => 'Buton'], []],
         'final' => ['Îndemnul final', ['eyebrow' => 'Supratitlu', 'title' => 'Titlu|lines', 'text' => 'Text|area',
-            'primary_label' => 'Buton principal', 'secondary_label' => 'Buton secundar'], []],
+            'primary_label' => 'Buton principal (discuție)', 'secondary_label' => 'Buton secundar (diagnostic)'], []],
     ];
 
     public function home(): Response
@@ -531,6 +548,9 @@ final class ContentController extends AdminController
                         foreach ($lfields as $f => $def) {
                             $item[$f] = mb_substr(ro_norm(trim((string) ($r[$f] ?? ''))), 0, 600);
                         }
+                        if (isset($item['url']) && $item['url'] !== '') {
+                            $item['url'] = \Radiant\Security\Sanitizer::safeUrl($item['url'], true) ?? '';
+                        }
                         if (implode('', $item) !== '' && count($new) < $limit) {
                             $new[] = $item;
                         }
@@ -552,7 +572,7 @@ final class ContentController extends AdminController
                 $out['proof']['enabled'] = false;
             }
         }
-        foreach (['hero' => 'title', 'final' => 'title'] as $k => $f) {
+        foreach (['hero' => 'manifesto', 'final' => 'title'] as $k => $f) {
             if (($out[$k][$f] ?? '') === '') {
                 $errors[$k . '-' . $f] = 'Titlul secțiunii „' . self::HOME[$k][0] . '” este obligatoriu.';
             }

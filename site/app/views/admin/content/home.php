@@ -52,7 +52,7 @@ $labelOf = static fn(string $def): string => explode('|', $def)[0];
       <?php foreach ($lists as $lk => [$llabel, $lfields, $limit]): $items = $sec[$lk] ?? [];
         if ($limit !== 'fixed') { $items[] = array_fill_keys(array_keys($lfields), ''); } ?>
         <h3><?= e($llabel) ?></h3>
-        <?php if ($limit === 'fixed'): ?><p class="hint">Cele patru alegeri corespund razelor aurii ale simbolului și primului pas din Radar, de aceea numărul lor este fix.</p><?php endif; ?>
+        <?php if ($limit === 'fixed'): ?><p class="hint">Cele patru alegeri (secțiunea Reflecție) corespund razelor aurii ale simbolului și primului pas din Radar, de aceea numărul lor este fix.</p><?php endif; ?>
         <ol class="cnt-items">
         <?php foreach ($items as $i => $it): $new = $limit !== 'fixed' && $i === count($items) - 1; ?>
           <li class="cnt-item<?= $new ? ' cnt-item--new' : '' ?>">
