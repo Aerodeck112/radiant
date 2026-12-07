@@ -118,9 +118,9 @@ $v = $values;
       </form>
       <?php else: ?>
         <dl class="dl"><?php foreach (['email' => 'E-mail', 'phone' => 'Telefon', 'company' => 'Firmă', 'job_title' => 'Funcție', 'industry' => 'Domeniu'] as $k => $l): ?><dt><?= e($l) ?></dt><dd><?= e($c[$k] ?: '—') ?></dd><?php endforeach; ?>
-        <dt>Angajați</dt><dd><?= e(Contacts::SIZES[$c['company_size']] ?? '—') ?></dd>
-        <dt>Limbă</dt><dd><?= ($c['lang'] ?? 'ro') === 'en' ? 'engleză (e-mailurile automate pleacă în engleză)' : 'română' ?></dd></dl>
+        <dt>Angajați</dt><dd><?= e(Contacts::SIZES[$c['company_size']] ?? '—') ?></dd></dl>
       <?php endif; ?>
+      <dl class="dl"><dt>Limbă</dt><dd><?= ($c['lang'] ?? 'ro') === 'en' ? 'engleză (e-mailurile automate pleacă în engleză)' : 'română' ?></dd></dl>
       <p class="small muted">Creat la <?= e(fmt_dt($c['created_at'])) ?> · sursa: <?= e(Contacts::REQUEST_TYPES[$c['source']] ?? ($c['source'] === 'diagnostic' ? 'Radarul Radiant' : ($c['source'] ?: '—'))) ?></p>
     </section>
 
