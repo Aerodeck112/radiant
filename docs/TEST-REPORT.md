@@ -1,6 +1,6 @@
 # Raport de testare — v1.0.0 și actualizarea v1.0.1
 
-Data rulării: 3 decembrie 2026 (după integrarea logoului oficial). Toate rezultatele de mai jos provin din teste **executate efectiv**. Ce nu a fost testat apare explicit la final.
+Data rulării: 7 decembrie 2026 (după combinarea site-ului cu conceptul „Homepage V2” al clientului). Toate rezultatele de mai jos provin din teste **executate efectiv**. Ce nu a fost testat apare explicit la final.
 
 ## Mediu
 
@@ -32,7 +32,7 @@ sh tests/e2e/run-all.sh
 - `sh tests/e2e/pregatire-pachete.sh` construiește arhivele și pachetele de test. Are nevoie de cheia privată.
 - `sh tests/e2e/run-all.sh` rulează cele 9 trasee E2E.
 
-## Teste unitare — 106 / 106
+## Teste unitare — 129 / 129
 
 | Grup | Ce verifică |
 |---|---|
@@ -43,13 +43,14 @@ sh tests/e2e/run-all.sh
 | Parole | lungime, varietate, identică cu e-mailul |
 | Rute | parametri cu cuantificatori (`{20,80}`), metoda greșită → 405 |
 | Export CSV | celulele care încep cu `=`, `+`, `-`, `@` devin text; ghilimele și `;` sunt încadrate corect |
+| Structura site-ului | redirecționările de la adresele vechi, adresele noi, cele 8 domenii (fiecare cu interes în CRM, denumire în engleză, notă „de completat” unde lipsește textul), cele 3 ciorne, meniul, secțiunile primei pagini acoperite de editor, cele 4 alegeri, metodologia în 6 etape |
 | Utilitare | escapare HTML, diacritice cu virgulă |
 
 ## Traseele E2E cerute
 
 | # | Traseu | Rezultat |
 |---|---|---|
-| 1 | Telefon → alegere în primul ecran → diagnostic → rezultat fără e-mail (inclusiv fără JavaScript) | 14 / 14 |
+| 1 | Telefon → manifest → alegere în secțiunea „Reflecție” → diagnostic → rezultat fără e-mail; adresele vechi → 301 | 20 / 20 |
 | 2 | Pierdere, zero angajați, cifre omise → rezultat coerent | 19 / 19 |
 | 3 | Raport fără marketing → contact exclus din campanii | 11 / 11 |
 | 4 | Abonare confirmată → campanie programată → dezabonare înainte de cron → mesaj oprit | 15 / 15 |
@@ -57,8 +58,8 @@ sh tests/e2e/run-all.sh
 | 6 | Editorul publică o pagină, fără acces la datele financiare | 21 / 21 |
 | 7 | Instalare curată → editare prima pagină și contact → actualizare ZIP → date păstrate | 31 / 31 |
 | 8 | Actualizare invalidă sau întreruptă → respingere ori recuperare → site și administrare funcționale | 34 / 34 |
-| 9 | Vizual la 360 / 390 / 768 / 1440 px | 140 / 140 |
-| | **Total** | **302 / 302** |
+| 9 | Vizual la 360 / 390 / 768 / 1440 px | 156 / 156 |
+| | **Total** | **324 / 324** |
 
 Rulare completă cu `sh tests/e2e/run-all.sh` pe arhivele finale (reconstruite după ultima modificare a codului):
 
@@ -69,12 +70,14 @@ Rulare completă cu `sh tests/e2e/run-all.sh` pe arhivele finale (reconstruite d
 
 ### Ce s-a verificat pe fiecare traseu
 
-1. **Telefon → primul ecran → Radar → rezultat fără e-mail** (iPhone 13 emulat):
-   - alegerea „vânzări” aprinde razele mărcii din direcția corespunzătoare și afișează observația;
+1. **Telefon → manifest → Reflecție → Radar → rezultat fără e-mail** (iPhone 13 emulat):
+   - primul ecran afișează manifestul, iar prima pagină are toate secțiunile;
+   - în secțiunea „Reflecție”, alegerea „vânzări” aprinde razele mărcii din direcția corespunzătoare și afișează observația;
    - diagnosticul primește alegerea și o amintește în rezultat;
    - marja (5,0%) și cifra de afaceri pe angajat (200.000) sunt corecte;
    - rezultatul apare fără nicio adresă de e-mail;
-   - se înregistrează un singur eveniment anonim, iar în CRM nu apare niciun contact.
+   - se înregistrează un singur eveniment anonim, iar în CRM nu apare niciun contact;
+   - `/servicii`, `/servicii/business-coaching`, `/cum-lucram` și un articol de sub `/resurse` răspund 301 spre adresele noi.
 2. **Pierdere, zero angajați, cifre omise**:
    - pierderea dă marjă negativă, fără erori;
    - la zero angajați, cifra pe angajat „nu se aplică”, fără împărțire la zero;
@@ -113,7 +116,7 @@ Rulare completă cu `sh tests/e2e/run-all.sh` pe arhivele finale (reconstruite d
    - **un pachet 1.0.2 semnat, cu migrație defectă**, este anulat automat: tabelul creat este șters, fișierele șterse revin, fișierul nou dispare, iar prima pagină și contactul rămân;
    - **o actualizare întreruptă** lasă PHP invalid (site 500) și mentenanța activă. `/recover/` refuză un cod greșit; cu codul corect, restaurează ultima copie de siguranță. Site-ul și administrarea funcționează din nou, iar datele există.
 9. **Vizual la 360 / 390 / 768 / 1440 px**:
-   - pagini: 14 publice, inclusiv 404, rezultatul complet al Radarului și 21 de ecrane de administrare (tabelele CRM, fișa contactului, diagnosticul, campaniile);
+   - pagini: 18 publice (prima pagină, filosofie, consultanță și două domenii, metodologie, Business Lab, perspective și un articol, programe, despre, contact, ofertă, Radar, fișa, abonare, confidențialitate), inclusiv 404, rezultatul complet al Radarului și 21 de ecrane de administrare (tabelele CRM, fișa contactului, diagnosticul, campaniile);
    - pentru fiecare: statusul, lipsa derulării orizontale, **niciun text ieșit din ecran** (cu excepția benzilor care se derulează intenționat) și lipsa erorilor JavaScript;
    - planșele cu cele 4 lățimi sunt în `docs/screenshots/vizual-*.png`: prima pagină, rezultatul Radarului, cererea de ofertă, solicitările, lista CRM, fișa contactului.
    - capturile pe toată pagina se fac cu „reducerea mișcării” activă doar pe durata capturii: în Chromium, captura redimensionează fereastra și ar reporni animația de intrare a mărcii, care ar apărea pe jumătate. Verificările de mai sus rulează cu animațiile normale.
@@ -135,20 +138,29 @@ Rulare completă cu `sh tests/e2e/run-all.sh` pe arhivele finale (reconstruite d
 
 ## Lighthouse (mobil, configurația implicită)
 
-Rulat pe codul final, cu logoul oficial, pe site-ul de test (fără HTTP/2 și fără compresia unui hosting real).
+Rulat pe codul final, cu prima pagină nouă, pe site-ul de test (fără HTTP/2 și fără compresia unui hosting real).
 
 | Pagina | Performanță | Accesibilitate | Bune practici | SEO |
 |---|---|---|---|---|
 | `/` | 100 | 100 | 100 | 100 |
+| `/filosofie` | 100 | 100 | 100 | 100 |
+| `/consultanta` | 100 | 100 | 100 | 100 |
+| `/consultanta/management-strategic` | 100 | 100 | 100 | 100 |
+| `/metodologie` | 100 | 100 | 100 | 100 |
+| `/business-lab` | 100 | 100 | 100 | 100 |
+| `/perspective` | 100 | 100 | 100 | 100 |
 | `/radar` | 100 | 100 | 100 | 100 |
-| `/servicii` | 100 | 100 | 100 | 100 |
 | `/contact` | 100 | 100 | 100 | 100 |
 | `/solicita-oferta` | 100 | 100 | 100 | 100 |
-| `/resurse` | 100 | 100 | 100 | 100 |
 
-Unele rulări s-au oprit cu o eroare a instrumentului (pagina nu a fost înregistrată, fără scor); fiecare a fost repetată, iar rezultatele de mai sus sunt din rulări complete. Prima pagină: LCP 1,65 s, CLS 0, 174 KB transferați; celelalte pagini: LCP ≈ 1,5 s, ≈ 100 KB.
+Unele rulări s-au oprit cu o eroare a instrumentului (pagina nu a fost înregistrată, fără scor); fiecare a fost repetată, iar rezultatele de mai sus sunt din rulări complete. Prima pagină: LCP 1,7 s, CLS 0, 121 KB transferați; celelalte pagini: LCP 1,5–1,7 s, ≈ 100 KB.
 
-Lighthouse a semnalat și o problemă care nu scade scorul, dar contează pentru cititoarele de ecran și comanda vocală (WCAG 2.5.3, „eticheta conține textul vizibil”). Linkul logoului avea `aria-label` diferit de textul afișat. Am corectat-o: numele accesibil este acum textul vizibil plus „pagina principală”, ascuns vizual.
+Două probleme găsite de Lighthouse la prima pagină nouă au fost corectate:
+
+- **Performanță 99 pe prima pagină**: pe telefon primul ecran avea doar 541 px, iar marca decorativă (57 KB) se descărca imediat, deși era ascunsă. Manifestul ocupă acum tot primul ecran, iar marca se încarcă doar unde se vede (desktop).
+- **Accesibilitate 98 pe Business Lab**: cardurile instrumentelor (h3) urmau direct după titlul paginii (h1). S-a adăugat un titlu de secțiune pentru cititoarele de ecran.
+
+Lighthouse a semnalat anterior și o problemă care nu scade scorul (WCAG 2.5.3, „eticheta conține textul vizibil”) la linkul logoului; numele accesibil este textul vizibil plus „pagina principală”, ascuns vizual.
 
 ## Securitate verificată prin teste
 
