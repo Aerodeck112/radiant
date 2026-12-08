@@ -937,6 +937,7 @@ html, body { overflow-x: clip; }
 .dx-steps li[aria-current="step"] .dx-steps-n { color: var(--gold-2); }
 .dx-steps li[aria-current="step"]::after { content: ""; flex: 1; align-self: center; height: 1px; background: linear-gradient(90deg, var(--gold), transparent); margin-left: .4rem; }
 .dx-aside-note { font-size: .9rem; color: var(--silver-3); line-height: 1.5; margin: 0; }
+.dx-nav .dx-aside-note { color: var(--silver-2); }
 .dx-layout .dx { max-width: 780px; }
 
 .dx-step > legend .area-tag { display: block; margin-bottom: .8rem; font-family: var(--sans); font-size: .8rem; text-transform: uppercase; letter-spacing: .16em; color: var(--gold); font-weight: 600; }
