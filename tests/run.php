@@ -364,5 +364,116 @@ eq($rEn['primary']['question_id'], $rRo['primary']['question_id'], 'aceleași r�
 eq($rEn['lang'] ?? null, 'en', 'rezultatul reține limba engleză');
 ok($rEn['primary']['observation'] !== $rRo['primary']['observation'], 'observația principală este cea tradusă');
 
+group('Business Simulators');
+use Radiant\Lab\Simulators;
+use Radiant\Lab\Maturity;
+use Radiant\Lab\Benchmark;
+$near = static fn(float $a, float $b, float $eps = 0.01): bool => abs($a - $b) <= $eps;
+$sp = Simulators::price(2500000, 35, 600000, 5, -3);
+ok($near($sp['now']['profit'], 275000) && $near($sp['new']['profit'], 370000), 'preț +5%, volum −3%: profitul 275.000 → 370.000');
+ok($near($sp['new']['revenue'], 2500000 * 1.05 * 0.97), 'veniturile noi = R × (1 + p) × (1 + q)');
+ok($near($sp['new']['margin'], 40 / 1.05 * 1, 0.001), 'marja nouă = (m + p) / (1 + p)');
+ok($near($sp['same_profit_volume'], -12.5), 'la +5% preț, volumul poate scădea cu 12,5% la același profit (m / (m + p) − 1)');
+$sp2 = Simulators::price(1000000, 30, 200000, -10, 0);
+ok($near($sp2['new']['profit'], 0) && $near($sp2['same_profit_volume'], 50), 'reducere 10% la marjă 30%: profitul dispare; volumul trebuie să crească cu 50%');
+$chk = Simulators::price(1000000, 30, 100000, 0, 10);
+ok($near($chk['profit_change'], 30000), 'doar volum +10%: profitul crește cu 10% din marja de contribuție');
+$be = Simulators::breakeven(2500000, 35, 600000, 120000);
+ok($near($be['breakeven'], 600000 / 0.35) && $near($be['safety'], 2500000 - 600000 / 0.35), 'pragul de rentabilitate = F / m; marja de siguranță = R − prag');
+ok($near($be['extra_revenue'], 120000 / 0.35) && $near($be['breakeven_new'], 720000 / 0.35), 'un cost fix nou ΔF cere ΔF / m venituri în plus');
+$be2 = Simulators::breakeven(500000, 20, 200000);
+ok($be2['safety'] < 0 && $near($be2['profit'], -100000), 'sub prag: marja de siguranță negativă, pierdere');
+$cs = Simulators::cash(2500000, 450000, 45, 8);
+ok($near($cs['days'], 65.7, 0.05) && $near($cs['at_target'], 2500000 * 45 / 365) && $near($cs['freed'], 450000 - 2500000 * 45 / 365), 'încasări: 66 de zile acum; la 45 de zile se eliberează diferența');
+ok($near($cs['interest'], $cs['freed'] * 0.08), 'dobânda evitată = numerarul eliberat × dobânda');
+ok(Simulators::cash(1000000, 50000, 30)['freed'] < 0, 'o țintă mai lungă decât termenul actual blochează numerar în plus');
+eq(Simulators::parsePercent('12,5'), 12.5, 'procent „12,5” → 12.5');
+eq(Simulators::parsePercent('-5 %'), -5.0, 'procent „-5 %” → -5');
+eq(Simulators::parsePercent('abc'), null, 'procent invalid → null');
+$f = Simulators::read(['sim' => 'price', 'currency' => 'EUR', 'revenue' => '2.500.000', 'margin' => '35', 'fixed' => '600.000', 'dp' => '5', 'dq' => '-3']);
+ok($f['errors'] === [] && $f['in']['revenue'] === 2500000.0 && $f['values']['currency'] === 'EUR', 'formularul preț și volum acceptă sume în format românesc');
+$f = Simulators::read(['sim' => 'price', 'revenue' => '', 'margin' => '150', 'fixed' => '-1', 'dp' => '-40', 'dq' => 'x']);
+ok(isset($f['errors']['revenue'], $f['errors']['margin'], $f['errors']['fixed'], $f['errors']['dq']), 'valori lipsă, marjă peste 100%, cost negativ și text sunt respinse');
+$f = Simulators::read(['sim' => 'price', 'revenue' => '100', 'margin' => '30', 'fixed' => '0', 'dp' => '-40', 'dq' => '0']);
+ok(isset($f['errors']['dp']), 'o reducere de preț mai mare decât marja de contribuție este respinsă');
+$f = Simulators::read(['sim' => 'cash', 'revenue' => '1000', 'receivables' => '100', 'target' => '400']);
+ok(isset($f['errors']['target']) && !isset($f['errors']['rate']), 'ținta peste 365 de zile este respinsă; dobânda este opțională');
+eq(Simulators::read(['sim' => 'altceva'])['kind'], 'price', 'un simulator necunoscut → preț și volum');
+
+group('Maturity Assessment');
+eq(Maturity::count(), 18, '18 practici');
+eq(count(Maturity::DIMENSIONS), 6, '6 dimensiuni');
+$all = static function (string $v): array { $a = []; foreach (Maturity::DIMENSIONS as $d) { foreach (array_keys($d['items']) as $id) { $a[$id] = $v; } } return $a; };
+eq(Maturity::score($all('1'))['index'], 0, 'toate „Informal” → indice 0');
+eq(Maturity::score($all('4'))['index'], 100, 'toate „Organizat și verificat regulat” → indice 100');
+$mix = $all('3');
+foreach (['k1', 'k2', 'k3'] as $id) { $mix[$id] = '1'; }
+foreach (['s1', 's2', 's3'] as $id) { $mix[$id] = '4'; }
+$mix['o1'] = $mix['o2'] = $mix['o3'] = '2';
+$mr = Maturity::score($mix);
+eq($mr['index'], 56, 'profil mixt (4, 3, 1, 3, 2, 3) → indice 56');
+eq($mr['weakest'], 'indicatori', 'dimensiunea cea mai slabă: indicatorii');
+eq($mr['strongest'], 'strategie', 'punctul de sprijin: strategia');
+$nk = $mix;
+$nk['d1'] = $nk['d2'] = $nk['d3'] = Maturity::UNKNOWN;
+$nr = Maturity::score($nk);
+ok($nr['unknown'] === 3 && $nr['missing_dims'] === ['digital'] && $nr['dimensions']['digital']['level'] === null, '„Nu știu” nu intră în calcul; dimensiunea fără răspuns este semnalată');
+eq($nr['index'], 53, 'indicele se calculează doar din dimensiunile cu răspuns');
+eq(Maturity::score($all(Maturity::UNKNOWN))['index'], null, 'numai „Nu știu” → indicele nu se calculează');
+$even = Maturity::score($all('2'));
+ok($even['even'] && $even['weakest'] === 'strategie' && $even['strongest'] === null, 'toate egale: prima dimensiune pentru primul pas, fără punct de sprijin');
+$rd = Maturity::read(['a' => ['s2' => 'nk'] + $all('2')]);
+ok(isset($rd['errors']) && $rd['errors'] === [] , 'formular complet → fără erori');
+$rd = Maturity::read(['a' => ['s1' => '9', 's2' => '<x>']]);
+ok(isset($rd['errors']['s1'], $rd['errors']['s2'], $rd['errors']['d3']), 'valori în afara scalei sau lipsă → erori pe practică');
+$untranslated = [];
+$dictEn = require __DIR__ . '/../site/app/lang/en.php';
+foreach (Maturity::DIMENSIONS as $d) { foreach (array_merge([$d['label'], $d['short'], $d['step']], array_values($d['items'])) as $x) { if (!isset($dictEn[$x])) { $untranslated[] = $x; } } }
+foreach (Maturity::SCALE as [$a, $b]) { foreach ([$a, $b] as $x) { if (!isset($dictEn[$x])) { $untranslated[] = $x; } } }
+eq($untranslated, [], 'toate textele evaluării au traducere în engleză');
+
+group('Business Benchmark');
+$bd = Benchmark::data();
+ok(Benchmark::available() && $bd['year'] >= 2021 && $bd['eur_ron'] > 4 && $bd['eur_ron'] < 6, 'datele Eurostat sunt prezente (anul ' . $bd['year'] . ', curs ' . $bd['eur_ron'] . ')');
+ok(count(array_filter(array_keys($bd['sectors']), static fn($c) => strlen($c) > 1)) >= 80, 'peste 80 de diviziuni CAEN');
+ok(($bd['source']['license'] ?? '') === 'CC BY 4.0' && str_contains((string) ($bd['source']['url'] ?? ''), 'eurostat'), 'sursa și licența sunt înregistrate');
+$caen = (static fn() => require __DIR__ . '/../site/app/data/caen-ro.php')();
+eq(array_values(array_diff(array_keys($bd['sectors']), array_keys($caen))), [], 'fiecare sector are denumire românească (CAEN)');
+eq([Benchmark::sizeClass(1), Benchmark::sizeClass(9), Benchmark::sizeClass(10), Benchmark::sizeClass(49), Benchmark::sizeClass(50), Benchmark::sizeClass(250)], ['0-9', '0-9', '10-19', '20-49', '50-249', 'GE250'], 'clasele de mărime după persoanele ocupate');
+$ref = Benchmark::reference('C25', '20-49', 'turn_emp');
+ok($ref !== null && $ref['exact'] && $ref['code'] === 'C25' && $ref['size'] === '20-49', 'valoarea exactă când Eurostat o publică');
+$gap = null;
+foreach ($bd['values'] as $code => $sz) { if (strlen($code) > 1 && isset($sz['10-19']) && $sz['10-19']['gor'] === null && isset($sz['TOTAL']['gor']) && $sz['TOTAL']['gor'] !== null) { $gap = $code; break; } }
+$ref = $gap ? Benchmark::reference($gap, '10-19', 'gor') : null;
+ok($gap !== null && $ref !== null && !$ref['exact'] && $ref['size'] === 'TOTAL' && $ref['code'] === $gap, 'valoare confidențială → aceeași activitate, toate mărimile (' . $gap . ')');
+$rate = $bd['eur_ron'];
+$m = Benchmark::firmMetrics(['currency' => 'RON', 'persons' => 10, 'turnover' => 1000000 * $rate, 'personnel' => 200000 * $rate, 'ebitda' => 100000 * $rate]);
+ok($near($m['turn_emp'], 100) && $near($m['lc_emp'], 20) && $near($m['gor'], 10) && $near($m['labpry'], 30), 'indicatorii firmei în mii EUR pe persoană, din lei la cursul mediu');
+$m = Benchmark::firmMetrics(['currency' => 'EUR', 'persons' => 4, 'turnover' => 800000, 'personnel' => null, 'ebitda' => null]);
+ok($near($m['turn_emp'], 200) && $m['lc_emp'] === null && $m['gor'] === null && $m['labpry'] === null, 'fără costul cu personalul și EBITDA, doar cifra de afaceri pe persoană');
+eq([Benchmark::position('turn_emp', 100, 100), Benchmark::position('turn_emp', 114, 100), Benchmark::position('turn_emp', 80, 100), Benchmark::position('turn_emp', 120, 100)], ['near', 'near', 'below', 'above'], 'poziția: ±15% este „apropiat”');
+eq([Benchmark::position('gor', 10, 12), Benchmark::position('gor', 8, 12), Benchmark::position('gor', 16, 12)], ['near', 'below', 'above'], 'rata: ±3 puncte procentuale este „apropiat”');
+$fr = Benchmark::read(['sector' => 'C25', 'persons' => '35', 'turnover' => '12.000.000', 'currency' => 'RON', 'personnel' => '2.600.000', 'ebitda' => '-150.000']);
+ok($fr['errors'] === [] && $fr['in']['ebitda'] === -150000.0, 'formular valid, EBITDA poate fi negativ');
+$cmp = Benchmark::compare($fr['in']);
+ok($cmp['size'] === '20-49' && count($cmp['rows']) === 4 && $cmp['rows']['gor']['position'] === 'below', 'comparația: clasa 20–49, patru indicatori, rata negativă sub medie');
+$fr = Benchmark::read(['sector' => 'C', 'persons' => '0', 'turnover' => '-5', 'personnel' => '-1']);
+ok(isset($fr['errors']['sector'], $fr['errors']['persons'], $fr['errors']['turnover'], $fr['errors']['personnel']), 'secțiune în loc de diviziune, zero persoane, sume negative → erori');
+$fr = Benchmark::read(['sector' => 'C25', 'persons' => '2,5', 'turnover' => '1000']);
+ok(isset($fr['errors']['persons']), 'numărul de persoane trebuie să fie întreg');
+ok(Lang::with('en', static fn() => Benchmark::label('J62')) !== Benchmark::label('J62') && Benchmark::label('J62') === 'Activități de servicii în tehnologia informației', 'denumirea sectorului în limba paginii');
+
+group('Business Lab: adrese și actualizarea 1.2.0');
+eq(url('/business-lab/maturitate', false, 'en'), '/en/business-lab/maturity', 'Maturity Assessment în engleză: /en/business-lab/maturity');
+eq(url('/business-lab/simulatoare', false, 'en'), '/en/business-lab/simulators', 'Business Simulators în engleză: /en/business-lab/simulators');
+eq(Lang::fromEn('/en/business-lab/benchmark'), '/business-lab/benchmark', 'Business Benchmark: /en/business-lab/benchmark → /business-lab/benchmark');
+$seedRo = require __DIR__ . '/../site/app/seed/content.php';
+$urls = array_column($seedRo['settings']['home']['lab']['tools'], 'url');
+eq($urls, ['/radar', '/business-lab/maturitate', '/business-lab/simulatoare', '/business-lab/benchmark'], 'conținutul inițial: toate cele patru carduri au adresă');
+eq(array_column($seedRo['settings']['home_en']['lab']['tools'], 'url'), $urls, 'și în engleză');
+ok(!preg_match('~în dezvoltare|in development~i', json_encode([$seedRo['settings']['home']['lab'], $seedRo['settings']['home_en']['lab'], $seedRo['system_pages']['lab']], JSON_UNESCAPED_UNICODE)), 'conținutul inițial nu mai spune „în dezvoltare”');
+eq(array_keys(Radiant\Upgrade::LAB_TOOLS), ['Maturity Assessment', 'Business Simulators', 'Business Benchmark'], 'actualizarea cunoaște cele trei instrumente');
+ok(is_file(__DIR__ . '/../site/app/migrations/0004_business_lab.php'), 'migrația 0004_business_lab există');
+
 echo "\n" . ($fail ? "EȘUAT" : "OK") . ": $pass trecute, $fail eșuate\n";
 exit($fail ? 1 : 0);

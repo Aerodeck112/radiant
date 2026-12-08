@@ -3,9 +3,10 @@
 # Rulează din rădăcina depozitului. Arhivele de livrat ajung în releases/, pachetele de test în tests/e2e/.packages/.
 #
 #  - releases/radiant-consulting-install-v<versiune>.zip   instalarea versiunii curente (tools/build.php)
-#  - releases/radiant-consulting-update-v1.1.0.zip         actualizarea semnată 1.0.0 → 1.1.0
+#  - releases/radiant-consulting-update-v<versiune>.zip    actualizarea semnată la versiunea curentă (de la 1.0.0, 1.0.1, 1.1.0)
 #  - .packages/install-1.0.0-<commit>.zip                  versiunile 1.0.0 livrate, refăcute din git:
 #        03a503c = înainte de prima pagină v2, 86203be = cu prima pagină v2
+#  - .packages/install-1.1.0.zip                          arhiva de instalare 1.1.0 livrată (din releases/)
 #  - .packages/update-1.0.1.zip                            actualizarea de test 1.0.1 (peste 86203be)
 #  - .packages/update-fail-1.0.2.zip + pachetele negative  pentru traseul 8
 set -e
@@ -14,9 +15,11 @@ mkdir -p "$P" build
 clean() { python3 -c "import shutil, sys; [shutil.rmtree(d, ignore_errors=True) for d in sys.argv[1:]]" "$@"; }
 
 php tools/build.php
-# Actualizarea 1.1.0 pornește de la cea mai veche versiune 1.0.0 livrată (03a503c), ca să cuprindă toate fișierele
-# schimbate de atunci; se aplică la fel peste orice 1.0.0 sau 1.0.1 (fișierele identice se rescriu fără efect).
-php tools/build-update.php --from=03a503c --version=1.1.0 --min-version=1.0.0 --changelog=tools/changelogs/1.1.0.txt
+# Actualizarea pornește de la cea mai veche versiune 1.0.0 livrată (03a503c), ca să cuprindă toate fișierele
+# schimbate de atunci; se aplică la fel peste orice 1.0.0, 1.0.1 sau 1.1.0 (fișierele identice se rescriu fără efect).
+V=$(cat VERSION)
+php tools/build-update.php --from=03a503c --version="$V" --min-version=1.0.0 --changelog="tools/changelogs/$V.txt"
+cp releases/radiant-consulting-install-v1.1.0.zip "$P/install-1.1.0.zip"
 
 for c in 03a503c 86203be; do
   git worktree remove --force "build/wt-$c" 2>/dev/null || true

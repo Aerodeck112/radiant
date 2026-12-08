@@ -25,6 +25,10 @@ final class SeoController extends Controller
             $en = Pages::hasEn(json_dec($r['published_json'], [])) ? \Radiant\Lang::toEn($path) : null;
             $urls[] = [$path, $en, $r['updated_at'], $r['type'] === 'service' ? '0.9' : '0.7'];
         }
+        // Instrumentele Business Lab (pagini fixe, în ambele limbi).
+        foreach (['/business-lab/maturitate', '/business-lab/simulatoare', '/business-lab/benchmark'] as $tool) {
+            $urls[] = [$tool, \Radiant\Lang::toEn($tool), null, '0.7'];
+        }
         $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
             . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' . "\n";
         $seen = [];

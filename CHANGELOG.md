@@ -1,5 +1,30 @@
 # Istoricul versiunilor
 
+## 1.2.0 — Business Lab: toate instrumentele funcționale
+
+Pachete: `radiant-consulting-update-v1.2.0.zip` (actualizare semnată, din administrare → *Actualizări*, pentru site-ul deja instalat, versiunea 1.0.0, 1.0.1 sau 1.1.0) și `radiant-consulting-install-v1.2.0.zip` (instalare nouă, prin cPanel).
+
+**Maturity Assessment** (`/business-lab/maturitate`, `/en/business-lab/maturity`)
+- 18 practici în 6 dimensiuni: strategie și direcție, procese și organizare, indicatori de performanță, calitate, oameni și responsabilități, digital și date.
+- Scara: Informal / Depinde de anumite persoane / Organizat parțial / Organizat și verificat regulat, plus „Nu știu” (nu intră în calcul).
+- Rezultat: indice 0–100 = (media dimensiunilor − 1) / 3 × 100, nivelul general, graficul radar pe 6 axe, dimensiunea cea mai slabă cu primul pas pentru 30 de zile, punctul de sprijin.
+
+**Business Simulators** (`/business-lab/simulatoare`, `/en/business-lab/simulators`)
+- Preț și volum: profitul nou = venituri × (1 + volum) × (marjă + preț) − costuri fixe; marja nouă; volumul care păstrează profitul la noul preț.
+- Pragul de rentabilitate: costuri fixe / marja de contribuție, marja de siguranță, efectul unui cost fix nou.
+- Încasări și numerar: termenul mediu de încasare, numerarul eliberat la o țintă de zile, dobânda evitată.
+
+**Business Benchmark** (`/business-lab/benchmark`, `/en/business-lab/benchmark`)
+- Compară cifra de afaceri, valoarea adăugată și costul cu personalul pe persoană ocupată și rata excedentului brut din exploatare cu media sectorului (diviziune CAEN) pentru clasa de mărime a firmei.
+- Date: Eurostat `sbs_sc_ovw`, România, 2024; cursul mediu EUR/RON 2024 (`ert_bil_eur_a`). Licență CC BY 4.0; sursa și data actualizării apar pe pagină.
+- Unde Eurostat nu publică valoarea (confidențială), se folosește nivelul mai larg (toate mărimile, apoi secțiunea), spus explicit lângă rezultat. Nu se estimează valori lipsă.
+- Datele se reîmprospătează cu `php tools/benchmark-data.php` (vezi *UPDATES-DEVELOPER*).
+
+**Comun**
+- Calculul se face pe server, la trimiterea formularului (funcționează fără JavaScript); nu se salvează nimic, iar cifrele nu ajung în adrese sau jurnale. Limită: 120 de calcule pe oră de la aceeași adresă IP.
+- Paginile sunt în sitemap, în ambele limbi. Textele în engleză sunt marcate „de verificat de client”.
+- Migrația `0004_business_lab`: cardurile fără adresă primesc adresa instrumentului (prima pagină RO și EN, inclusiv ciornele); nota „în dezvoltare” și descrierea paginii Business Lab se schimbă doar dacă erau textele inițiale.
+
 ## 1.1.0 — site bilingv, Radarul în engleză, mod de mentenanță
 
 Pachete: `radiant-consulting-update-v1.1.0.zip` (actualizare semnată, din administrare → *Actualizări*, pentru site-ul deja instalat, versiunea 1.0.0 sau 1.0.1) și `radiant-consulting-install-v1.1.0.zip` (instalare nouă, prin cPanel).

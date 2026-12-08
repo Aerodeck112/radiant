@@ -1,0 +1,7 @@
+- Business Lab: Maturity Assessment, Business Simulators și Business Benchmark sunt funcționale, în română și engleză.
+- Maturity Assessment: 18 practici în 6 dimensiuni, indice 0–100, profil pe dimensiuni, primul pas pentru dimensiunea cea mai slabă.
+- Business Simulators: preț și volum, prag de rentabilitate, încasări și numerar.
+- Business Benchmark: comparație cu media sectorului din România pe clase de mărime (Eurostat, 2024), cu sursa afișată.
+- Fără cont și fără stocare: calculul se face pe server, la trimiterea formularului.
+- Migrația 0004_business_lab: cardurile instrumentelor primesc adresele; textele editate nu se suprascriu.
+- Textele în engleză ale instrumentelor sunt de verificat de client.

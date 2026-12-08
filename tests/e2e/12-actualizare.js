@@ -1,11 +1,13 @@
-// Traseul 12: site instalat cu o versiune 1.0.0 deja livrată → date reale → actualizarea semnată 1.1.0 din administrare.
-// Verifică: migrația 0003, conținutul editat păstrat, varianta în engleză, Radarul în engleză, modul de mentenanță.
+// Traseul 12: site instalat cu o versiune deja livrată (1.0.0 sau 1.1.0) → date reale → actualizarea semnată la versiunea
+// curentă (VERSION) din administrare. Verifică: migrațiile 0003 și 0004, conținutul editat păstrat, varianta în engleză,
+// Radarul în engleză, instrumentele Business Lab, modul de mentenanță.
 //
-//   BASE_ZIP   arhiva de instalare 1.0.0 de la care se pornește (implicit: prima pagină v2, construită din 86203be)
+//   BASE_ZIP   arhiva de instalare de la care se pornește (implicit: 1.0.0 cu prima pagină v2, construită din 86203be;
+//              .packages/install-1.1.0.zip = arhiva 1.1.0 livrată)
 //   WITH_101=1 aplică întâi actualizarea de test 1.0.1 (cazul în care clientul a instalat-o)
 //   PRE_V2=1   arhiva este dinaintea primei pagini v2 (prima pagină e înlocuită, cea veche rămâne în istoric)
 //
-// Pachetele 1.0.0 se construiesc cu tools/build.php din commiturile livrate (vezi tests/e2e/pregatire-pachete.sh).
+// Pachetele de pornire se construiesc cu tools/build.php din commiturile livrate (vezi tests/e2e/pregatire-pachete.sh).
 // Rulează pe găzduirea de test care imită cPanel (implicit :8081). ATENȚIE: șterge instalarea și baza de date de test.
 process.env.BASE = process.env.BASE || 'http://127.0.0.1:8081';
 process.env.DB = process.env.DB || 'radiantc_site';
@@ -19,7 +21,8 @@ const BASE_ZIP = process.env.BASE_ZIP || PK + '/install-1.0.0-86203be.zip';
 const PRE_V2 = process.env.PRE_V2 === '1';
 const WITH_101 = process.env.WITH_101 === '1';
 const UPDATE_101 = PK + '/update-1.0.1.zip';
-const UPDATE_110 = REPO + '/releases/radiant-consulting-update-v1.1.0.zip';
+const VERSION = fs.readFileSync(REPO + '/VERSION', 'utf8').trim();
+const UPDATE = REPO + `/releases/radiant-consulting-update-v${VERSION}.zip`;
 const DBUSER = 'radiantc_user', DBPASS = 'ZipTest-Pass-2026';
 const ADMIN = { email: 'admin@example.test', pass: 'Cafea-cu-lapte-la-7-dimineata' };
 const ver = () => fs.readFileSync(L.SITE_ROOT + '/app/version.php', 'utf8').match(/'([\d.]+)'/)[1];
@@ -38,7 +41,7 @@ async function applyUpdate(p, zip) {
 }
 
 (async () => {
-  console.log(`# 12. Actualizarea 1.1.0 pornind de la ${label}`);
+  console.log(`# 12. Actualizarea ${VERSION} pornind de la ${label}`);
   // 0. Găzduire goală și instalarea versiunii livrate
   for (const d of fs.readdirSync(HOME)) fs.rmSync(path.join(HOME, d), { recursive: true, force: true });
   fs.mkdirSync(L.SITE_ROOT);
@@ -47,7 +50,7 @@ async function applyUpdate(p, zip) {
   execFileSync('unzip', ['-q', BASE_ZIP, '-d', L.SITE_ROOT]);
   execFileSync('chown', ['-R', 'www-data:www-data', HOME]);
   // Mediul de test: opcache din Apache revalidează fișierele la 2 s; o instalare făcută imediat după rularea precedentă
-  // ar putea folosi încă fișierele compilate ale versiunii 1.1.0 (la client, actualizarea golește opcache).
+  // ar putea folosi încă fișierele compilate ale versiunii noi (la client, actualizarea golește opcache).
   try { execFileSync('apachectl', ['-k', 'graceful'], { stdio: 'ignore' }); } catch { /* fără acces la Apache: rămâne așteptarea */ }
   await new Promise(r => setTimeout(r, 3000));
   const b = await L.browser(); const ctx = await b.newContext(); const p = await ctx.newPage(); const errs = L.errorsOf(p);
@@ -59,7 +62,8 @@ async function applyUpdate(p, zip) {
   await p.fill('#admin_pass', ADMIN.pass); await p.fill('#admin_pass2', ADMIN.pass);
   await Promise.all([p.waitForNavigation({ timeout: 60000 }), p.click('form button[type=submit]')]);
   const instBody = await p.textContent('body');
-  L.check(/Instalarea s-a încheiat/.test(instBody) && ver() === '1.0.0', 'versiunea 1.0.0 livrată se instalează' + (/Instalarea s-a încheiat/.test(instBody) ? '' : ': ' + instBody.replace(/\s+/g, ' ').slice(0, 400)));
+  const baseVer = ver();
+  L.check(/Instalarea s-a încheiat/.test(instBody) && /^1\.(0\.0|1\.0)$/.test(baseVer), `versiunea ${baseVer} livrată se instalează` + (/Instalarea s-a încheiat/.test(instBody) ? '' : ': ' + instBody.replace(/\s+/g, ' ').slice(0, 400)));
   await p.goto(L.BASE + '/admin/autentificare');
   await p.fill('#f-email', ADMIN.email); await p.fill('#f-password', ADMIN.pass);
   await Promise.all([p.waitForNavigation(), p.click('form button[type=submit]')]);
@@ -69,7 +73,7 @@ async function applyUpdate(p, zip) {
   await Promise.all([p.waitForNavigation(), p.click('a:has-text("Le-am salvat")')]);
 
   // 1. Date ca la client: prima pagină editată, un contact, o pagină de conținut editată, setări proprii
-  const t = Date.now(), heroText = `Text al clientului înainte de 1.1.0 ${t}.`;
+  const t = Date.now(), heroText = `Text al clientului înainte de actualizare ${t}.`;
   await p.goto(L.BASE + '/admin/acasa');
   await p.fill('#f-hero-text', heroText);
   await Promise.all([p.waitForNavigation(), p.click('button[value=publish]')]);
@@ -83,6 +87,9 @@ async function applyUpdate(p, zip) {
   const contactPage = L.sql("SELECT id FROM {p}pages WHERE system_key = 'contact'");
   const contactMarker = `Program editat de client ${t}`;
   L.sql(`UPDATE {p}pages SET published_json = JSON_SET(published_json, '$.intro', '${contactMarker}'), draft_json = JSON_SET(draft_json, '$.intro', '${contactMarker}'), updated_by = 1 WHERE id = ${contactPage}`);
+  // Nota Business Lab editată de client (în engleză): trebuie să rămână; cardurile primesc totuși adresele instrumentelor.
+  const labNote = `Notă Business Lab a clientului ${t}`;
+  if (!PRE_V2) L.sql(`UPDATE {p}settings SET value = JSON_SET(value, '$.lab.note', '${labNote}') WHERE name = '${baseVer === '1.0.0' ? 'home' : 'home_en'}'`);
   const before = { users: L.sql('SELECT COUNT(*) FROM {p}users'), contacts: L.sql('SELECT COUNT(*) FROM {p}contacts'),
     config: fs.readFileSync(HOME + '/radiant_data_127_0_0_1/config.php', 'utf8'), radarVersions: L.sql('SELECT COUNT(*) FROM {p}diagnostic_versions') };
 
@@ -91,11 +98,11 @@ async function applyUpdate(p, zip) {
     L.check(/reușit/.test(out) && ver() === '1.0.1', 'actualizarea de test 1.0.1 aplicată întâi');
   }
 
-  // 2. Actualizarea 1.1.0 din Administrare → Actualizări
-  const out = await applyUpdate(p, UPDATE_110);
-  L.check(/reușit/.test(out) && ver() === '1.1.0', 'actualizarea la 1.1.0 a reușit' + (/reușit/.test(out) ? '' : ': ' + out.slice(0, 300)));
-  L.check((await p.locator('[data-release-notes]').innerText()).includes('1.1.0'), 'noutățile versiunii 1.1.0 sunt afișate');
-  L.check(L.sql("SELECT COUNT(*) FROM {p}migrations WHERE id = '0003_bilingv'") === '1', 'migrația 0003_bilingv a rulat');
+  // 2. Actualizarea din Administrare → Actualizări
+  const out = await applyUpdate(p, UPDATE);
+  L.check(/reușit/.test(out) && ver() === VERSION, `actualizarea la ${VERSION} a reușit` + (/reușit/.test(out) ? '' : ': ' + out.slice(0, 300)));
+  L.check((await p.locator('[data-release-notes]').innerText()).includes(VERSION), `noutățile versiunii ${VERSION} sunt afișate`);
+  L.check(L.sql("SELECT GROUP_CONCAT(id ORDER BY id) FROM {p}migrations WHERE id IN ('0003_bilingv', '0004_business_lab')") === '0003_bilingv,0004_business_lab', 'migrațiile 0003_bilingv și 0004_business_lab au rulat');
   L.check(L.sql("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND COLUMN_NAME IN ('slug_en', 'lang') AND TABLE_NAME IN ('rac_pages', 'rac_contacts')") === '2', 'coloanele noi pages.slug_en și contacts.lang există');
   L.check(L.sql("SELECT status FROM {p}update_history ORDER BY id DESC LIMIT 1") === 'success', 'istoricul actualizărilor notează succesul');
   L.check(!fs.existsSync(L.SITE_ROOT + '/assets/img/favicon.svg') && fs.existsSync(L.SITE_ROOT + '/assets/img/logo-radiant.webp'), 'fișierele vechi au fost eliminate, cele noi copiate');
@@ -138,6 +145,23 @@ async function applyUpdate(p, zip) {
   const scan = await L.pagesWithPersonName(pub, ['/radar', '/en/radar']);
   L.check(scan.bad.length === 0, `numele reprezentantului nu mai apare pe site (${scan.checked} pagini RO/EN, inclusiv pagina Contact editată)` + (scan.bad.length ? ': ' + scan.bad.join(', ') : ''));
   L.check(L.sql(`SELECT JSON_UNQUOTE(JSON_EXTRACT(published_json, '$.title')) FROM {p}pages WHERE id = ${contactPage}`) === 'Discută cu un reprezentant Radiant Consulting', 'titlul paginii Contact editate devine „Discută cu un reprezentant Radiant Consulting”');
+
+  // 4b. Business Lab: cardurile trimit la instrumente, iar instrumentele funcționează
+  for (const [home, links] of [['/', ['/business-lab/maturitate', '/business-lab/simulatoare', '/business-lab/benchmark']], ['/en/', ['/en/business-lab/maturity', '/en/business-lab/simulators', '/en/business-lab/benchmark']]]) {
+    await pub.goto(L.BASE + home);
+    const hrefs = await pub.locator('.lab-card--live h3 a').evaluateAll(as => as.map(a => a.getAttribute('href')));
+    L.check(links.every(u => hrefs.includes(u)), `prima pagină ${home}: cardurile Business Lab trimit la cele trei instrumente`);
+    for (const u of links) L.check((await pub.goto(L.BASE + u)).status() === 200, `${u} răspunde 200`);
+  }
+  if (!PRE_V2) {
+    const noteKey = baseVer === '1.0.0' ? 'home' : 'home_en';
+    L.check(L.sql(`SELECT JSON_UNQUOTE(JSON_EXTRACT(value, '$.lab.note')) FROM {p}settings WHERE name = '${noteKey}'`) === labNote, 'nota Business Lab editată de client este păstrată');
+  }
+  L.check(!/în dezvoltare/.test(L.sql("SELECT value FROM {p}settings WHERE name = 'home'")) && !/in development/.test(L.sql("SELECT value FROM {p}settings WHERE name = 'home_en'")), 'nota inițială „în dezvoltare” a fost înlocuită (RO și EN)');
+  await pub.goto(L.BASE + '/business-lab/simulatoare');
+  await pub.fill('#f-breakeven-revenue', '2.500.000'); await pub.fill('#f-breakeven-margin', '35'); await pub.fill('#f-breakeven-fixed', '700.000');
+  await Promise.all([pub.waitForNavigation(), pub.click('#prag button[type=submit]')]);
+  L.check((await pub.locator('[data-breakeven]').innerText()) === '2.000.000 RON', 'simulatorul pragului de rentabilitate calculează după actualizare (700.000 / 35% = 2.000.000)');
 
   // 5. Administrarea după actualizare: fila English și modul de mentenanță
   await p.goto(L.BASE + '/admin/contacte/' + cid);

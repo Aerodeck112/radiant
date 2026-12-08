@@ -178,6 +178,86 @@ final class Upgrade
         return $this->notes;
     }
 
+    /** Instrumentele Business Lab disponibile din v1.2.0: denumire → adresă. */
+    public const LAB_TOOLS = [
+        'Maturity Assessment' => '/business-lab/maturitate',
+        'Business Simulators' => '/business-lab/simulatoare',
+        'Business Benchmark' => '/business-lab/benchmark',
+    ];
+
+    /** Textele „în dezvoltare” din conținutul inițial anterior → textele noi (se înlocuiesc doar dacă au rămas neschimbate). */
+    public const LAB_TEXTS = [
+        'Business Diagnostic este disponibil acum. Celelalte instrumente sunt în dezvoltare.' => 'Toate cele patru instrumente sunt disponibile. Rezultatul apare pe ecran, fără cont și fără adresă de e-mail.',
+        'The Business Diagnostic is available now. The other tools are in development.' => 'All four tools are available. The result appears on screen, with no account and no email address.',
+        'Radiant Business Lab: Business Diagnostic (Radarul Radiant) și instrumente de lucru pentru companii. Alte instrumente sunt în dezvoltare.' => 'Radiant Business Lab: Business Diagnostic (Radarul Radiant), Maturity Assessment, Business Simulators și Business Benchmark. Instrumente interactive pentru companii, fără cont.',
+        'Radiant Business Lab: the Business Diagnostic (the Radiant Radar) and working tools for companies. Other tools are in development.' => 'Radiant Business Lab: the Business Diagnostic (the Radiant Radar), Maturity Assessment, Business Simulators and Business Benchmark. Interactive tools for companies, no account needed.',
+    ];
+
+    /**
+     * v1.2.0: Maturity Assessment, Business Simulators și Business Benchmark devin disponibile.
+     * Cardurile fără adresă primesc adresa instrumentului (în prima pagină, română și engleză, inclusiv ciornele);
+     * nota „în dezvoltare” și descrierea paginii Business Lab se schimbă doar dacă au rămas textele inițiale.
+     * O adresă completată deja în administrare nu se schimbă. Idempotentă.
+     */
+    public function toV120(): array
+    {
+        if (!(int) $this->db->value('SELECT COUNT(*) FROM {p}pages')) {
+            return $this->notes; // instalare nouă: conținutul inițial are deja adresele
+        }
+        $st = new Settings($this->db);
+        $cards = 0;
+        foreach (['home', 'home_en', 'home_draft', 'home_en_draft'] as $key) {
+            $h = $st->get($key);
+            if (!is_array($h) || !isset($h['lab']) || !is_array($h['lab'])) {
+                continue;
+            }
+            $new = $h;
+            foreach ((array) ($new['lab']['tools'] ?? []) as $i => $tool) {
+                $url = self::LAB_TOOLS[trim((string) ($tool['name'] ?? ''))] ?? null;
+                if ($url !== null && trim((string) ($tool['url'] ?? '')) === '') {
+                    $new['lab']['tools'][$i]['url'] = $url;
+                    $cards++;
+                }
+            }
+            if (isset($new['lab']['note']) && is_string($new['lab']['note'])) {
+                $new['lab']['note'] = strtr($new['lab']['note'], self::LAB_TEXTS);
+            }
+            if ($new !== $h) {
+                $st->set($key, $new);
+            }
+        }
+        $walk = static function (mixed $v) use (&$walk): mixed {
+            if (is_string($v)) {
+                return strtr($v, self::LAB_TEXTS);
+            }
+            if (is_array($v)) {
+                foreach ($v as $k => $item) {
+                    $v[$k] = $walk($item);
+                }
+            }
+            return $v;
+        };
+        foreach ($this->db->all("SELECT id, draft_json, published_json FROM {p}pages WHERE system_key = 'lab'") as $r) {
+            $upd = [];
+            foreach (['draft_json', 'published_json'] as $col) {
+                $data = $r[$col] === null || $r[$col] === '' ? null : json_decode((string) $r[$col], true);
+                if (is_array($data)) {
+                    $new = $walk($data);
+                    if ($new !== $data) {
+                        $upd[$col] = json_enc($new);
+                    }
+                }
+            }
+            if ($upd) {
+                $this->db->update('pages', $upd, 'id = :id', ['id' => $r['id']]);
+            }
+        }
+        if ($cards) {
+            $this->notes[] = "Business Lab: Maturity Assessment, Business Simulators și Business Benchmark sunt disponibile ($cards carduri au primit adresa instrumentului).";
+        }
+        return $this->notes;
+    }
+
     /** Formulările din versiunile anterioare care numeau o persoană → formulări despre firmă. */
     public const NAME_REPLACEMENTS = [
         'Discută cu Angelo' => 'Discută cu un reprezentant Radiant Consulting',

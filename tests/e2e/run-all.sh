@@ -11,13 +11,14 @@ run() {
   echo "$out" | grep "✗" | head -5
 }
 for t in 01-mobil-radar 02-cazuri-financiare 03-raport-fara-marketing 04-abonare-campanie-dezabonare 05-oferta-crm \
-         06-editor-permisiuni 07-instalare-actualizare 08-actualizare-invalida 09-vizual 10-bilingv 11-mentenanta; do
+         06-editor-permisiuni 07-instalare-actualizare 08-actualizare-invalida 09-vizual 10-bilingv 11-mentenanta 14-business-lab; do
   run node "$t.js"
 done
-# Actualizarea 1.1.0 peste fiecare variantă livrată: 1.0.0 cu prima pagină v2 / dinainte de ea, cu sau fără 1.0.1
-run BASE_ZIP=.packages/install-1.0.0-86203be.zip node 12-actualizare-1.1.0.js
-run BASE_ZIP=.packages/install-1.0.0-86203be.zip WITH_101=1 node 12-actualizare-1.1.0.js
-run BASE_ZIP=.packages/install-1.0.0-03a503c.zip PRE_V2=1 node 12-actualizare-1.1.0.js
-run BASE_ZIP=.packages/install-1.0.0-03a503c.zip PRE_V2=1 WITH_101=1 node 12-actualizare-1.1.0.js
-run node 13-instalare-1.1.0.js
+# Actualizarea la versiunea curentă peste fiecare variantă livrată: 1.0.0 cu prima pagină v2 / dinainte de ea, cu sau fără 1.0.1, și 1.1.0
+run BASE_ZIP=.packages/install-1.0.0-86203be.zip node 12-actualizare.js
+run BASE_ZIP=.packages/install-1.0.0-86203be.zip WITH_101=1 node 12-actualizare.js
+run BASE_ZIP=.packages/install-1.0.0-03a503c.zip PRE_V2=1 node 12-actualizare.js
+run BASE_ZIP=.packages/install-1.0.0-03a503c.zip PRE_V2=1 WITH_101=1 node 12-actualizare.js
+run BASE_ZIP=.packages/install-1.1.0.zip node 12-actualizare.js
+run node 13-instalare.js
 exit $fail

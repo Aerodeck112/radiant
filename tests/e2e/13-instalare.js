@@ -1,5 +1,5 @@
-// Traseul 13: instalare curată a versiunii 1.1.0 din arhiva de livrat (ca prin cPanel) → site în română și engleză,
-// Radarul în ambele limbi, fila English în administrare, modul de mentenanță.
+// Traseul 13: instalare curată a versiunii curente (VERSION) din arhiva de livrat (ca prin cPanel) → site în română și engleză,
+// Radarul și instrumentele Business Lab în ambele limbi, fila English în administrare, modul de mentenanță.
 // Rulează pe găzduirea de test care imită cPanel (implicit :8081). ATENȚIE: șterge instalarea și baza de date de test.
 process.env.BASE = process.env.BASE || 'http://127.0.0.1:8081';
 process.env.DB = process.env.DB || 'radiantc_site';
@@ -40,7 +40,7 @@ const ver = () => fs.readFileSync(L.SITE_ROOT + '/app/version.php', 'utf8').matc
   await Promise.all([p.waitForNavigation({ timeout: 60000 }), p.click('form button[type=submit]')]);
   L.check(/Instalarea s-a încheiat/.test(await p.textContent('body')), 'instalarea se încheie cu succes');
   L.check(!fs.existsSync(L.SITE_ROOT + '/app/install-code.php') && (await p.goto(L.BASE + '/install/')).status() === 403, 'codul de instalare este șters și instalatorul blocat');
-  L.check(L.sql("SELECT GROUP_CONCAT(id ORDER BY id) FROM {p}migrations") === '0001_initial,0003_bilingv', 'migrațiile 0001 și 0003 sunt înregistrate');
+  L.check(L.sql("SELECT GROUP_CONCAT(id ORDER BY id) FROM {p}migrations") === '0001_initial,0003_bilingv,0004_business_lab', 'migrațiile 0001, 0003 și 0004 sunt înregistrate');
 
   // Site-ul în ambele limbi
   const pub = await (await b.newContext()).newPage(); const perr = L.errorsOf(pub);
@@ -60,7 +60,17 @@ const ver = () => fs.readFileSync(L.SITE_ROOT + '/app/version.php', 'utf8').matc
   const txtRo = await L.runRadar(pub, { answers: 1, finance: { rev: '3.000.000', prof: '240.000', emp: '20' } });
   L.check(/Marja netă: 8(,0)?%/.test(txtRo), 'Radarul în română dă rezultatul în română');
 
-  const scan = await L.pagesWithPersonName(pub, ['/radar', '/en/radar']);
+  // Business Lab: cardurile, instrumentele, sitemap-ul
+  await pub.goto(L.BASE + '/business-lab');
+  L.check((await pub.locator('.lab-card--live').count()) === 4 && !/În dezvoltare/.test(await pub.locator('.lab-tools').innerText()), 'Business Lab: toate cele patru carduri sunt disponibile');
+  const sm = await (await pub.goto(L.BASE + '/sitemap.xml')).text();
+  L.check(['/business-lab/maturitate', '/en/business-lab/maturity', '/business-lab/simulatoare', '/en/business-lab/simulators', '/business-lab/benchmark', '/en/business-lab/benchmark'].every(u => sm.includes(L.BASE + u + '<')), 'sitemap-ul conține instrumentele, în ambele limbi');
+  await pub.goto(L.BASE + '/en/business-lab/benchmark');
+  await pub.selectOption('#f-sector', 'J62'); await pub.fill('#f-persons', '4'); await pub.fill('#f-turnover', '800,000'); await pub.check('input[name=currency][value=EUR]', { force: true });
+  await Promise.all([pub.waitForNavigation(), pub.click('#comparatie button[type=submit]')]);
+  L.check(/Your company/.test(await pub.locator('.bm-row[data-indicator=turn_emp]').innerText()) && (await pub.locator('[data-indicator=turn_emp] [data-firm]').innerText()) === '200,000 EUR', 'Business Benchmark în engleză: 800.000 EUR / 4 persoane = 200.000 EUR pe persoană');
+
+  const scan = await L.pagesWithPersonName(pub, ['/radar', '/en/radar', '/business-lab/maturitate', '/en/business-lab/maturity', '/business-lab/simulatoare', '/en/business-lab/simulators', '/business-lab/benchmark', '/en/business-lab/benchmark']);
   L.check(scan.bad.length === 0, `numele unei persoane nu apare pe site (${scan.checked} pagini RO/EN)` + (scan.bad.length ? ': ' + scan.bad.join(', ') : ''));
   // Administrarea
   await p.goto(L.BASE + '/admin/autentificare');
