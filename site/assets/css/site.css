@@ -964,3 +964,80 @@ html, body { overflow-x: clip; }
 .result-links { margin-top: 2rem; }
 .radar-chart { width: 100%; }
 .radar-chart svg { display: block; width: 100%; height: auto; }
+
+/* ==========================================================================
+   Business Lab (v1.2.0): Maturity Assessment, Business Simulators, Business Benchmark
+   ========================================================================== */
+.lab-hero .eyebrow { text-transform: uppercase; letter-spacing: .16em; font-size: .8rem; }
+.lab-hero h1 { font-size: clamp(2.3rem, 2.4vw + 1.5rem, 4rem); line-height: 1.04; max-width: 15em; }
+.lab-hero h1 .line { display: block; }
+.lab-hero h1 .line + .line { color: var(--gold-2); }
+.dx-steps a { color: inherit; text-decoration: none; }
+.dx-steps a:hover, .dx-steps a:focus-visible { color: var(--ivory); }
+.lab-scale .eyebrow { text-transform: uppercase; letter-spacing: .14em; font-size: .78rem; color: var(--gold); }
+.lab-scale ol { list-style: none; margin: .4rem 0 2.6rem; padding: 0; display: grid; gap: 0 1.6rem; }
+.lab-scale li { display: flex; gap: 1rem; align-items: baseline; padding: .8rem 0; border-top: 1px solid rgba(195,199,206,.16); color: var(--silver); line-height: 1.45; }
+@media (min-width: 700px) { .lab-scale ol { grid-template-columns: 1fr 1fr; } }
+.opts--scale .opt-n { display: inline-block; min-width: 1.1rem; color: var(--gold-2); font-variant-numeric: tabular-nums; }
+.dx-step { scroll-margin-top: 6rem; }
+.lab-result { margin-bottom: 3rem; padding-bottom: 2.4rem; border-bottom: 1px solid rgba(195,199,206,.18); scroll-margin-top: 6rem; }
+.lab-big { font-size: 1.2em; color: var(--gold-2); font-variant-numeric: tabular-nums; }
+.lab-of { font-size: .45em; color: var(--silver-2); font-family: var(--sans); letter-spacing: 0; }
+.lab-next { display: flex; flex-wrap: wrap; gap: 1rem 1.4rem; align-items: center; margin-top: 2rem; }
+.lab-next > a:not(.btn) { color: var(--silver); }
+.lab-sim { padding: 0 0 3rem; margin-bottom: 3rem; border-bottom: 1px solid rgba(195,199,206,.14); scroll-margin-top: 6rem; }
+.lab-sim h2 { font-size: clamp(1.8rem, 3vw, 2.5rem); line-height: 1.1; margin: .4rem 0 .8rem; }
+.lab-sim .lead { margin-bottom: 1.6rem; }
+.lab-sim > .area-tag { font-size: .8rem; text-transform: uppercase; letter-spacing: .16em; color: var(--gold); font-weight: 600; margin: 0; }
+.lab-sim .lab-result { margin: 2rem 0 0; padding: clamp(1.2rem, 3vw, 2rem); border: 1px solid rgba(201,164,92,.45); border-radius: var(--radius); background: linear-gradient(180deg, rgba(201,164,92,.08), rgba(201,164,92,0) 60%); }
+.lab-result h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .14em; color: var(--gold); font-family: var(--sans); font-weight: 600; margin: 0 0 .8rem; }
+.lab-headline { font-family: var(--serif); font-size: clamp(1.4rem, 2.4vw, 1.9rem); line-height: 1.25; color: #eceae4; margin: 0 0 1.2rem; }
+.lab-headline .muted { font-size: .7em; color: var(--silver-2); }
+.lab-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.lab-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 1rem; min-width: 540px; }
+.lab-table th, .lab-table td { padding: .6rem .7rem; border-bottom: 1px solid rgba(195,199,206,.16); text-align: right; white-space: nowrap; }
+.lab-table th[scope="row"], .lab-table thead th:first-child { text-align: left; font-weight: 500; color: var(--silver); white-space: normal; }
+.lab-table thead th { font-size: .88rem; color: var(--silver-2); font-weight: 600; }
+.lab-table tr.is-total th, .lab-table tr.is-total td { font-weight: 700; color: #eceae4; border-top: 1px solid rgba(201,164,92,.5); }
+.lab-insight { border-left: 2px solid var(--gold); padding: .2rem 0 .2rem 1rem; margin: 1.2rem 0; font-size: 1.1rem; color: #eceae4; }
+.lab-kpis { display: grid; gap: 1rem 2rem; margin: 0 0 1rem; }
+@media (min-width: 700px) { .lab-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.lab-kpis > div { border-top: 1px solid rgba(195,199,206,.2); padding-top: .8rem; }
+.lab-kpis dt { font-size: .95rem; color: var(--silver-2); }
+.lab-kpis dd { margin: .25rem 0 0; font-family: var(--serif); font-size: 1.75rem; line-height: 1.1; color: var(--gold-2); font-variant-numeric: tabular-nums; }
+.lab-kpis dd.small { font-family: var(--sans); font-size: .95rem; color: var(--silver-2); }
+.lab-form .h3 { margin: 0 0 1rem; }
+.bm-rows { list-style: none; padding: 0; margin: 0 0 1.6rem; }
+.bm-row { padding: 1.4rem 0; border-top: 1px solid rgba(195,199,206,.18); }
+.bm-row .eyebrow { text-transform: uppercase; letter-spacing: .14em; font-size: .78rem; }
+.bm-row > p { margin: 0 0 .5rem; }
+.bm-compare { display: grid; gap: .6rem; margin: .4rem 0 .9rem; }
+.bm-values { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 0; }
+.bm-values dt { font-size: .95rem; color: var(--silver-2); }
+.bm-values dd { margin: .1rem 0 0; font-family: var(--serif); font-size: 1.6rem; line-height: 1.1; font-variant-numeric: tabular-nums; color: #eceae4; }
+.bm-values div:first-child dd { color: var(--gold-2); }
+.bm-bars { display: block; width: 100%; height: 18px; }
+.bm-bg { fill: rgba(195,199,206,.14); }
+.bm-firm { fill: var(--gold); }
+.bm-ref { fill: var(--silver-2); }
+.js .bm-firm, .js .bm-ref { transform-origin: 0 0; animation: meterIn 900ms var(--ease) both; }
+.bm-pos { margin: 0; font-weight: 600; font-size: .98rem; color: var(--gold-2); }
+.bm-pos--near { color: var(--silver); }
+.lab-source p { margin: .5rem 0 0; }
+.lab-source a { color: var(--gold-2); }
+.maturity-chart text { font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { .js .bm-firm, .js .bm-ref { animation: none; } }
+.lab-result h2[tabindex="-1"]:focus, .lab-result h3[tabindex="-1"]:focus { outline: none; }
+.dx-layout > .dx { min-width: 0; }
+.lab-form fieldset.field { align-self: start; }
+.lab-form .mode-row { align-items: flex-start; }
+@media (max-width: 639px) {
+  .lab-table { min-width: 0; }
+  .lab-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .lab-table, .lab-table tbody, .lab-table tr, .lab-table th, .lab-table td { display: block; }
+  .lab-table tr { padding: .7rem 0; border-bottom: 1px solid rgba(195,199,206,.16); }
+  .lab-table th[scope="row"] { padding: 0 0 .3rem; border: 0; color: #eceae4; font-weight: 600; }
+  .lab-table td { display: flex; justify-content: space-between; gap: 1rem; padding: .15rem 0; border: 0; }
+  .lab-table td::before { content: attr(data-label); color: var(--silver-2); font-size: .92rem; }
+  .lab-table tr.is-total th, .lab-table tr.is-total td { border-top: 0; }
+}

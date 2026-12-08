@@ -7,6 +7,7 @@ use Radiant\Controllers\Admin;
 use Radiant\Controllers\PublicController;
 use Radiant\Controllers\FormsController;
 use Radiant\Controllers\DiagnosticController;
+use Radiant\Controllers\LabController;
 use Radiant\Controllers\SeoController;
 use Radiant\Http\Request;
 use Radiant\Http\Response;
@@ -32,6 +33,9 @@ final class Kernel
         $r->get('/perspective/{slug:[a-z0-9-]+}', [PublicController::class, 'article']);
         $r->get('/metodologie', [PublicController::class, 'how']);
         $r->get('/business-lab', [PublicController::class, 'lab']);
+        $r->any('/business-lab/maturitate', [LabController::class, 'maturity']);
+        $r->any('/business-lab/simulatoare', [LabController::class, 'simulators']);
+        $r->any('/business-lab/benchmark', [LabController::class, 'benchmark']);
         $r->get('/despre', [PublicController::class, 'about']);
         $r->get('/instrumente/fisa-urmarire-oferte', [PublicController::class, 'tool']);
         $r->get('/contact', [FormsController::class, 'contactForm']);

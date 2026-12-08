@@ -36,6 +36,7 @@ final class Lang
     /** Al doilea segment, pentru adresele fixe. */
     public const SUB = [
         'instrumente' => ['fisa-urmarire-oferte' => 'offer-tracking-sheet'],
+        'business-lab' => ['maturitate' => 'maturity', 'simulatoare' => 'simulators', 'benchmark' => 'benchmark'],
         'abonare' => ['confirmare' => 'confirm'],
         'radar' => ['rezultat' => 'result', 'eveniment' => 'event', 'raport' => 'report', 'discutie' => 'discuss'],
     ];
