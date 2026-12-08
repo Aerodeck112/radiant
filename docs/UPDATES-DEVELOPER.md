@@ -19,7 +19,7 @@ php tools/keygen.php
 ## 2. Construirea unui pachet
 
 ```bash
-php tools/build-update.php --from=<versiunea instalată> --to=site --overlay=<director> --version=1.1.0
+php tools/build-update.php --from=<versiunea instalată> --to=site --overlay=<director> --version=1.2.0
 ```
 
 Opțiunile:
@@ -70,6 +70,39 @@ Migrația `0003_bilingv` este idempotentă. Ea:
   - adaugă textele în engleză ale Radarului. Ele intră direct în versiunea publicată dacă aceasta e neschimbată; altfel, într-o ciornă nouă.
 
 Traseul E2E 12 aplică pachetul peste fiecare variantă livrată (`tests/e2e/run-all.sh`).
+
+### Actualizarea 1.2.0 (instrumentele Business Lab)
+
+Se construiește tot de la cea mai veche versiune 1.0.0 livrată, ca să se aplice peste 1.0.0, 1.0.1 și 1.1.0:
+
+```bash
+php tools/build-update.php --from=03a503c --version=1.2.0 --min-version=1.0.0 --changelog=tools/changelogs/1.2.0.txt
+```
+
+Rezultatul este `releases/radiant-consulting-update-v1.2.0.zip`: 121 de fișiere, 2 ștergeri, migrațiile `0003_bilingv` și `0004_business_lab`. Peste un site 1.1.0, migrația `0003_bilingv` este deja înregistrată și nu mai rulează.
+
+Migrația `0004_business_lab` nu schimbă structura bazei de date. Ea apelează `Radiant\Upgrade::toV120()`, care:
+- completează adresa cardurilor Maturity Assessment, Business Simulators și Business Benchmark care nu au adresă, în `home`, `home_en` și în ciornele lor (o adresă completată de client rămâne);
+- înlocuiește nota „în dezvoltare” și descrierea SEO a paginii Business Lab doar dacă sunt exact textele inițiale (`Upgrade::LAB_TEXTS`).
+
+Traseul E2E 12 aplică pachetul peste fiecare variantă livrată, inclusiv 1.1.0 (`tests/e2e/run-all.sh`).
+
+### Datele Business Benchmark (Eurostat)
+
+`site/app/data/benchmark-ro.php` se generează, nu se editează manual:
+
+```bash
+php tools/benchmark-data.php            # ultimul an publicat
+php tools/benchmark-data.php --year=2024
+```
+
+Scriptul descarcă din API-ul Eurostat (fără cheie):
+- `sbs_sc_ovw`: statistica structurală a întreprinderilor pe clase de mărime, pentru România: întreprinderi, persoane ocupate, cifra de afaceri netă pe persoană, costul muncii pe persoană, productivitatea aparentă a muncii, rata brută a excedentului din exploatare;
+- `ert_bil_eur_a`: cursul mediu anual EUR/RON pentru același an.
+
+Sunt păstrate secțiunile și diviziunile CAEN/NACE și clasele de mărime `TOTAL`, `0-9`, `10-19`, `20-49`, `50-249`, `GE250`. Valorile confidențiale rămân `null`, iar site-ul trece atunci la nivelul mai larg. Denumirile românești ale diviziunilor sunt în `site/app/data/caen-ro.php` (CAEN Rev. 2). Dacă Eurostat trece la NACE Rev. 2.1 (coduri noi), lista trebuie revăzută.
+
+Licență: CC BY 4.0, cu sursa citată pe pagină. După reîmprospătare: rulează testele unitare (grupul *Business Benchmark*), apoi construiește o actualizare.
 
 ### Pachetul de test v1.0.1
 

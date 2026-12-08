@@ -6,7 +6,7 @@ Ghid pas cu pas pentru prima instalare. Durează 15–25 de minute. Nu e nevoie 
 
 - Un hosting cu cPanel, PHP **8.2 sau mai nou** și MariaDB / MySQL.
 - Domeniul îndreptat spre hosting, cu certificat SSL activ (AutoSSL / Let's Encrypt din cPanel).
-- Arhiva **`radiant-consulting-install-v1.1.0.zip`**.
+- Arhiva **`radiant-consulting-install-v1.2.0.zip`**.
 - O căsuță de e-mail pentru trimiterea mesajelor (de exemplu `site@domeniul-tau.ro`), creată din cPanel → *Email Accounts*.
 
 ## 1. Verifică versiunea PHP
@@ -33,7 +33,7 @@ cPanel → **File Manager**:
 
 1. Deschide `public_html`. Dacă site-ul e pe un subdomeniu, deschide în schimb folderul subdomeniului.
 2. Dacă folderul are fișiere vechi, mută-le într-un folder de rezervă. Instalarea are nevoie de un folder curat.
-3. **Upload** → alege `radiant-consulting-install-v1.1.0.zip`.
+3. **Upload** → alege `radiant-consulting-install-v1.2.0.zip`.
 4. Selectează arhiva → **Extract**. Fișierele trebuie să ajungă direct în `public_html`, adică `public_html/index.php`, nu `public_html/radiant/index.php`.
 5. Poți șterge arhiva după extragere.
 

@@ -149,6 +149,23 @@ Regulile de calcul sunt descrise în [REGULI-DIAGNOSTIC.md](REGULI-DIAGNOSTIC.md
 - Și aici, după verificare, bifează **Traducerea a fost verificată**.
 - Sumele se pot scrie în ambele formate: `1.250.000` sau `1,250,000`.
 
+## 5b. Instrumentele Business Lab (din versiunea 1.2.0)
+
+Pe lângă Radar, Business Lab are trei instrumente publice, în română și în engleză. Nu cer cont, nu salvează nimic și nu creează contacte: rezultatul se calculează pe server și apare doar pe ecranul vizitatorului. Nu apar în CRM sau în statistici.
+
+| Instrument | Adresa în română | Adresa în engleză | Ce face |
+|---|---|---|---|
+| Maturity Assessment | `/business-lab/maturitate` | `/en/business-lab/maturity` | 18 practici în 6 dimensiuni (strategie, procese, indicatori, calitate, oameni, digital), scara cu 4 niveluri + „Nu știu”. Rezultat: indice 0–100, profilul pe dimensiuni, dimensiunea cea mai slabă cu primul pas. |
+| Business Simulators | `/business-lab/simulatoare` | `/en/business-lab/simulators` | Preț și volum, prag de rentabilitate, încasări și numerar. |
+| Business Benchmark | `/business-lab/benchmark` | `/en/business-lab/benchmark` | Compară cifra de afaceri, valoarea adăugată și costul cu personalul pe persoană și rata excedentului brut din exploatare cu media sectorului din România (date Eurostat). |
+
+- **Cardurile** din prima pagină și din pagina Business Lab se editează în *Conținut → Prima pagină*, secțiunea Business Lab: denumire, text, adresă. Un card fără adresă apare „În dezvoltare”.
+- **Textele instrumentelor** (întrebări, explicații, formule) sunt fixe, în cod, ca regulile Radarului: nu se editează din administrare. O schimbare se face de dezvoltator și ajunge printr-o actualizare. Traducerile în engleză sunt făcute de dezvoltator și trebuie verificate de client; corecturile se trimit dezvoltatorului.
+- **Datele Business Benchmark** sunt cele publicate de Eurostat pentru România (anul 2024, actualizate de Eurostat la 30.09.2026). Sursa, anul și cursul EUR/RON folosit apar pe pagină. Când Eurostat publică un an nou, dezvoltatorul reîmprospătează datele și livrează o actualizare (vezi *UPDATES-DEVELOPER*).
+- Media sectorului este un raport între totaluri, nu o mediană. Unde Eurostat nu publică o valoare (din motive de confidențialitate), comparația folosește nivelul mai larg și spune asta lângă rezultat.
+- Rezultatele sunt orientative și nu înlocuiesc analiza unui consultant sau a contabilului; fiecare pagină o spune.
+- Un vizitator poate face cel mult 120 de calcule pe oră, ca protecție împotriva abuzului.
+
 ## 6. E-mail marketing
 
 **Principiu**: mesajele de marketing pleacă doar către persoanele care și-au confirmat abonarea prin e-mail (dublă confirmare). Cererea raportului sau a unei oferte **nu** abonează pe nimeni.

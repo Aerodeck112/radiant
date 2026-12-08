@@ -53,6 +53,13 @@ Traducerile sunt făcute de dezvoltator și sunt marcate „de verificat”. Pan
 - [ ] Un Radar complet la `/en/radar`, cu raportul cerut pe e-mail: e-mailul ajunge în engleză
 - [ ] Modul de mentenanță este **oprit** (*Sistem → Mod de mentenanță*)
 
+## Business Lab (versiunea 1.2.0)
+- [ ] Cele patru carduri din prima pagină și din `/business-lab` trimit la instrumente, în română și în engleză
+- [ ] Maturity Assessment (`/business-lab/maturitate`): o evaluare completă; rezultatul are indicele, profilul și primul pas
+- [ ] Business Simulators (`/business-lab/simulatoare`): fiecare dintre cele trei simulatoare, cu cifre cunoscute, pe telefon
+- [ ] Business Benchmark (`/business-lab/benchmark`): comparația pentru codul CAEN al unei firme cunoscute; sursa Eurostat apare sub formular
+- [ ] Textele în engleză ale celor trei instrumente citite (`/en/business-lab/…`); corecturile trimise dezvoltatorului
+
 ## Funcțional (5 minute, pe telefon și pe calculator)
 - [ ] Radarul: parcurgere completă, rezultatul apare fără e-mail
 - [ ] Radarul: „Trimite-mi raportul” → e-mailul ajunge; contactul apare în CRM
